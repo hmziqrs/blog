@@ -1,5 +1,5 @@
 ---
-title: "I Built Too Much Workflow Around AI Coding"
+title: "Wasting my time fighting harness"
 description: "Weeks of agent workflow experiments taught me to trust the harness and ship sooner."
 category: Engineering
 tags: ["ai", "agents", "vibe-coding", "software-development"]
@@ -60,63 +60,72 @@ Cloudflare](/posts/vibe-coding-astro-cloudflare/#architecture).
 The sections above are the short version. This is the whole arc, the way it
 actually happened.
 
-**September: the first two skills.** `z-workflow` and `z-liteflow` set up an
-orchestration layer on top of the harness, with dynamic skill discovery and
-opt-in plugins for vision and testing. The early lesson: start from what the
-harness already knows how to do, instead of hardcoding capabilities into the
-workflow.
+### September: two skills
 
-**Mid-September: model profiles and a domain workflow.** `z-flashflow`
-dropped the router phase and standardized on the fast model; `z-proflow`
-tried an all-premium loop; GPUI got its own workflow. Model and domain
-differences are real, but every named profile is another thing to install,
-select, and keep current.
+`z-workflow` and `z-liteflow` set up an orchestration layer on top of the
+harness, with dynamic skill discovery and opt-in plugins for vision and
+testing. What I took from September: start from what the harness already
+knows how to do, instead of hardcoding capabilities into the workflow.
 
-**Late September: the shared engine.** `zflow-engine` turned workflows into
-reusable chains and definitions — a real version 1.0. Reuse felt good. Then
-the effort moved from writing runs to maintaining the orchestration product
-itself. Tauri and Rust-optimization workflows followed, each with its own
-routing and process. Domain expertise belongs in the work; not every domain
-needs its own orchestration system.
+### Mid-September: profiles and a domain workflow
 
-**October 14–23: capabilities piling onto dynamic runs.** A multi-agent
-refactor aimed to replace the static chains with a single dynamic,
-task-specific run. Then sizing dials, safe Git rules, vision, browser and
-device testing lanes, parallel areas, specialist personas, delegated
-planning, and per-worker model pins arrived, one by one. The October 14
-commit is refreshingly honest: marked unverified, nine compile errors
-listed, "do not install." The lesson I keep relearning: a capability is not
-an improvement just because it can be added.
+`z-flashflow` dropped the router phase and standardized on the fast model.
+`z-proflow` tried an all-premium loop. GPUI got its own workflow. Model and
+domain differences are real, but every named profile is another thing to
+install, select, and keep current.
 
-**The Shipflow detour (October 14–19).** My prompt-only autopilot spanned
-issue triage, planning, implementation, GitHub delivery, and feedback. The
-mocked checks exercised parts of the system; they never answered the only
-question that mattered. I retired it on October 19. Simulating a product
-loop doesn't produce the user's feedback — the loop starts when people use
-what you shipped.
+### Late September: the shared engine
 
-**The numbered engines (V2–V13, October 21–22).** In two days I iterated
-through twelve numbered versions. V2 was heavy planning and verification:
+`zflow-engine` turned workflows into reusable chains and definitions, a real
+version 1.0. Reuse felt good. Then the effort moved from writing runs to
+maintaining the orchestration product itself. Tauri and Rust-optimization
+workflows followed, each with its own routing and process. Domain expertise
+belongs in the work. Not every domain needs its own orchestration system.
+
+### October 14-23: capabilities piling up
+
+A multi-agent refactor was supposed to replace the static chains with one
+dynamic, task-specific run. Then the sizing dials arrived, then safe Git
+rules, vision, browser and device testing lanes, parallel areas, specialist
+personas, delegated planning, per-worker model pins. The October 14 commit is
+refreshingly honest about how this went: marked unverified, nine compile
+errors listed, "do not install."
+
+### The Shipflow detour (October 14-19)
+
+My prompt-only autopilot spanned issue triage, planning, implementation,
+GitHub delivery, and feedback. The mocked checks exercised parts of the
+system. They never answered the only question that mattered, and I retired
+the whole thing on October 19. Simulating a product loop doesn't produce the
+user's feedback. The loop starts when people use what you shipped.
+
+### The numbered engines, V2 through V13 (October 21-22)
+
+Two days, twelve numbered versions. V2 was heavy planning and verification:
 fast scouts feeding a premium synthesizer, judge-and-fix loops chasing zero
 findings. V3 collapsed that into one author. V4 had the best idea of the
-whole family — independent areas advancing without waiting on each other,
+whole family, independent areas advancing without waiting on each other,
 with checks strictly optional. V5 through V7 were maintained engines: a
-data-driven scheduler, tighter validation, worktree recovery (the V7 notes
-admit the recovery analysis had stalled). V8 assembled typed, composable
-pieces; V9 added authored plans and capture lanes for browser, TUI, and
-devices. V10 moved plan-checking into the author, V11 tried a two-stage
-early hand-off where only user-authorized repairs flowed back, V12 added
-preflight and guarded bootstrapping, and V13 circled back to a standalone
-chain engine. Each iteration taught me something about orchestration. Each
-one also multiplied code, compatibility assumptions, and documentation.
-Version count is not user value.
+data-driven scheduler, tighter validation, worktree recovery. The V7 notes
+admit the recovery analysis had stalled. V8 assembled typed, composable
+pieces. V9 added authored plans and capture lanes for browser, TUI, and
+devices. V10 moved plan-checking into the author. V11 tried a two-stage
+early hand-off where only user-authorized repairs flowed back. V12 added
+preflight and guarded bootstrapping. V13 circled back to a standalone chain
+engine.
 
-**October 22–23: the retirement.** I retired the engines and the profile
-workflows. The current skill uses the harness's own workflow capability,
-writes one fresh script per task, runs independent areas in parallel with
-no global phase gates, and only verifies what the brief asks for.
+Each iteration taught me something about orchestration. Each one also
+multiplied code, compatibility assumptions, and documentation. Version count
+is not user value.
 
-**What survived all of it:**
+### October 22-23: the retirement
+
+I retired the engines and the profile workflows. The current skill uses the
+harness's own workflow capability, writes one fresh script per task, runs
+independent areas in parallel with no global phase gates, and only verifies
+what the brief asks for.
+
+### What survived
 
 - Delegate only when the work has independent areas. Small tasks stay
   inline.
@@ -131,11 +140,12 @@ no global phase gates, and only verifies what the brief asks for.
   visual review as targeted tools, not mandatory ceremony.
 - Make one disposable run per task, not a standing engine.
 
-**The limits of this record.** Git history tells me what was committed and
-when. It cannot tell me whether any of it improved the experience of
-shipping software. These conclusions combine the recorded design sequence
-with my own hindsight — which is exactly why I'd rather ship and get real
-feedback than run one more audit.
+### The limits of this record
+
+Git history tells me what was committed and when. It cannot tell me whether
+any of it improved the experience of shipping software. These conclusions
+mix the recorded design sequence with my own hindsight, which is exactly why
+I'd rather ship and get real feedback than run one more audit.
 
 ## Appendix B: how I verified specialists inside workflows
 
@@ -144,69 +154,84 @@ specialist agent into a workflow run, so the workflow's workers get expert
 judgment instead of generic prompts. This is how I convinced myself it
 actually works.
 
-**The setup.** My kit has specialist agents — several flavors of Rust
-engineer, Svelte, Astro, TanStack, ElysiaJS, Cloudflare, Axum, Flutter,
-GPUI, Tauri, plus auditors for security, FFI soundness, spec compliance, QA
-evidence, and device verification. Each specialist is one Markdown file:
-its role, its rules, and a routing table saying which skills to load for
-which kind of work. Dispatched directly, they're excellent. Inside a
-workflow run, the workers were generic.
+### The setup
 
-**The first attempt, and the gap.** I had the workflow's planner read the
-specialist's file and summarize it into each worker's instructions. It
-worked, mostly. But when I asked the planner to account for every line it
-carried over, the confession was: the summary quietly dropped the routing
-table — the part I cared about most, the part that makes the specialist
-load the right skills at the right time.
+My kit has specialist agents: several flavors of Rust engineer, Svelte,
+Astro, TanStack, ElysiaJS, Cloudflare, Axum, Flutter, GPUI, Tauri, plus
+auditors for security, FFI soundness, spec compliance, QA evidence, and
+device verification. Each specialist is one Markdown file with its role,
+its rules, and a routing table saying which skills to load for which kind
+of work. Dispatched directly, they're excellent. Inside a workflow run,
+the workers were generic.
 
-**The fix.** Stop summarizing. The specialist's entire file now becomes the
-worker's instructions, loaded from disk while the run executes. One source
-of truth: dispatch the agent directly, or drop the same file into a
-workflow — identical judgment either way, and a workflow script never
-carries a stale copy. A single adapter line on top says: this is your
-contract for this piece of work; where it conflicts with your task brief,
-the brief wins.
+### The first attempt, and the gap
 
-**How I tested it.** Over one day I ran twenty small workflows, never more
-than four at a time, each mixing two or three niches: a Rust async worker
-beside an FFI soundness review; a Svelte worker beside a TanStack worker; a
-Flutter state model in pure Dart beside a GPUI-style entity store in Rust;
-a final capstone running a Rust table, a Svelte accordion, and a security
-audit as siblings in one run. Implementers were gated by real commands —
-`cargo test`, `node --test`, `dart run` — and reviewers got files with
-deliberately planted flaws: a timing-unsafe token comparison, unsound FFI
-boundaries, a device log whose final step cuts off mid-sentence above a
-"PASS" verdict. To pass, a reviewer had to name the planted classes. All
-twenty runs finished green, and every one of the nineteen specialists ran
-at least twice.
+I had the workflow's planner read the specialist's file and summarize it
+into each worker's instructions. It worked, mostly. When I asked the
+planner to account for every line it carried over, it confessed: the
+summary quietly dropped the routing table, the part that makes the
+specialist load the right skills at the right time. That was the part I
+cared about most.
 
-**The verification problem.** At first I proved the specialist's file
-reached each worker by searching the workers' transcript logs for phrases
-unique to that file. Then I discovered the platform deletes those logs when
-a run finishes — two runs' evidence evaporated in the seconds between my
-listing the files and searching them.
+### The fix
 
-**The trick that made every run self-proving.** At the end of its task,
-each worker returns one sentence quoted word-for-word from the instructions
-it ran under. The script then checks that the quote really is an exact
-substring of the file that was loaded. You can't fabricate an exact
-substring of a document you never saw. Every run after that discovery
-carried its own durable proof, and I re-ran the niche pairs from the
+Stop summarizing. The specialist's entire file becomes the worker's
+instructions, loaded from disk while the run executes. Dispatch the agent
+directly, or drop the same file into a workflow; you get the same judgment
+either way, and a workflow script never carries a stale copy. A single
+adapter line on top says: this is your contract for this piece of work, and
+where it conflicts with your task brief, the brief wins.
+
+### How I tested it
+
+Over one day I ran twenty small workflows, never more than four at a time,
+each mixing two or three niches. A Rust async worker beside an FFI
+soundness review. A Svelte worker beside a TanStack worker. A Flutter state
+model in pure Dart beside a GPUI-style entity store in Rust. A final
+capstone running a Rust table, a Svelte accordion, and a security audit as
+siblings in one run.
+
+Implementers were gated by real commands: `cargo test`, `node --test`,
+`dart run`. Reviewers got files with deliberately planted flaws and had to
+name the classes to pass. A timing-unsafe token comparison. Unsound FFI
+boundaries. A device log whose final step cuts off mid-sentence, one line
+above a "PASS" verdict.
+
+Twenty runs, twenty green. Every one of the nineteen specialists ran at
+least twice.
+
+### The verification problem
+
+At first I proved the specialist's file reached each worker by searching
+the workers' transcript logs for phrases unique to that file. Then I
+discovered the platform deletes those logs when a run finishes. Two runs'
+evidence evaporated in the seconds between my listing the files and
+searching them.
+
+### The trick that made every run self-proving
+
+At the end of its task, each worker returns one sentence quoted
+word-for-word from the instructions it ran under. The script checks that
+the quote really is an exact substring of the file that was loaded. You
+can't fabricate an exact substring of a document you never saw. Every run
+after that carried its own proof, and I re-ran the niche pairs from the
 evidence-loss runs so nothing rested on luck.
 
-**Moments that made it worth it.** Workers loading real skills mid-run
-because their contract told them to — a TanStack worker pulled the
-query-key conventions, a Rust worker pulled the best-practices chapters.
-Workers honestly reporting "no skills needed; the task was fully
-specified." One worker implementing a formula bug of mine exactly as
-written — the brief wins, after all — and flagging it instead of silently
-fixing it. Another disclosing its own failed first compile before showing
-me the green run.
+### Moments that made it worth it
 
-**What I'd tell past me.** Don't trust logs that get cleaned up. If you
-want specialists to use their judgment, don't specify every API detail —
-fully predetermined tasks don't exercise the judgment you loaded. Your
-brief's bugs propagate verbatim, so make the brief self-consistent. Agent
-definitions load once per session, so pair kit updates with a restart. And
-the spec auditor's file is 65 KB — fine for one, worth budgeting when
-several fan out.
+Workers loading real skills mid-run because their contract told them to. A
+TanStack worker pulled the query-key conventions; a Rust worker pulled the
+best-practices chapters. Workers reporting, honestly, "no skills needed;
+the task was fully specified." One worker implementing a formula bug of
+mine exactly as written, because the brief wins, and flagging it instead
+of silently fixing it. Another disclosing its own failed first compile
+before showing me the green run.
+
+### What I'd tell past me
+
+Don't trust logs that get cleaned up. If you want specialists to use their
+judgment, don't specify every API detail; fully predetermined tasks never
+exercise the judgment you loaded. Your brief's bugs propagate verbatim, so
+make the brief self-consistent. Agent definitions load once per session,
+so pair kit updates with a restart. And the spec auditor's file is 65 KB.
+Fine for one, worth budgeting when several fan out.
