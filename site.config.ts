@@ -24,7 +24,6 @@ export const siteConfig = defineSiteConfig({
     { page: "tags", label: "Tags" },
     { page: "categories", label: "Categories" },
     { href: "/newsletter", label: "Newsletter" },
-    { page: "advertise", label: "Advertise" },
     { page: "contact", label: "Contact" },
     { page: "privacy", label: "Privacy" },
     { page: "terms", label: "Terms" },
@@ -34,13 +33,6 @@ export const siteConfig = defineSiteConfig({
     homeTitle: "Hmziq blog",
     homeDescription:
       "Software, tools, and whatever I learned the hard way. Rust, TypeScript, Flutter, and shipping real things.",
-  },
-  advertisement: {
-    href: "",
-    imageUrl: "",
-    alt: "",
-    title: "",
-    description: "",
   },
   pages: {
     about: {
@@ -86,8 +78,7 @@ export const siteConfig = defineSiteConfig({
     },
     privacy: {
       title: "Privacy",
-      description:
-        "What this site collects, what it doesn't, how analytics work, and how ads appear.",
+      description: "What this site collects, what it doesn't, and how analytics work.",
       badgeLabel: "Policy",
       effectiveDate: "April 19, 2026",
       preamble: [
@@ -100,15 +91,11 @@ export const siteConfig = defineSiteConfig({
         },
         {
           title: "What this site does not collect",
-          body: "This site is not designed around user accounts or marketing funnels. It does not maintain authentication records or profile dashboards for readers. Newsletter subscriber email addresses are stored solely for sending newsletter updates and can be removed at any time via the unsubscribe link.",
-        },
-        {
-          title: "Advertising",
-          body: "This site may display static advertising or sponsorship placements alongside content. Those placements are part of the page presentation and are not currently described here as behaviorally targeted advertising based on reader profiles.",
+          body: "This site is not designed around user accounts or sales funnels. It does not maintain authentication records or profile dashboards for readers. Newsletter subscriber email addresses are stored solely for sending newsletter updates and can be removed at any time via the unsubscribe link.",
         },
         {
           title: "How analytics data is used",
-          body: "Analytics information is used to understand how the site is read and to improve content, performance, and navigation. It is not used to build advertising profiles or to sell access to reader data.",
+          body: "Analytics information is used to understand how the site is read and to improve content, performance, and navigation. It is not used to build reader profiles or to sell access to reader data.",
         },
         {
           title: "Email newsletters",
@@ -116,7 +103,7 @@ export const siteConfig = defineSiteConfig({
         },
         {
           title: "Third-party processing",
-          body: "Firebase Analytics is operated by Google, and its processing is subject to Google's own terms and privacy documentation. Normal hosting, caching, and delivery infrastructure may also process technical request data as part of serving the site. If the site later adopts a third-party advertising network or ad-serving platform, this page may be updated to reflect that change.",
+          body: "Firebase Analytics is operated by Google, and its processing is subject to Google's own terms and privacy documentation. Normal hosting, caching, and delivery infrastructure may also process technical request data as part of serving the site.",
         },
         {
           title: "Contact",
@@ -144,10 +131,6 @@ export const siteConfig = defineSiteConfig({
         {
           title: "External links",
           body: "The site may link to third-party websites, tools, or references. Those resources are not controlled by this site and are governed by their own terms, policies, and availability.",
-        },
-        {
-          title: "Advertising and sponsorships",
-          body: "The site may include static advertisements, sponsorship placements, or promotional mentions. Unless stated otherwise, those placements do not change the ownership of the site content or the reader's responsibility to evaluate products, services, or external offers independently.",
         },
         {
           title: "Acceptable conduct",

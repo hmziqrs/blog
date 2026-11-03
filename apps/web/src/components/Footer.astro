@@ -4,9 +4,6 @@ import { siteConfig } from "../config/site";
 import PageContainer from "./PageContainer.astro";
 
 const year = new Date().getFullYear();
-const hasSponsor = Boolean(siteConfig.advertisement?.href);
-const sponsorName = hasSponsor ? "SPONSOR" : '"your brand"';
-const sponsorHref = hasSponsor ? siteConfig.advertisement?.href : "/contact";
 
 const changelogs = await getCollection("changelogs");
 changelogs.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
@@ -64,18 +61,6 @@ const latestVersion = changelogs[0]?.data.version;
           class="hover:text-primary transition-colors duration-200"
         >
           Cloudflare
-        </a>
-        .
-      </p>
-      <p class="text-faint">
-        Powered by{" "}
-        <a
-          href={sponsorHref}
-          target={hasSponsor ? "_blank" : undefined}
-          rel={hasSponsor ? "noopener noreferrer sponsored" : undefined}
-          class="hover:text-primary transition-colors duration-200"
-        >
-          {sponsorName}
         </a>
         .
       </p>

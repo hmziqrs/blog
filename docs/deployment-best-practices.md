@@ -27,7 +27,7 @@ Every page is pre-rendered at build time with `output: "static"` in `apps/web/as
 
 **GPU-accelerated animations:**
 - PostCard hover effects use `will-change-transform` to promote elements to their own compositor layer
-- `requestAnimationFrame` is used for all JS animations (modal open/close, consent banner, canvas banner)
+- `requestAnimationFrame` is used for all JS animations (modal open/close, consent banner)
 
 ### 1.3 Font Strategy
 
@@ -55,7 +55,6 @@ Astro ships zero JS by default — components compile to static HTML. JavaScript
 | Theme toggle | Inline `<script>` | Synchronous, blocks render (prevents FOUC) |
 | Firebase Analytics | Bundled `<script>` | Only loaded when env var is set AND user consents |
 | Cloudflare Turnstile | Dynamic `createElement('script')` | Only when newsletter modal opens |
-| ThreeJS banner (667KB) | Dynamic `createElement('script')` | Only when 3D banner is rendered |
 | Consent banner | Inline `<script>` | Present but lightweight |
 
 ### 1.6 Client-Side Navigation

@@ -6,7 +6,6 @@
   "ignorePatterns": [
     "**/dist/**",
     "**/node_modules/**",
-    "**/.wrangler/**",
-    "**/public/web-components/**"
+    "**/.wrangler/**"
   ]
 }

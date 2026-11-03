@@ -6,7 +6,7 @@ export interface SiteNavItem {
 export interface SiteNavItemInput {
   label: string;
   href?: string;
-  page?: "about" | "contact" | "privacy" | "terms" | "tags" | "categories" | "advertise";
+  page?: "about" | "contact" | "privacy" | "terms" | "tags" | "categories";
 }
 
 export interface ContentSection {
@@ -60,14 +60,6 @@ export interface BlogConfig {
   homeDescription: string;
 }
 
-export interface AdvertisementConfig {
-  href: string;
-  imageUrl: string;
-  alt: string;
-  title: string;
-  description: string;
-}
-
 export interface SitePagesConfig {
   about?: AboutPageConfig;
   contact?: ContactPageConfig;
@@ -83,7 +75,6 @@ export interface RoutesConfig {
   terms: string;
   tags: string;
   categories: string;
-  advertise: string;
   rss: string;
   atom: string;
   robots: string;
@@ -106,7 +97,6 @@ export interface SiteConfigInput {
   footerDescription?: string;
   tagDisplayNames?: Record<string, string>;
   blog: BlogConfig;
-  advertisement?: AdvertisementConfig;
   primaryNav: SiteNavItemInput[];
   footerNav: SiteNavItemInput[];
   pages: SitePagesConfig;
@@ -153,7 +143,6 @@ export function createRoutes(basePath = "/"): RoutesConfig {
     terms: withBasePath(basePath, "/terms"),
     tags: withBasePath(basePath, "/tags"),
     categories: withBasePath(basePath, "/categories"),
-    advertise: withBasePath(basePath, "/advertise"),
     rss: withBasePath(basePath, "/rss.xml"),
     atom: withBasePath(basePath, "/atom.xml"),
     robots: withBasePath(basePath, "/robots.txt"),

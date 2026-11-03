@@ -16,7 +16,7 @@ export default defineConfig({
     sitemap({
       filter: (page) => {
         // Exclude utility/noindexed pages that shouldn't be in the sitemap
-        const excludePaths = ["/newsletter/unsubscribe", "/advertise", "/api-docs"];
+        const excludePaths = ["/newsletter/unsubscribe", "/api-docs"];
         if (excludePaths.some((p) => page.includes(p))) return false;
         // Exclude the newsletter hub itself (noindexed while there are no issues to
         // list), but keep future /newsletter/<slug> issue pages sitemap-eligible.

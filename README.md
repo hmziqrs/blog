@@ -37,8 +37,7 @@ blog/
 │   └── media/       # Cover images
 ├── packages/
 │   ├── config/      # Shared TypeScript config
-│   ├── site/        # Shared config types, routes, and helpers
-│   └── web-components/  # Svelte/ThreeJS web component
+│   └── site/        # Shared config types, routes, and helpers
 ├── scripts/         # Operational scripts (newsletter, media pipeline)
 ├── docs/            # Setup and audit documentation
 └── site.config.ts   # Concrete site identity, nav, and pages

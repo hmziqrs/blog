@@ -59,7 +59,7 @@ The site improved from 38 to 42 -- a marginal gain driven by confirmation that p
 
 | Status | Item | Detail |
 |---|---|---|
-| OK | 18 URLs listed | Covers homepage, about, advertise, categories, changelog, contact, newsletter, posts, privacy, tags, terms |
+| OK | 18 URLs listed | Covers homepage, about, categories, changelog, contact, newsletter, posts, privacy, tags, terms |
 | Medium | No `<lastmod>` elements | All 18 entries lack lastmod dates. Search engines cannot determine content freshness. |
 | Medium | Uppercase characters in URL | `/category/Engineering/` has uppercase `E`. Use lowercase and add 301 redirect. |
 | Medium | Missing `<image:image>` extensions | Namespace declared but no image entries. Add for posts with images. |

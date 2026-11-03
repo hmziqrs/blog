@@ -1,7 +1,6 @@
 ---
 import { getCollection } from "astro:content";
 import { siteConfig } from "../config/site";
-import AdvertisementBanner from "../components/AdvertisementBanner.astro";
 import PageContainer from "../components/PageContainer.astro";
 import PostList from "../components/PostList.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -52,13 +51,6 @@ const structuredData = [
 >
   <PageContainer>
     <h1 class="sr-only">{siteConfig.blog.homeTitle}</h1>
-    <AdvertisementBanner
-      href={siteConfig.advertisement?.href || ""}
-      imageUrl={siteConfig.advertisement?.imageUrl}
-      alt={siteConfig.advertisement?.alt}
-      title={siteConfig.advertisement?.title}
-      description={siteConfig.advertisement?.description}
-    />
     <PostList posts={posts} emptyMessage="No posts yet. Check back soon." />
   </PageContainer>
 </BaseLayout>

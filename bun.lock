@@ -114,7 +114,6 @@
       },
       "devDependencies": {
         "@blog/config": "workspace:*",
-        "@blog/web-components": "workspace:*",
         "@iconify-json/tabler": "^1.2.33",
         "@tailwindcss/vite": "^4.3.2",
         "astro-icon": "^1.1.5",
@@ -131,19 +130,6 @@
     "packages/site": {
       "name": "@blog/site",
       "version": "0.0.0",
-    },
-    "packages/web-components": {
-      "name": "@blog/web-components",
-      "version": "1.0.0",
-      "devDependencies": {
-        "@sveltejs/vite-plugin-svelte": "^7.2.0",
-        "svelte": "^5.55.4",
-        "three": "^0.184.0",
-        "vite": "^8.1.4",
-      },
-      "peerDependencies": {
-        "three": "^0.184.0",
-      },
     },
   },
   "catalog": {
@@ -428,8 +414,6 @@
     "@blog/config": ["@blog/config@workspace:packages/config"],
 
     "@blog/site": ["@blog/site@workspace:packages/site"],
-
-    "@blog/web-components": ["@blog/web-components@workspace:packages/web-components"],
 
     "@bruits/satteri-darwin-arm64": ["@bruits/satteri-darwin-arm64@0.9.5", "", { "os": "darwin", "cpu": "arm64" }, "sha512-iw4nZgx9v30lWo/MTngQqi1pI78KI0DnkSm+lVJGYdmPLgAyDNJigVhpG42/Iq55A6c1Ll8q66ljyyRiQUxwow=="],
 

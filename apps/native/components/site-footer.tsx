@@ -13,7 +13,6 @@ const INTERNAL_ROUTES: Record<string, string> = {
   terms: "/terms",
   "/newsletter": "/newsletter",
   "/changelog": "/changelog",
-  advertise: "/contact",
 };
 
 function navigateFooterLink(href: string) {

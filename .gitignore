@@ -57,9 +57,6 @@ temp
 # Wrangler
 .wrangler
 
-# Auto-generated web components
-apps/web/public/web-components/
-
 *.db
 
 .playwright-mcp/
