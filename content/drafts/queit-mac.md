@@ -45,10 +45,6 @@ Handoff, AirDrop, Universal Control and Bluetooth all keep running in the backgr
 - WARP keeps a background service running all the time, even when the VPN is disconnected. It also adds itself back to login items every time you open it.
 - So I made a tiny helper that only starts WARP's background service when I open the app, and shuts it down and removes the login item when I quit. Uses no CPU while waiting.
 
-## Apple Intelligence and privacy
-- Instead of deleting system files, I used a configuration profile. It's Apple's own official way to switch things off. It turns off Apple Intelligence, the AI model downloads, Siri, Spotlight web results, analytics and personalized ads.
-- Some popular scripts out there delete system files and re-run every 5 minutes. On a normal Mac most of that doesn't even work, and killing stuff on a timer just makes it keep restarting.
-
 ## Dev volume
 Decided against it as I did some rust compiling on both dev and main volume the results we're justified enough to create a new volume and move all my projects there
 
@@ -62,3 +58,4 @@ Decided against it as I did some rust compiling on both dev and main volume the 
 
 ## Language choice
 I really love rust I prefer to create all of my projects with it as much as possible because I like to keep my stack consistent and as minimum as possible. But I've been doing some IRL quality of life changes to improve mental health and one of step is to let go of my perfectionism so For this I decided to use python which I don't like it because for me it's difficult to read due to the lack of curly braces.
+
