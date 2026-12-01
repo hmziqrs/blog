@@ -1,0 +1,38 @@
+---
+import type { ComponentProps } from "astro/types";
+import Container from "$brand/blocks/site/container.astro";
+import PageHeader from "../components/PageHeader.astro";
+import BaseLayout from "./BaseLayout.astro";
+
+/*
+ * Every inner page (listings, changelog, about, contact, legal, newsletter)
+ * sits on this one frame: a single wide Container lined up with the header
+ * and footer, the PageHeader at the same spot, then the body at the same
+ * distance under it. Pages never add their own Container or top padding.
+ * The body's sections stack with one rhythm; reading text caps its own
+ * width with max-w-[46rem], grids and timelines use the full width.
+ */
+
+type BaseProps = ComponentProps<typeof BaseLayout>;
+
+interface Props extends BaseProps {
+  /** The h1. Defaults to the meta title. */
+  heading: string;
+  /** The lede under the h1. Defaults to the meta description. */
+  lede?: string | null;
+  /** A small note under the lede, e.g. an effective date. */
+  note?: string | null;
+}
+
+const { heading, lede, note, ...base } = Astro.props;
+---
+
+<BaseLayout {...base}>
+  <slot name="head" slot="head" />
+  <Container size="wide" class="pt-12 md:pt-16">
+    <PageHeader title={heading} description={lede === undefined ? base.description : lede} note={note} />
+    <div class="mt-12 flex flex-col gap-16 md:mt-16 md:gap-24">
+      <slot />
+    </div>
+  </Container>
+</BaseLayout>

@@ -3,14 +3,12 @@ import { ArrowUpRight, BookOpen, Compass, Layers, PenLine } from "@lucide/astro"
 import { slug } from "@hmziq/brand-core/scroll-spy";
 import type { AboutPageConfig, ContactPageConfig, LegalPageConfig } from "@blog/site";
 import { pageTitle, routes, siteConfig } from "../config/site";
-import Container from "$brand/blocks/site/container.astro";
 import SummaryBox from "$brand/blocks/site/summary-box.astro";
 import IconTile from "$brand/components/icon-tile.astro";
 import Marker from "$brand/components/marker.astro";
-import BaseLayout from "../layouts/BaseLayout.astro";
+import PageLayout from "../layouts/PageLayout.astro";
 import ContactPlatformIcon from "../components/ContactPlatformIcon.astro";
 import NewsletterForm from "../components/NewsletterForm.astro";
-import PageHeader from "../components/PageHeader.astro";
 
 type OptionalPageEntry =
   | { page: "about"; config: AboutPageConfig }
@@ -78,204 +76,183 @@ const personSchema = aboutPage
   : undefined;
 ---
 
-<BaseLayout title={pageTitle(config.title)} description={config.description} structuredData={personSchema}>
+<PageLayout
+  title={pageTitle(config.title)}
+  description={config.description}
+  structuredData={personSchema}
+  heading={config.title}
+  lede={contactPage?.description ?? legalPage?.description ?? config.description}
+  note={legalPage ? `Effective ${legalPage.effectiveDate}` : null}
+>
   {
-    aboutPage ? (
+    aboutPage && (
       <>
-        <Container size="wide" class="pt-12 md:pt-16">
-          <PageHeader
-            title={config.title}
-            description={config.description}
-            class="max-w-[46rem]"
-          />
-          {aboutParagraphs.length > 0 && (
-            <div class="mt-10 flex max-w-[46rem] flex-col gap-5 text-[1.0625rem] leading-[1.75] text-foreground">
-              {aboutParagraphs.map((paragraph) => (
-                <p>{paragraph}</p>
-              ))}
-            </div>
-          )}
-        </Container>
-
-        {focusAreas.length > 0 && (
-          <Container size="wide" class="mt-20 md:mt-28">
-            <section class="max-w-[46rem]">
-              <h2 class="text-3xl font-medium tracking-tight text-balance">Focus areas</h2>
-              <ul class="mt-6 grid gap-3 sm:grid-cols-2">
-                {focusAreas.map((area, index) => {
-                  const Icon = focusIcons[index % focusIcons.length] ?? PenLine;
-                  return (
-                    <li class="rounded-xl border border-border p-6">
-                      <IconTile>
-                        <Icon />
-                      </IconTile>
-                      <h3 class="mt-5 text-lg font-medium">{area.title}</h3>
-                      <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{area.body}</p>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          </Container>
-        )}
-
-        {principles.length > 0 && (
-          <Container size="wide" class="mt-20 md:mt-28">
-            <section class="max-w-[46rem]">
-              <h2 class="text-3xl font-medium tracking-tight text-balance">Principles</h2>
-              <div class="mt-6 divide-y divide-border border-y border-border">
-                {principles.map((principle) => (
-                  <div class="grid gap-2 py-6 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:gap-8">
-                    <h3 class="flex items-start gap-3 text-lg leading-snug font-medium">
-                      <Marker class="mt-[0.45rem] text-primary" />
-                      {principle.title}
-                    </h3>
-                    <p class="text-[0.9375rem] leading-relaxed text-muted-foreground">{principle.body}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          </Container>
-        )}
-
-        <Container size="wide" class="mt-20 md:mt-28">
-          <section aria-labelledby="about-newsletter-title" class="max-w-[46rem] rounded-xl border border-border p-6 sm:p-8">
-            <h2 id="about-newsletter-title" class="text-2xl font-medium tracking-[-0.02em] text-balance">
-              Subscribe to the Newsletter
-            </h2>
-            <p class="mt-2 max-w-[46ch] text-sm leading-relaxed text-muted-foreground">
-              Get notified when new posts are published. No spam, unsubscribe anytime.
-            </p>
-            <div class="mt-6">
-              <NewsletterForm
-                siteKey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || ""}
-                uid="about-newsletter"
-              />
-            </div>
-          </section>
-        </Container>
-      </>
-    ) : contactPage ? (
-      <Container size="wide" class="pt-12 md:pt-16">
-        <div class="grid gap-12 lg:grid-cols-2 lg:gap-16">
-          <div class="min-w-0">
-            <PageHeader
-              title={config.title}
-              description={contactPage.description}
-              class="max-w-[46rem]"
-            />
-            {contactParagraphs.length > 0 && (
-              <div class="mt-10 flex max-w-[46rem] flex-col gap-5 text-[1.0625rem] leading-[1.75] text-foreground">
-                {contactParagraphs.map((paragraph) => (
-                  <p>{paragraph}</p>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div class="min-w-0 max-w-[46rem] lg:max-w-none lg:pt-2">
-            <h2 class="text-lg font-medium">Channels</h2>
-            <ul class="mt-4 flex flex-col gap-2.5">
-              {contactMethods.map((method) => {
-                const external = isExternal(method.href);
-                return (
-                  <li>
-                    <a
-                      href={method.href}
-                      target={external ? "_blank" : undefined}
-                      rel={external ? "noreferrer" : undefined}
-                      class="group flex items-center gap-4 rounded-xl border border-border px-5 py-4 transition-colors outline-none hover:border-primary/50 focus-visible:ring-3 focus-visible:ring-ring/50"
-                    >
-                      <span class="grid size-4 shrink-0 place-items-center text-muted-foreground transition-colors group-hover:text-primary">
-                        <ContactPlatformIcon platform={method.label} />
-                      </span>
-                      <span class="min-w-0 flex-1">
-                        <span class="block text-sm font-medium text-foreground">{method.label}</span>
-                        <span class="block truncate text-sm text-muted-foreground">{method.value}</span>
-                      </span>
-                      <ArrowUpRight class="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </div>
-      </Container>
-    ) : legalPage ? (
-      <Container size="wide" class="pt-12 md:pt-16">
-        <PageHeader
-          note={`Effective ${legalPage.effectiveDate}`}
-          title={config.title}
-          description={legalPage.description}
-          class="max-w-[46rem]"
-        />
-
-        {shortVersion && (
-          <SummaryBox label="The short version" class="mt-8 max-w-[46rem] text-[1.0625rem]">
-            {shortVersion}
-          </SummaryBox>
-        )}
-
-        {laterPreamble.length > 0 && (
-          <div class="mt-6 flex max-w-[46rem] flex-col gap-4 text-[1.0625rem] leading-[1.75] text-foreground">
-            {laterPreamble.map((paragraph) => (
+        {aboutParagraphs.length > 0 && (
+          <div class="flex max-w-[46rem] flex-col gap-5 text-[1.0625rem] leading-[1.75] text-foreground">
+            {aboutParagraphs.map((paragraph) => (
               <p>{paragraph}</p>
             ))}
           </div>
         )}
 
-        <div class="mt-14 md:mt-20 lg:grid lg:grid-cols-[12rem_minmax(0,46rem)] lg:gap-x-16">
-          <aside class="mb-10 self-start lg:sticky lg:top-28 lg:mb-0">
-            <nav aria-label="Contents" data-legal-contents>
-              <p class="mb-3 text-sm font-medium text-foreground">Contents</p>
-              <ul class="flex flex-col border-l border-border">
-                {legalSections.map((section, index) => (
-                  <li class="-ml-px">
-                    <a
-                      href={`#${section.id}`}
-                      aria-current={index === 0 ? "location" : undefined}
-                      class="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=location]:border-primary aria-[current=location]:text-primary"
-                    >
-                      {section.title}
-                    </a>
+        {focusAreas.length > 0 && (
+          <section aria-labelledby="focus-areas" class="max-w-[46rem]">
+            <h2 id="focus-areas" class="text-2xl font-medium tracking-[-0.02em] text-balance">Focus areas</h2>
+            <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+              {focusAreas.map((area, index) => {
+                const Icon = focusIcons[index % focusIcons.length] ?? PenLine;
+                return (
+                  <li class="rounded-xl border border-border p-6">
+                    <IconTile>
+                      <Icon />
+                    </IconTile>
+                    <h3 class="mt-5 text-lg font-medium">{area.title}</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{area.body}</p>
                   </li>
-                ))}
-              </ul>
-            </nav>
-          </aside>
+                );
+              })}
+            </ul>
+          </section>
+        )}
 
-          <article class="flex w-full max-w-[46rem] min-w-0 flex-col gap-10 lg:max-w-none">
-            {legalSections.map((section) => (
-              <section id={section.id} class="scroll-mt-28 border-t border-border pt-6">
-                <h2 class="flex items-baseline gap-3 text-[1.35rem] leading-snug font-medium tracking-[-0.02em] text-balance">
-                  <span class="font-mono text-sm font-normal text-primary tabular-nums">{section.number}</span>
-                  <span>{section.title}</span>
-                </h2>
-                {section.privacyContact ? (
-                  <p class="mt-4 text-[1.0625rem] leading-[1.75] text-foreground">
-                    If you have a privacy-related question about {siteConfig.name}, use the details listed on the{" "}
-                    <a
-                      href={routes.contact}
-                      class="text-primary underline decoration-primary/45 underline-offset-3 hover:decoration-primary"
-                    >
-                      contact page
-                    </a>
-                    . Material changes to this page may be reflected here by updating the effective date.
-                  </p>
-                ) : (
-                  <p class="mt-4 text-[1.0625rem] leading-[1.75] text-foreground">
-                    {section.body.replaceAll("this site", siteConfig.name)}
-                  </p>
-                )}
-              </section>
-            ))}
-          </article>
-        </div>
-      </Container>
-    ) : null
+        {principles.length > 0 && (
+          <section aria-labelledby="principles" class="max-w-[46rem]">
+            <h2 id="principles" class="text-2xl font-medium tracking-[-0.02em] text-balance">Principles</h2>
+            <div class="mt-6 divide-y divide-border border-y border-border">
+              {principles.map((principle) => (
+                <div class="grid gap-2 py-6 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:gap-8">
+                  <h3 class="flex items-start gap-3 text-lg leading-snug font-medium">
+                    <Marker class="mt-[0.45rem] text-primary" />
+                    {principle.title}
+                  </h3>
+                  <p class="text-[0.9375rem] leading-relaxed text-muted-foreground">{principle.body}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section aria-labelledby="about-newsletter-title" class="max-w-[46rem] rounded-xl border border-border p-6 sm:p-8">
+          <h2 id="about-newsletter-title" class="text-2xl font-medium tracking-[-0.02em] text-balance">
+            Subscribe to the newsletter
+          </h2>
+          <p class="mt-2 max-w-[46ch] text-sm leading-relaxed text-muted-foreground">
+            Get notified when new posts are published. No spam, unsubscribe anytime.
+          </p>
+          <div class="mt-6">
+            <NewsletterForm siteKey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || ""} uid="about-newsletter" />
+          </div>
+        </section>
+      </>
+    )
   }
-</BaseLayout>
+
+  {
+    contactPage && (
+      <div class="grid items-start gap-12 lg:grid-cols-[minmax(0,46rem)_minmax(0,1fr)] lg:gap-x-16">
+        <div class="flex min-w-0 flex-col gap-5 text-[1.0625rem] leading-[1.75] text-foreground">
+          {contactParagraphs.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </div>
+
+        <section aria-labelledby="contact-channels" class="min-w-0 max-w-[46rem]">
+          <h2 id="contact-channels" class="text-lg font-medium">Channels</h2>
+          <ul class="mt-4 flex flex-col gap-2.5">
+            {contactMethods.map((method) => {
+              const external = isExternal(method.href);
+              return (
+                <li>
+                  <a
+                    href={method.href}
+                    target={external ? "_blank" : undefined}
+                    rel={external ? "noreferrer" : undefined}
+                    class="group flex items-center gap-4 rounded-xl border border-border px-5 py-4 transition-colors outline-none hover:border-primary/50 focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    <span class="grid size-4 shrink-0 place-items-center text-muted-foreground transition-colors group-hover:text-primary">
+                      <ContactPlatformIcon platform={method.label} />
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block text-sm font-medium text-foreground">{method.label}</span>
+                      <span class="block truncate text-sm text-muted-foreground">{method.value}</span>
+                    </span>
+                    <ArrowUpRight class="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </div>
+    )
+  }
+
+  {
+    legalPage && (
+      <div class="lg:grid lg:grid-cols-[12rem_minmax(0,46rem)] lg:gap-x-16">
+        <aside class="mb-10 self-start lg:sticky lg:top-28 lg:mb-0">
+          <nav aria-label="Contents" data-legal-contents>
+            <p class="mb-3 text-sm font-medium text-foreground">Contents</p>
+            <ul class="flex flex-col border-l border-border">
+              {legalSections.map((section, index) => (
+                <li class="-ml-px">
+                  <a
+                    href={`#${section.id}`}
+                    aria-current={index === 0 ? "location" : undefined}
+                    class="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=location]:border-primary aria-[current=location]:text-primary"
+                  >
+                    {section.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+
+        <article class="flex w-full max-w-[46rem] min-w-0 flex-col gap-10 lg:max-w-none">
+          {shortVersion && (
+            <SummaryBox label="The short version" class="text-[1.0625rem]">
+              {shortVersion}
+            </SummaryBox>
+          )}
+
+          {laterPreamble.length > 0 && (
+            <div class="flex flex-col gap-4 text-[1.0625rem] leading-[1.75] text-foreground">
+              {laterPreamble.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </div>
+          )}
+
+          {legalSections.map((section) => (
+            <section id={section.id} class="scroll-mt-28 border-t border-border pt-6">
+              <h2 class="flex items-baseline gap-3 text-[1.35rem] leading-snug font-medium tracking-[-0.02em] text-balance">
+                <span class="font-mono text-sm font-normal text-primary tabular-nums">{section.number}</span>
+                <span>{section.title}</span>
+              </h2>
+              {section.privacyContact ? (
+                <p class="mt-4 text-[1.0625rem] leading-[1.75] text-foreground">
+                  If you have a privacy-related question about {siteConfig.name}, use the details listed on the{" "}
+                  <a
+                    href={routes.contact}
+                    class="text-primary underline decoration-primary/45 underline-offset-3 hover:decoration-primary"
+                  >
+                    contact page
+                  </a>
+                  . Material changes to this page may be reflected here by updating the effective date.
+                </p>
+              ) : (
+                <p class="mt-4 text-[1.0625rem] leading-[1.75] text-foreground">
+                  {section.body.replaceAll("this site", siteConfig.name)}
+                </p>
+              )}
+            </section>
+          ))}
+        </article>
+      </div>
+    )
+  }
+</PageLayout>
 
 <script>
   import { scrollSpy } from "@hmziq/brand-core/scroll-spy";

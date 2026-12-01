@@ -1,9 +1,8 @@
 ---
 import { getCollection } from "astro:content";
-import Container from "$brand/blocks/site/container.astro";
 import NewsletterForm from "../components/NewsletterForm.astro";
 import { pageTitle } from "../config/site";
-import BaseLayout from "../layouts/BaseLayout.astro";
+import PageLayout from "../layouts/PageLayout.astro";
 import { formatDate } from "../utils/brand";
 
 /*
@@ -21,71 +20,58 @@ const issues = (await getCollection("newsletters")).toSorted(
 );
 ---
 
-<BaseLayout title={title} description="Subscribe to the Hmziq blog newsletter" noindex={true}>
-  <Container size="narrow" class="pt-12 md:pt-16">
-
-    <h1
-      class="text-[clamp(2.25rem,3.6vw,3.25rem)] leading-[1.05] font-medium tracking-[-0.03em] text-balance text-foreground"
-    >
-      Newsletter
-    </h1>
-
-    <p class="mt-6 max-w-[38ch] text-lg leading-relaxed text-muted-foreground md:text-xl">
-      Subscribe to the Hmziq blog newsletter
+<PageLayout
+  title={title}
+  description="Subscribe to the Hmziq blog newsletter"
+  noindex={true}
+  heading="Newsletter"
+  lede="New posts in your inbox when they go up. No spam, unsubscribe anytime."
+>
+  <section aria-labelledby="newsletter-signup" class="max-w-[46rem] rounded-xl border border-border p-6 sm:p-8">
+    <h2 id="newsletter-signup" class="text-2xl font-medium tracking-[-0.02em] text-balance text-foreground">
+      Subscribe
+    </h2>
+    <p class="mt-2 max-w-[46ch] text-sm leading-relaxed text-muted-foreground">
+      One email per new post, plus the odd update. That's it.
     </p>
-
-    <div class="mt-10 rounded-xl border border-border p-6">
-      <h2 class="text-xl font-medium text-foreground">Subscribe to the Newsletter</h2>
-      <p class="mt-2 mb-6 max-w-md text-[15px] leading-relaxed text-muted-foreground">
-        Get notified when new posts are published. No spam, unsubscribe anytime.
-      </p>
+    <div class="mt-6">
       <NewsletterForm siteKey={siteKey} uid="newsletter-page" defaultEmail={defaultEmail} />
-      <h3 class="mt-8 font-medium text-foreground">What you'll receive:</h3>
-      <ul class="mt-2 flex list-disc flex-col gap-1 pl-5 text-sm text-muted-foreground">
-        <li>New post notifications</li>
-        <li>Curated content summaries</li>
-        <li>Occasional updates</li>
-      </ul>
-      <p class="mt-5 text-sm text-muted-foreground">
-        By subscribing, you agree to our <a href="/privacy" class="text-primary underline decoration-primary/40 underline-offset-3 hover:decoration-primary">Privacy Policy</a>.
-      </p>
     </div>
+    <p class="mt-5 text-sm text-muted-foreground">
+      By subscribing, you agree to the <a href="/privacy" class="text-primary underline decoration-primary/40 underline-offset-3 hover:decoration-primary">privacy policy</a>.
+    </p>
+  </section>
 
-    {issues.length > 0 && (
-    <section class="mt-16" aria-labelledby="past-issues">
-      <h2 id="past-issues" class="text-2xl font-medium tracking-[-0.02em] text-foreground">
-        Past issues
-      </h2>
-
-      <ul class="mt-5 flex flex-col gap-3">
-            {issues.map((issue) => (
-              <li>
-                <a
-                  href={`/newsletter/${issue.id}`}
-                  class="flex flex-col gap-2 rounded-xl border border-border p-5 transition-colors hover:border-primary/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-                >
-                  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <span class="text-base font-medium text-foreground">{issue.data.title}</span>
-                    <time
-                      class="text-sm text-muted-foreground"
-                      datetime={issue.data.date.toISOString()}
-                    >
-                      {formatDate(issue.data.date)}
-                    </time>
-                  </div>
-                  {issue.data.description && (
-                    <p class="text-sm leading-relaxed text-muted-foreground">
-                      {issue.data.description}
-                    </p>
-                  )}
-                </a>
-              </li>
-            ))}
-      </ul>
-    </section>
-    )}
-  </Container>
-</BaseLayout>
+  {
+    issues.length > 0 && (
+      <section aria-labelledby="past-issues" class="max-w-[46rem]">
+        <h2 id="past-issues" class="text-2xl font-medium tracking-[-0.02em] text-foreground">
+          Past issues
+        </h2>
+        <ul class="mt-6 flex flex-col border-t border-border">
+          {issues.map((issue) => (
+            <li>
+              <a
+                href={`/newsletter/${issue.id}`}
+                class="group flex flex-col gap-1.5 border-b border-border py-5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <span class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <span class="text-base font-medium text-foreground transition-colors group-hover:text-primary">{issue.data.title}</span>
+                  <time class="text-sm text-muted-foreground" datetime={issue.data.date.toISOString()}>
+                    {formatDate(issue.data.date)}
+                  </time>
+                </span>
+                {issue.data.description && (
+                  <span class="text-sm leading-relaxed text-muted-foreground">{issue.data.description}</span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</PageLayout>
 
 <script>
   /*

@@ -8,12 +8,11 @@ import PageHeader from "../components/PageHeader.astro";
 ---
 
 <BaseLayout title={pageTitle("500")} description="Server error." noindex>
-  <Container size="wide" class="pt-16 pb-8 md:pt-24">
+  <Container size="wide" class="pt-12 md:pt-16">
     <div class="grid items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
       <PageHeader
         title="Server error"
         description="Something went wrong on our end. Please try again in a moment."
-        class="max-w-[46rem]"
       >
         <div class="mt-8 flex flex-wrap gap-3">
           <ButtonLink href={routes.home}>Back to home</ButtonLink>
