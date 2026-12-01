@@ -1,157 +1,142 @@
 ---
 import { getCollection } from "astro:content";
-import { Icon } from "astro-icon/components";
+import type { Tone } from "@hmziq/brand-core/tones";
+import BigNumbers from "$brand/blocks/site/big-numbers.astro";
+import Container from "$brand/blocks/site/container.astro";
+import EmptyNote from "$brand/blocks/site/empty-note.astro";
+import Tag from "$brand/components/tag.astro";
 import { pageTitle, siteConfig } from "../config/site";
-import PageContainer from "../components/PageContainer.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { formatShortDate } from "../utils/brand";
 
-const entries = await getCollection("changelogs");
-entries.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+/*
+ * The changelog, on the brand's release timeline: the facts, a big title, the
+ * numbers, then every release newest first with a ring on the line.
+ */
+
+const entries = (await getCollection("changelogs")).toSorted(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
 const latest = entries[0];
 
 const title = pageTitle("Changelog");
 
-// Category definitions with visual styling
-const categoryDefs = [
-  { key: "added", label: "Added", icon: "tabler:plus", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/20", dot: "bg-emerald-400" },
-  { key: "changed", label: "Changed", icon: "tabler:refresh", color: "text-sky-400", bg: "bg-sky-500/10", border: "border-sky-500/20", dot: "bg-sky-400" },
-  { key: "deprecated", label: "Deprecated", icon: "tabler:alert-triangle-filled", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/20", dot: "bg-amber-400" },
-  { key: "removed", label: "Removed", icon: "tabler:minus", color: "text-red-400", bg: "bg-red-500/10", border: "border-red-500/20", dot: "bg-red-400" },
-  { key: "fixed", label: "Fixed", icon: "tabler:tool", color: "text-violet-400", bg: "bg-violet-500/10", border: "border-violet-500/20", dot: "bg-violet-400" },
-  { key: "security", label: "Security", icon: "tabler:shield-check", color: "text-orange-400", bg: "bg-orange-500/10", border: "border-orange-500/20", dot: "bg-orange-400" },
-] as const;
+type ChangeKey = "added" | "changed" | "deprecated" | "removed" | "fixed" | "security";
 
-// Pre-process entries so the template never needs type assertions
-interface RenderedEntry {
-  version: string | undefined;
-  date: Date;
-  dateStr: string;
-  title: string;
-  body: string | undefined;
-  sections: Array<{
-    label: string;
-    icon: string;
-    color: string;
-    bg: string;
-    border: string;
-    dot: string;
-    items: string[];
-  }>;
-  useCategories: boolean;
-}
+const kinds: ReadonlyArray<{ key: ChangeKey; label: string; tone: Tone }> = [
+  { key: "added", label: "Added", tone: "green" },
+  { key: "changed", label: "Changed", tone: "blue" },
+  { key: "deprecated", label: "Deprecated", tone: "yellow" },
+  { key: "removed", label: "Removed", tone: "red" },
+  { key: "fixed", label: "Fixed", tone: "yellow" },
+  { key: "security", label: "Security", tone: "red" },
+];
 
-const rendered: RenderedEntry[] = entries.map((entry) => {
-  const d = entry.data;
-  const dateStr = d.date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
+const releases = entries.map((entry) => {
+  const groups = kinds.flatMap((kind) => {
+    const items = entry.data[kind.key] ?? [];
+    return items.length > 0 ? [{ ...kind, items }] : [];
   });
 
-  const sections = categoryDefs
-    .filter((cat) => {
-      const items = d[cat.key];
-      return Array.isArray(items) && items.length > 0;
-    })
-    .map((cat) => ({
-      label: cat.label,
-      icon: cat.icon,
-      color: cat.color,
-      bg: cat.bg,
-      border: cat.border,
-      dot: cat.dot,
-      items: d[cat.key] ?? [],
-    }));
-
   return {
-    version: d.version,
-    date: d.date,
-    dateStr,
-    title: d.title,
-    body: entry.body,
-    sections,
-    useCategories: sections.length > 0,
+    version: entry.data.version,
+    date: entry.data.date,
+    dateStr: formatShortDate(entry.data.date),
+    title: entry.data.title,
+    groups,
+    changeCount: groups.reduce((total, group) => total + group.items.length, 0),
   };
 });
+
+const changeCount = releases.reduce((total, release) => total + release.changeCount, 0);
+
+const facts = latest
+  ? `${latest.data.version ? `v${latest.data.version} · ` : ""}${formatShortDate(latest.data.date)}`
+  : "No releases yet";
+
+const numbers = [
+  [String(releases.length), releases.length === 1 ? "Release" : "Releases"],
+  [String(changeCount), changeCount === 1 ? "Change" : "Changes"],
+] as const;
 ---
 
 <BaseLayout title={title} description={`Release history for ${siteConfig.name}.`}>
-  <PageContainer>
-    <section class="px-4 py-8 sm:py-10">
-      <header class="mb-6 sm:mb-8">
-        <h1 class="text-2xl sm:text-3xl font-bold">Changelog</h1>
-        {
-          latest && (
-            <p class="mt-1 text-sm text-base-content/50">
-              Latest <span class="font-mono font-medium text-primary/80">v{latest.data.version}</span>
-            </p>
-          )
-        }
-      </header>
+  <Container size="wide" class="pt-12 md:pt-16">
+    <div
+      class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-border pb-4 text-sm"
+    >
+      <span class="font-medium text-foreground">Changelog</span>
+      <span class="text-muted-foreground">{facts}</span>
+    </div>
 
-      {
-        rendered.length === 0 ? (
-          <div class="rounded-xl border border-base-content/10 bg-base-200/60 backdrop-blur-xl p-6 text-center">
-            <p class="text-base-content/40 text-sm">No releases yet.</p>
-          </div>
-        ) : (
-          <div class="relative">
-            <!-- Vertical timeline line (desktop only) -->
-            <div class="absolute left-[0.95rem] top-1 bottom-1 w-px bg-base-content/8 hidden sm:block" aria-hidden="true"></div>
-            <div class="space-y-5 sm:space-y-6">
-              {rendered.map((entry) => (
-                <article class="relative pl-0 sm:pl-10">
-                  <!-- Timeline dot (desktop only) -->
-                  <div class="absolute left-1.5 top-1.5 w-[1.15rem] h-[1.15rem] rounded-full border border-base-content/10 bg-base-200/60 backdrop-blur-xl hidden sm:flex items-center justify-center">
-                    <div class="w-1.5 h-1.5 rounded-full bg-primary/50"></div>
-                  </div>
-                  <!-- Card -->
-                  <div class="rounded-xl border border-base-content/10 bg-base-200/60 backdrop-blur-xl overflow-hidden">
-                    <div class="p-5 sm:p-6">
-                      <!-- Header: version + date -->
-                      <div class="flex flex-wrap items-center gap-2.5 mb-3">
-                        <span class="inline-flex items-center rounded-full border border-primary/20 bg-primary/10 px-3 py-1 font-mono text-xs font-semibold tracking-wide uppercase text-primary/80">
-                          <span class="w-1 h-1 rounded-full bg-primary/50 mr-1.5 sm:hidden"></span>
-                          v{entry.version}
-                        </span>
-                        <time class="font-mono text-xs tracking-wide uppercase text-base-content/45" datetime={entry.date.toISOString()}>
-                          {entry.dateStr}
-                        </time>
-                      </div>
-                      <h2 class="text-base sm:text-lg font-semibold mb-4 text-base-content/90">{entry.title}</h2>
+    <h1
+      class="mt-10 text-[clamp(2.25rem,3.6vw,3.25rem)] leading-[1.05] font-medium tracking-[-0.03em] text-balance text-foreground md:mt-14"
+    >
+      Changelog
+    </h1>
 
-                      {/* Categorized sections */}
-                      {entry.useCategories && entry.sections.map((section) => (
-                        <div class="mb-4 last:mb-0">
-                          <div class={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.65rem] font-semibold tracking-wide uppercase mb-2.5 ${section.border} ${section.bg} ${section.color}`}>
-                            <Icon name={section.icon} class="w-3.5 h-3.5" />
-                            {section.label}
-                          </div>
-                          <ul class="space-y-2">
-                            {section.items.map((item) => (
-                              <li class="flex items-start gap-3 text-sm leading-relaxed text-base-content/70">
-                                <span class={`mt-2 w-1.5 h-1.5 rounded-full shrink-0 ${section.dot}`}></span>
-                                {item}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
+    <p class="mt-6 max-w-[42ch] text-lg leading-relaxed text-muted-foreground md:text-xl">
+      Release history for {siteConfig.name}.
+    </p>
 
-                      {/* Fallback for entries with body but no categories */}
-                      {!entry.useCategories && entry.body && (
-                        <div class="mt-3 text-sm leading-relaxed text-base-content/70 [&_ul]:space-y-2 [&_li]:flex [&_li]:gap-3 [&_li::before]:content-[''] [&_li::before]:mt-2 [&_li::before]:w-1.5 [&_li::before]:h-1.5 [&_li::before]:rounded-full [&_li::before]:bg-primary/40 [&_li::before]:shrink-0">
-                          <Fragment set:html={entry.body} />
-                        </div>
-                      )}
+    {
+      releases.length > 0 ? (
+        <>
+          {releases.length >= 2 && (
+            <BigNumbers items={numbers} class="mt-14 sm:grid-cols-2 md:mt-16" />
+          )}
+
+          <ol class="mt-16 flex flex-col md:mt-20">
+            {releases.map((release) => (
+              <li class="relative border-l border-border pb-12 pl-8 last:pb-0 md:pb-16">
+                <span
+                  aria-hidden="true"
+                  class="absolute top-1.5 -left-[5px] size-2.5 rounded-full border-[1.75px] border-current bg-background text-primary"
+                />
+
+                <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                  {release.version && (
+                    <span class="font-mono text-sm text-foreground">v{release.version}</span>
+                  )}
+                  <time
+                    class="text-sm text-muted-foreground"
+                    datetime={release.date.toISOString()}
+                  >
+                    {release.dateStr}
+                  </time>
+                </div>
+
+                <h2 class="mt-2 text-xl leading-snug font-medium tracking-[-0.01em] text-foreground">
+                  {release.title}
+                </h2>
+
+                <div class="mt-5 flex flex-col gap-6">
+                  {release.groups.map((group) => (
+                    <div>
+                      <Tag tone={group.tone}>{group.label}</Tag>
+                      <ul class="mt-3 flex flex-col gap-2">
+                        {group.items.map((item) => (
+                          <li class="flex items-start gap-3 text-[0.9375rem] leading-relaxed text-foreground/85">
+                            <span
+                              aria-hidden="true"
+                              class="mt-[0.55em] size-1.5 shrink-0 bg-primary"
+                            />
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        )
-      }
-    </section>
-  </PageContainer>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </>
+      ) : (
+        <div class="mt-10">
+          <EmptyNote>No releases yet.</EmptyNote>
+        </div>
+      )
+    }
+  </Container>
 </BaseLayout>

@@ -1,7 +1,18 @@
 ---
+import { cn } from "$brand/utils";
+
+/*
+ * The top of a page: a facts line, the page's name at display size, then one
+ * sentence that says what the page is for. Pages put their own body under it.
+ */
+
 interface Props {
   title: string;
   description?: string | null;
+  /** The page's name at the start of the facts line. */
+  label?: string;
+  /** One small fact after it, e.g. an effective date. */
+  fact?: string;
   class?: string;
   titleClass?: string;
   descriptionClass?: string;
@@ -10,14 +21,45 @@ interface Props {
 const {
   title,
   description,
+  label,
+  fact,
   class: className,
-  titleClass = "mb-3 text-4xl font-semibold tracking-tight sm:text-5xl",
-  descriptionClass = "max-w-2xl text-base leading-7 text-soft sm:text-[1.05rem]",
+  titleClass,
+  descriptionClass,
 } = Astro.props;
+
+const hasFacts = Boolean(label || fact);
 ---
 
-<header class:list={className}>
-  <h1 class={titleClass}>{title}</h1>
-  {description && <p class={descriptionClass}>{description}</p>}
+<header class={cn("flex flex-col", className)}>
+  {
+    hasFacts && (
+      <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+        {label && <span class="font-medium text-foreground">{label}</span>}
+        {label && fact && (
+          <span aria-hidden="true" class="text-muted-foreground">
+            ·
+          </span>
+        )}
+        {fact && <span class="text-muted-foreground">{fact}</span>}
+      </p>
+    )
+  }
+  <h1
+    class={cn(
+      "text-[clamp(2.25rem,3.6vw,3.25rem)] leading-[1.05] font-medium tracking-[-0.03em] text-balance text-foreground",
+      hasFacts ? "mt-5" : "mt-0",
+      titleClass,
+    )}
+  >
+    {title}
+  </h1>
+  {
+    description && (
+      <p class={cn("mt-5 max-w-[44ch] text-lg leading-snug text-foreground md:text-xl", descriptionClass)}>
+        {description}
+      </p>
+    )
+  }
   <slot />
 </header>

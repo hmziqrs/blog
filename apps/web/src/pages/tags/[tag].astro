@@ -1,11 +1,16 @@
 ---
 import { getCollection } from "astro:content";
+import { ArrowLeft } from "@lucide/astro";
+import Container from "$brand/blocks/site/container.astro";
+import EmptyNote from "$brand/blocks/site/empty-note.astro";
+import Marker from "$brand/components/marker.astro";
+import { textTone } from "@hmziq/brand-core/tones";
 import { pageTitle, siteConfig } from "../../config/site";
-import PageContainer from "../../components/PageContainer.astro";
-import PageHeader from "../../components/PageHeader.astro";
-import PostList from "../../components/PostList.astro";
+import PostCard from "../../components/PostCard.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { collectSortedValues } from "../../utils/posts";
+import { toneFor } from "../../utils/brand";
+import { collectSortedValues, sortByDateDesc } from "../../utils/posts";
+import { readingTime } from "../../utils/reading-time";
 
 export async function getStaticPaths() {
   const posts = await getCollection("posts", ({ data }) => !data.draft);
@@ -25,8 +30,10 @@ interface Props {
 }
 
 const { posts, tag } = Astro.props as Props;
+const sortedPosts = sortByDateDesc(posts);
 const postLabel = `${posts.length} ${posts.length === 1 ? "post" : "posts"}`;
 const displayName = siteConfig.tagDisplayNames?.[tag] || tag;
+const tone = toneFor(tag);
 const title = pageTitle(`${displayName}`);
 const description = `${postLabel} tagged with ${displayName} on ${siteConfig.name}.`;
 
@@ -54,9 +61,55 @@ const tagSchema = {
 ---
 
 <BaseLayout title={title} description={description} structuredData={tagSchema}>
-  <PageContainer>
-    <PageHeader title={displayName} description={`${postLabel} tagged with ${displayName}.`} class="mb-8">
-    </PageHeader>
-    <PostList posts={posts} />
-  </PageContainer>
+  <Container size="wide" class="pt-12 md:pt-16">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-border pb-4 text-sm">
+      <span class="font-medium text-foreground">Tags</span>
+      <span class="flex items-center gap-2 text-muted-foreground">
+        <Marker class={textTone[tone ?? "orange"]} />
+        {postLabel}
+      </span>
+    </div>
+
+    <h1 class="mt-10 text-[clamp(2.25rem,3.6vw,3.25rem)] leading-[1.05] font-medium tracking-[-0.03em] text-balance text-foreground md:mt-14">
+      {displayName}
+    </h1>
+
+    <p class="mt-8 max-w-[46ch] text-lg leading-snug text-muted-foreground md:mt-10 md:text-xl">
+      {postLabel} tagged with {displayName}.
+    </p>
+  </Container>
+
+  <Container size="wide" class="mt-14 md:mt-20">
+    {
+      sortedPosts.length === 0 ? (
+        <EmptyNote>No posts carry this tag yet.</EmptyNote>
+      ) : (
+        <div class="grid gap-x-8 gap-y-14 sm:grid-cols-2">
+          {sortedPosts.map((post) => (
+            <PostCard
+              href={siteConfig.routes.post(post.id)}
+              title={post.data.title}
+              description={post.data.description}
+              date={post.data.date}
+              updated={post.data.updated}
+              category={post.data.category}
+              readingTime={readingTime(post.body ?? "")}
+              cover={post.data.cover}
+              coverAlt={post.data.cover_alt}
+            />
+          ))}
+        </div>
+      )
+    }
+  </Container>
+
+  <Container size="wide" class="mt-16 border-t border-border pt-8">
+    <a
+      href={siteConfig.routes.tags}
+      class="inline-flex items-center gap-2 rounded-md text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      <ArrowLeft class="lucide size-4" />
+      All tags
+    </a>
+  </Container>
 </BaseLayout>

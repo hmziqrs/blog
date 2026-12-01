@@ -5,7 +5,8 @@
   "compilerOptions": {
     "paths": {
       "@/*": ["./*"],
-      "@root/*": ["../../*"]
+      "@root/*": ["../../*"],
+      "$brand/*": ["../../vendor/brand/packages/brand-astro/src/*"]
     },
     "types": ["bun-types"]
   }

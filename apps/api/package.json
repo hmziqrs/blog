@@ -12,14 +12,14 @@
     "queue:create:staging": "wrangler queues create newsletter-send-staging"
   },
   "dependencies": {
-    "hono": "^4.6.0",
+    "hono": "^4.13.23",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@cloudflare/vitest-pool-workers": "^0.15.0",
+    "@cloudflare/vitest-pool-workers": "^0.15.2",
     "@cloudflare/workers-types": "catalog:",
     "typescript": "catalog:",
-    "vitest": "^4.1.0",
-    "wrangler": "^4.0.0"
+    "vitest": "^4.1.12",
+    "wrangler": "^4.169.0"
   }
 }

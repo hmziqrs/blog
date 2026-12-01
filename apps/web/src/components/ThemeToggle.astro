@@ -1,0 +1,57 @@
+---
+import { Moon, Sun } from "@lucide/astro";
+import { cn } from "$brand/utils";
+
+/*
+ * The light / dark switch. Nothing moves; only the icon and the colors
+ * change. The sun shows in dark mode and the moon in light mode, picked by
+ * the `dark:` variant so no script has to run first.
+ */
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  data-slot="theme-toggle"
+  aria-label="Switch to light mode"
+  title="Switch to light mode"
+  class={cn(
+    "grid size-9 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
+    className,
+  )}
+>
+  <Sun data-theme-icon="light" class="lucide hidden size-4 dark:block" aria-hidden="true" />
+  <Moon data-theme-icon="dark" class="lucide block size-4 dark:hidden" aria-hidden="true" />
+</button>
+
+<script>
+  // The icons follow the `dark` class through CSS, so they are already right
+  // when ClientRouter swaps a page in. Only the label needs script. ThemeInit
+  // owns the mode itself: the class, favicon, browser-chrome color and storage.
+  function paint(root: HTMLElement) {
+    const dark = document.documentElement.classList.contains("dark");
+    const label = dark ? "Switch to light mode" : "Switch to dark mode";
+    root.setAttribute("aria-label", label);
+    root.setAttribute("title", label);
+  }
+
+  function initAll() {
+    for (const root of document.querySelectorAll<HTMLElement>("[data-slot='theme-toggle']")) paint(root);
+  }
+
+  initAll();
+  document.addEventListener("astro:page-load", initAll);
+  document.addEventListener("click", (event) => {
+    const root = (event.target as HTMLElement | null)?.closest<HTMLElement>("[data-slot='theme-toggle']");
+    if (!root) return;
+    const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
+    document.dispatchEvent(new CustomEvent("theme:set", { detail: next }));
+    paint(root);
+  });
+</script>

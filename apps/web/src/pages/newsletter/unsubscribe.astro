@@ -1,7 +1,7 @@
 ---
+import Container from "$brand/blocks/site/container.astro";
 import { pageTitle } from "../../config/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import PageContainer from "../../components/PageContainer.astro";
 
 const title = pageTitle("Unsubscribe");
 const apiBase = import.meta.env.PUBLIC_API_BASE ?? "";
@@ -12,39 +12,74 @@ const apiBase = import.meta.env.PUBLIC_API_BASE ?? "";
   description="Stop receiving newsletter emails. You can resubscribe anytime."
   noindex={true}
 >
-  <PageContainer>
-    <main class="mx-auto max-w-2xl px-4 py-16 text-center">
+  <Container size="narrow" class="flex min-h-[60vh] items-center py-16 md:py-24">
+    <div class="mx-auto w-full max-w-lg rounded-xl border border-border p-6 text-center sm:p-8">
       <div id="loading">
-        <h1 class="mb-4 text-3xl font-bold">Unsubscribing…</h1>
-        <p class="text-base-content/70">
+        <h1 tabindex="-1" class="text-[2rem] leading-tight font-medium tracking-[-0.025em] text-foreground outline-none">
+          Unsubscribing…
+        </h1>
+        <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
           Processing your request. This won't take long.
         </p>
-        <p class="mt-2 text-sm text-soft">
+        <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
           You will stop receiving newsletter emails.
-          <a href="/newsletter" class="text-primary hover:underline">Re-subscribe anytime</a>.
+          <a href="/newsletter" class="text-primary underline decoration-primary/40 underline-offset-3"
+            >Re-subscribe anytime</a
+          >.
         </p>
       </div>
+
       <div id="success" class="hidden">
-        <h1 class="mb-4 text-3xl font-bold">Successfully Unsubscribed</h1>
-        <p class="text-base-content/70">
+        <h1 tabindex="-1" class="text-[2rem] leading-tight font-medium tracking-[-0.025em] text-foreground outline-none">
+          Successfully Unsubscribed
+        </h1>
+        <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
           You've been removed from the newsletter. Sorry to see you go.
         </p>
         <div class="mt-8 flex flex-wrap justify-center gap-3">
-          <a href="/" class="btn btn-primary">Back to blog</a>
-          <a href="/contact" class="btn btn-ghost">Contact us</a>
+          <a
+            href="/"
+            class="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Back to blog
+          </a>
+          <a
+            href="/contact"
+            class="inline-flex h-9 items-center rounded-md border border-border px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            Contact us
+          </a>
         </div>
       </div>
+
       <div id="error" class="hidden">
-        <h2 class="mb-4 text-3xl font-bold">Unsubscribe failed</h2>
-        <p id="error-msg" class="text-error"></p>
+        <h2 tabindex="-1" class="text-[2rem] leading-tight font-medium tracking-[-0.025em] text-foreground outline-none">
+          Unsubscribe failed
+        </h2>
+        <p id="error-msg" class="mt-3 text-sm leading-relaxed text-destructive"></p>
         <div class="mt-8 flex flex-wrap justify-center gap-3">
-          <a href="/" class="btn btn-ghost">Back to blog</a>
-          <a href="/contact" class="btn btn-ghost">Contact support</a>
-          <a href="/privacy" class="btn btn-ghost">Privacy policy</a>
+          <a
+            href="/"
+            class="inline-flex h-9 items-center rounded-md border border-border px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            Back to blog
+          </a>
+          <a
+            href="/contact"
+            class="inline-flex h-9 items-center rounded-md border border-border px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            Contact support
+          </a>
+          <a
+            href="/privacy"
+            class="inline-flex h-9 items-center rounded-md px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            Privacy policy
+          </a>
         </div>
       </div>
-    </main>
-  </PageContainer>
+    </div>
+  </Container>
 </BaseLayout>
 
 <script is:inline define:vars={{ apiBase }}>

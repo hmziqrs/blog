@@ -1,0 +1,61 @@
+---
+/*
+ * Owns the light / dark mode. It applies the remembered theme before first
+ * paint, so the wrong mode never flashes. Dark is the brand default.
+ *
+ * ClientRouter replaces <html>'s attributes with the incoming page's on every
+ * navigation, and every page ships `class="dark"`. It also never re-runs this
+ * script, because the same inline script already ran. So the current mode is
+ * written onto the incoming document before the swap, and the page never
+ * flips back to dark mid-navigation.
+ *
+ * The toggle switches modes by dispatching `theme:set` with "dark" or
+ * "light", so the class, favicon and browser-chrome color are set in one
+ * place.
+ */
+---
+
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+
+    function saved() {
+      try {
+        return localStorage.getItem("theme") !== "light";
+      } catch (error) {
+        return root.classList.contains("dark");
+      }
+    }
+
+    function apply(doc, dark) {
+      doc.documentElement.classList.toggle("dark", dark);
+      doc.documentElement.style.colorScheme = dark ? "dark" : "light";
+      var favicon = doc.querySelector("link[rel='icon'][data-theme-favicon]");
+      if (favicon) favicon.setAttribute("href", dark ? "/author-dark.svg" : "/author-light.svg");
+      var chrome = doc.querySelector("meta[name='theme-color'][data-theme-color]");
+      if (chrome) chrome.setAttribute("content", chrome.getAttribute(dark ? "data-dark" : "data-light"));
+    }
+
+    apply(document, saved());
+
+    document.addEventListener("theme:set", function (event) {
+      var dark = event.detail === "dark";
+      apply(document, dark);
+      try {
+        localStorage.setItem("theme", dark ? "dark" : "light");
+      } catch (error) {
+        // Private modes can refuse storage; the choice just won't persist.
+      }
+    });
+
+    document.addEventListener("astro:before-swap", function (event) {
+      apply(event.newDocument, root.classList.contains("dark"));
+    });
+
+    // A page restored from the back/forward cache keeps the mode it was left
+    // in, which may be stale if the reader switched on another page since.
+    window.addEventListener("pageshow", function (event) {
+      if (event.persisted) apply(document, saved());
+    });
+  })();
+</script>

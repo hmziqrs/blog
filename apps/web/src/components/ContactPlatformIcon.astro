@@ -1,23 +1,34 @@
 ---
-import { Icon } from "astro-icon/components";
+import { Link, Mail } from "@lucide/astro";
+import { siGithub, siX } from "simple-icons";
+import { cn } from "$brand/utils";
+import BrandIcon from "$brand/components/brand-icon.astro";
+
+/*
+ * One channel's glyph: Lucide for email, Simple Icons for the networks that
+ * ship a mark there. LinkedIn is not in Simple Icons, so it takes the quiet
+ * link glyph and the row's own label carries the name.
+ */
 
 interface Props {
   platform: string;
   class?: string;
 }
 
-const { platform, class: className } = Astro.props as Props;
-const name = platform.toLowerCase();
-const iconName =
-  name === "email"
-    ? "tabler:mail"
-    : name === "x"
-        ? "tabler:brand-x"
-        : name === "github"
-          ? "tabler:brand-github"
-          : name === "linkedin"
-            ? "tabler:brand-linkedin"
-            : "tabler:link";
+const { platform, class: className } = Astro.props;
+const name = platform.trim().toLowerCase();
+const line = cn("size-4", className);
+const logo = cn("size-3.5", className);
 ---
 
-<Icon name={iconName} class:list={["h-5 w-5", className]} aria-hidden="true" />
+{
+  name === "email" ? (
+    <Mail class={line} />
+  ) : name === "x" ? (
+    <BrandIcon icon={siX} class={logo} />
+  ) : name === "github" ? (
+    <BrandIcon icon={siGithub} class={logo} />
+  ) : (
+    <Link class={line} />
+  )
+}

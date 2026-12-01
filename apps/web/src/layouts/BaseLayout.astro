@@ -2,15 +2,15 @@
 import type { CoverImage } from "../utils/cover-image";
 import { extractTwitterHandle } from "../utils/meta";
 import { ClientRouter } from "astro:transitions";
+import { color, readTheme, toHex } from "@hmziq/brand-core/color";
+import themeCss from "@hmziq/brand-core/theme.css?raw";
 import { routes, siteConfig, withBasePath } from "../config/site";
 import ConsentBanner from "../components/ConsentBanner.astro";
-import ColorTweaks from "../components/ColorTweaks.astro";
-import LightModeWarningModal from "../components/LightModeWarningModal.astro";
-import NewsletterModal from "../components/NewsletterModal.astro";
 import StructuredData from "../components/StructuredData.astro";
+import ThemeInit from "../components/ThemeInit.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 import "../styles/global.css";
-import Footer from "../components/Footer.astro";
-import Header from "../components/Header.astro";
 
 interface Props {
   title?: string;
@@ -40,16 +40,25 @@ const ogPath = image
   : undefined;
 const ogImage = new URL(ogPath ?? routes.ogDefault, Astro.site);
 const twitterHandle = extractTwitterHandle(siteConfig.author.socials);
+const hasMeasurementId = Boolean(import.meta.env.PUBLIC_FIREBASE_MEASUREMENT_ID);
+// Browser-chrome colors, read from the brand theme at build time so they
+// match the page background. ThemeInit picks one to follow the reader's mode.
+const themeTokens = readTheme(themeCss);
+const themeColor = {
+  dark: toHex(color(themeTokens.dark, "background").rgb),
+  light: toHex(color(themeTokens.light, "background").rgb),
+};
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/author-light.svg" data-theme-favicon />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content={themeColor.dark} data-theme-color data-dark={themeColor.dark} data-light={themeColor.light} />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
     <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"} />
@@ -74,128 +83,31 @@ const twitterHandle = extractTwitterHandle(siteConfig.author.socials);
     <meta property="og:locale" content="en_US" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-
-    <meta name="theme-color" content="#0a0a0f" />
     <meta name="yandex-verification" content="2c30efbb908a334d" />
 
     <link rel="alternate" type="application/rss+xml" title={siteConfig.name} href={new URL(routes.rss, siteConfig.publicSiteUrl).href} />
     <link rel="alternate" type="application/atom+xml" title={siteConfig.name} href={new URL(routes.atom, siteConfig.publicSiteUrl).href} />
     <link rel="alternate" type="application/feed+json" title={`${siteConfig.name} JSON Feed`} href={new URL("/api/index.json", siteConfig.publicSiteUrl).href} />
     <StructuredData data={structuredData} />
-
-    <script is:inline>
-      const themeKey = "theme";
-      const lightWarningKey = "theme-light-warning-dismissed";
-      const defaultTheme = "dark";
-
-      function getTheme() {
-        try {
-          const savedTheme = window.localStorage.getItem(themeKey);
-          return savedTheme === "light" || savedTheme === "dark" ? savedTheme : defaultTheme;
-        } catch {
-          return defaultTheme;
-        }
-      }
-
-      function applyTheme(theme) {
-        document.documentElement.dataset.theme = theme;
-        document.documentElement.style.colorScheme = theme === "dark" ? "dark" : "light";
-
-        const favicon = document.querySelector("link[rel='icon'][data-theme-favicon]");
-        if (favicon) {
-          favicon.href = theme === "dark" ? "/author-dark.svg" : "/author-light.svg";
-        }
-
-        document.querySelectorAll("[data-theme-toggle]").forEach((toggle) => {
-          const label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
-          toggle.setAttribute("aria-label", label);
-          toggle.setAttribute("title", label);
-          toggle.setAttribute("aria-pressed", String(theme === "light"));
-        });
-      }
-
-      function setTheme(theme) {
-        applyTheme(theme);
-        try {
-          window.localStorage.setItem(themeKey, theme);
-        } catch {}
-      }
-
-      function syncThemeToggle() {
-        applyTheme(getTheme());
-      }
-
-      function isLightWarningDismissed() {
-        try {
-          return window.localStorage.getItem(lightWarningKey) === "true";
-        } catch {
-          return false;
-        }
-      }
-
-      function showLightModeWarning() {
-        document.dispatchEvent(new CustomEvent("light-mode-warning:show"));
-      }
-
-      applyTheme(getTheme());
-
-      document.addEventListener("click", (event) => {
-        const target = event.target;
-        if (!(target instanceof Element)) return;
-
-        const toggle = target.closest("[data-theme-toggle]");
-        if (toggle instanceof HTMLButtonElement) {
-          const currentTheme = document.documentElement.dataset.theme;
-          if (currentTheme === "dark") {
-            if (isLightWarningDismissed()) {
-              setTheme("light");
-            } else {
-              showLightModeWarning();
-            }
-          } else {
-            setTheme("dark");
-          }
-          return;
-        }
-
-        const postCard = target.closest("[data-post-card]");
-        if (!(postCard instanceof HTMLElement)) return;
-        if (target.closest("a, button, input, textarea, select, summary")) return;
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-
-        const href = postCard.dataset.postUrl;
-        if (!href) return;
-
-        window.location.assign(href);
-      });
-
-      document.addEventListener("astro:after-swap", syncThemeToggle);
-      document.addEventListener("astro:page-load", syncThemeToggle);
-      document.addEventListener("DOMContentLoaded", syncThemeToggle);
-    </script>
+    <ThemeInit />
 
     <title>{title}</title>
     <slot name="head" />
     <ClientRouter />
+  </head>
+  <body class="flex min-h-screen flex-col bg-background font-sans text-foreground antialiased">
+    <SiteHeader />
+    <main class="flex-1 pb-16 md:pb-24">
+      <slot />
+    </main>
 
-    {import.meta.env.PUBLIC_FIREBASE_MEASUREMENT_ID && (
+    <SiteFooter />
+    {hasMeasurementId && <ConsentBanner />}
+
+    {hasMeasurementId && (
       <script>
         import "../firebase/client";
       </script>
     )}
-  </head>
-  <body class="bg-base-100 text-base-content antialiased">
-    <Header />
-    <main class="pb-16">
-      <slot />
-    </main>
-
-    <LightModeWarningModal />
-
-    <Footer />
-
-    <NewsletterModal siteKey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || ""} />
-    <ConsentBanner />
-    {import.meta.env.DEV && <ColorTweaks />}
   </body>
 </html>

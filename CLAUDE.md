@@ -1,12 +1,12 @@
 # Blog
 
-Bun monorepo. Astro 6 blog (SSG) + Expo native app. Cloudflare Pages.
+Bun monorepo. Astro 7 blog (SSG) + Expo native app. Cloudflare Pages.
 
 ## Stack
 
 - **Runtime:** Bun, Node 22.12+
 - **Monorepo:** Turborepo
-- **Web:** Astro 6, static output, `apps/web/`
+- **Web:** Astro 7, static output, `apps/web/`
 - **Native:** Expo, `apps/native/`
 - **CSS:** Tailwind v4 via `@tailwindcss/vite` — config lives in CSS only, no JS config file
 - **Lint/Fmt:** oxlint (`.oxlintrc.json`) + oxfmt (`.oxfmtrc.json`)
@@ -15,13 +15,23 @@ Bun monorepo. Astro 6 blog (SSG) + Expo native app. Cloudflare Pages.
 ## Structure
 
 ```
-apps/web/          Astro 6 blog (SSG)
+apps/web/          Astro 7 blog (SSG)
 apps/api/          Cloudflare Worker — newsletter API (Hono)
 apps/native/       Expo app
 site.config.ts     Concrete site identity, nav, and optional page content
 packages/config/   Shared tsconfig
 packages/site/     Shared config types, routes, and helpers
+vendor/brand/      hmziq brand kit (git submodule, never edit here)
 ```
+
+## Brand
+
+- The design system lives in `vendor/brand` (public git submodule). `@hmziq/brand-core` is a workspace dependency; `$brand/*` aliases `vendor/brand/packages/brand-astro/src`.
+- `bun install` runs brand-core's `prepare` (tsup) and builds `dist/`; it is gitignored upstream, so never copy it in.
+- Read `vendor/brand/BRAND.md` before any UI change. Tokens only: no daisyUI, no `base-*`, no hex, no numbered Tailwind palette.
+- Dark is the default (`<html class="dark">`); light mode must work. Nothing moves on hover/press/focus; feedback is color only.
+- Containers: one page-level `Container size="wide"` (`max-w-[82rem] px-6`) per section, aligned to the header/footer. Reading text gets `max-w-[46rem]` on the text element, never on the page wrapper. Legal/contents pages use `lg:grid-cols-[12rem_minmax(0,46rem)] lg:gap-x-16`. Never nest containers.
+- Update the brand with `git submodule update --remote vendor/brand`, then re-run `bun install`. CI checkouts use `submodules: recursive`.
 
 ## Commands
 
@@ -52,7 +62,7 @@ bun run newsletter:admin
 
 The `apps/api/` Hono Worker owns `/api/newsletter/*` endpoints. Astro dev proxies these via Vite. Same-origin in production via Workers Routes.
 
-## Astro 6 Rules
+## Astro 7 Rules
 
 - No `Astro.glob()` — use `getCollection()` or `import.meta.glob()`
 - Content Layer API only. No `type: 'content'`. Entries use `id` not `slug`

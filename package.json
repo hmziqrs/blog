@@ -1,27 +1,25 @@
 {
   "name": "blog",
   "devDependencies": {
-    "@aws-sdk/client-s3": "^3.1028.0",
+    "@aws-sdk/client-s3": "^3.1179.0",
     "@blog/config": "workspace:*",
     "@cloudflare/workers-types": "catalog:",
-    "@iconify-json/tabler": "^1.2.33",
-    "@tailwindcss/typography": "^0.5.19",
-    "@types/node": "^22.10.2",
-    "bun-types": "^1.3.10",
-    "daisyui": "^5.5.19",
-    "image-size": "^2.0.2",
-    "marked": "^18.0.3",
-    "oxfmt": "^0.42.0",
-    "oxlint": "^1.57.0",
-    "turbo": "^2.6.3",
+    "@types/node": "^24.19.4",
+    "bun-types": "^1.4.5",
+    "image-size": "^2.2.0",
+    "marked": "^18.3.0",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "turbo": "^2.11.13",
     "typescript": "catalog:",
-    "wrangler": "^4.92.0"
+    "wrangler": "^4.169.0",
+    "tsup": "^8.5.1"
   },
-  "packageManager": "bun@1.3.8",
+  "packageManager": "bun@1.4.5",
   "private": true,
   "scripts": {
-    "dev": "turbo dev",
-    "build": "turbo build",
+    "dev": "bun run brand:ensure && turbo dev",
+    "build": "bun run brand:ensure && turbo build",
     "check-types:scripts": "tsc -p scripts/tsconfig.json",
     "dev:native": "turbo -F native dev",
     "dev:web": "turbo -F web dev",
@@ -40,7 +38,7 @@
     "dev:newsletter-preview": "turbo -F newsletter-preview dev",
     "test": "turbo test && bun test scripts/__tests__",
     "test:coverage": "turbo -F web test -- --coverage",
-    "qa": "bun run lint && bun run fmt:check && turbo run check-types && bun run check-types:scripts && turbo run test",
+    "qa": "bun run brand:ensure && bun run lint && bun run fmt:check && turbo run check-types && bun run check-types:scripts && turbo run test",
     "media:upload": "bun run scripts/media-pipeline.ts upload",
     "media:rewrite": "bun run scripts/media-pipeline.ts rewrite",
     "newsletter:send": "bun run scripts/send-newsletter.ts",
@@ -55,29 +53,33 @@
     "db:console": "wrangler d1 execute blog-db --remote",
     "deploy:api:staging": "wrangler deploy --env staging --config apps/api/wrangler.toml",
     "deploy:api:prod": "wrangler deploy --config apps/api/wrangler.toml --env=\"\"",
-    "deploy:web:staging": "PUBLIC_SITE_URL=https://staging.hmziqblog.pages.dev MEDIA_CONTENT_DIR=content-staging CONTENT_DIR=$(bun run media:rewrite) turbo -F web build:staging && wrangler pages deploy apps/web/dist --project-name=hmziqblog --branch=staging",
-    "deploy:web:prod": "PUBLIC_SITE_URL=https://blog.hmziq.rs CONTENT_DIR=$(bun run media:rewrite) turbo -F web build:prod && wrangler pages deploy apps/web/dist --project-name=hmziqblog --branch=master",
+    "deploy:web:staging": "bun run brand:ensure && PUBLIC_SITE_URL=https://staging.hmziqblog.pages.dev MEDIA_CONTENT_DIR=content-staging CONTENT_DIR=$(bun run media:rewrite) turbo -F web build:staging && wrangler pages deploy apps/web/dist --project-name=hmziqblog --branch=staging",
+    "deploy:web:prod": "bun run brand:ensure && PUBLIC_SITE_URL=https://blog.hmziq.rs CONTENT_DIR=$(bun run media:rewrite) turbo -F web build:prod && wrangler pages deploy apps/web/dist --project-name=hmziqblog --branch=master",
     "deploy:staging": "bun run db:migrate:staging && bun run media:upload && bun run deploy:api:staging && bun run deploy:web:staging",
     "deploy:staging:nomedia": "bun run db:migrate:staging && bun run deploy:api:staging && bun run deploy:web:staging",
     "deploy:prod": "bun run db:migrate:prod && bun run media:upload && bun run deploy:api:prod && bun run deploy:web:prod",
     "deploy:prod:nomedia": "bun run db:migrate:prod && bun run deploy:api:prod && bun run deploy:web:prod",
-    "deploy:prod:web": "PUBLIC_SITE_URL=https://blog.hmziq.rs CONTENT_DIR=$(bun run media:rewrite) turbo -F web build:prod && wrangler pages deploy apps/web/dist --project-name=hmziqblog --branch=master",
+    "deploy:prod:web": "bun run brand:ensure && PUBLIC_SITE_URL=https://blog.hmziq.rs CONTENT_DIR=$(bun run media:rewrite) turbo -F web build:prod && wrangler pages deploy apps/web/dist --project-name=hmziqblog --branch=master",
     "deploy:prod:api": "bun run db:migrate:prod && bun run deploy:api:prod",
     "ci:staging": "gh workflow run ci.yml -f deploy-staging=true",
     "ci:web-prod": "gh workflow run ci.yml -f deploy-web-prod=true",
-    "ci:api-prod": "gh workflow run ci.yml -f deploy-api-prod=true"
+    "ci:api-prod": "gh workflow run ci.yml -f deploy-api-prod=true",
+    "brand:build": "bun --filter @hmziq/brand-core build",
+    "brand:ensure": "test -d vendor/brand/packages/brand-core/dist || bun run brand:build"
   },
   "type": "module",
   "workspaces": {
     "packages": [
       "apps/*",
-      "packages/*"
+      "packages/*",
+      "vendor/brand/packages/brand-core",
+      "vendor/brand/packages/brand-astro"
     ],
     "catalog": {
-      "zod": "^4.4.3",
-      "typescript": "^6",
-      "@cloudflare/workers-types": "^4.20251213.0",
-      "tailwindcss": "^4.3.2"
+      "zod": "^4.6.7",
+      "typescript": "^6.0.3",
+      "@cloudflare/workers-types": "^4.20260702.1",
+      "tailwindcss": "^4.3.5"
     }
   }
 }
