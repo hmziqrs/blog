@@ -1,29 +1,26 @@
 ---
-import { Menu } from "@lucide/astro";
+import { Menu, X } from "@lucide/astro";
 import { siGithub } from "simple-icons";
 import { cn } from "$brand/utils";
 import Container from "$brand/blocks/site/container.astro";
 import Wordmark from "$brand/components/wordmark.astro";
 import BrandIcon from "$brand/components/brand-icon.astro";
-import Sheet from "$brand/starwind/sheet";
 import { button } from "$brand/starwind/button/variants";
 import ThemeToggle from "./ThemeToggle.astro";
 
 /*
- * The blog's header: the wordmark and maker line, the sections, GitHub and
- * the one primary action. A clean bar with no line under it, as the magazine
- * family does. The phone menu is a plain <details> so it works without a
+ * The blog's header: the wordmark and maker line, two sections, GitHub and
+ * the theme. A short, quiet bar: the wordmark is the way home and the rest
+ * of the pages are in the footer. The phone menu holds the same two links
+ * and the way to subscribe. The phone menu
+ * is a plain <details>: a panel the full width of the screen, under the bar. The phone menu is a plain <details> so it works without a
  * framework island.
  */
 
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const links = [
-  { label: "Writing", href: "/" },
-  { label: "Tags", href: "/tags" },
   { label: "Categories", href: "/categories" },
-  { label: "Changelog", href: "/changelog" },
   { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
 ];
 
 const isCurrent = (href: string) =>
@@ -37,7 +34,7 @@ const navLink = "rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transiti
 ---
 
 <header class="sticky top-0 z-40 border-b border-border/60 bg-background/40 backdrop-blur-md backdrop-saturate-150">
-  <Container size="wide" class="flex h-16 items-center gap-3 sm:h-[4.75rem]">
+  <Container size="wide" class="flex h-14 items-center gap-3">
     <a href="/" class="flex shrink-0 items-baseline gap-[0.35em] rounded-sm text-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
       <Wordmark name="blog" />
       <span class="hidden text-[0.72em] text-muted-foreground sm:inline">by hmziq</span>
@@ -65,45 +62,56 @@ const navLink = "rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transiti
         <BrandIcon icon={siGithub} class="size-4" />
       </a>
       <ThemeToggle />
-      <a
-        href="/newsletter"
-        class="hidden h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50 sm:inline-flex"
-      >
-        Subscribe
-      </a>
-
-      <Sheet.Root>
-        <Sheet.Trigger class={button({ variant: "ghost", size: "icon-sm", class: "md:hidden" })} aria-label="Open the menu">
-          <Menu class="lucide size-5" aria-hidden="true" />
-        </Sheet.Trigger>
-        <Sheet.Content side="right" class="w-[19rem] gap-0 p-0">
-          <Sheet.Header class="border-b border-border p-5">
-            <Sheet.Title class="text-left text-base font-medium">Menu</Sheet.Title>
-          </Sheet.Header>
-          <nav aria-label="Menu" class="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
-            {
-              links.map((link) => (
-                <a
-                  href={link.href}
-                  aria-current={isCurrent(link.href) ? "page" : undefined}
-                  class="flex h-10 items-center rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground"
-                >
-                  {link.label}
-                </a>
-              ))
-            }
-          </nav>
-          <div class="border-t border-border p-4">
+<details data-phone-menu class="group md:hidden">
+        <summary
+          aria-label="Menu"
+          class={button({ variant: "ghost", size: "icon-sm", class: "cursor-pointer list-none [&::-webkit-details-marker]:hidden" })}
+        >
+          <Menu class="lucide size-5 group-open:hidden" aria-hidden="true" />
+          <X class="lucide hidden size-5 group-open:block" aria-hidden="true" />
+        </summary>
+        <div class="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b border-border bg-background">
+          <Container size="wide" class="pt-2 pb-6">
+            <nav aria-label="Menu" class="flex flex-col divide-y divide-border">
+              {
+                links.map((link) => (
+                  <a
+                    href={link.href}
+                    aria-current={isCurrent(link.href) ? "page" : undefined}
+                    class="flex h-12 items-center text-base text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground"
+                  >
+                    {link.label}
+                  </a>
+                ))
+              }
+            </nav>
             <a
               href="/newsletter"
-              class="flex h-10 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+              class="mt-5 flex h-11 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
             >
               Subscribe
             </a>
-          </div>
-        </Sheet.Content>
-      </Sheet.Root>
+          </Container>
+        </div>
+      </details>
     </div>
   </Container>
 </header>
 
+<script>
+  /* The phone menu closes on Escape, on a tap outside it and when a link in
+     it is followed. Opening and closing is the <details> itself. */
+  const closeMenus = (except?: Element | null) => {
+    for (const menu of document.querySelectorAll<HTMLDetailsElement>("[data-phone-menu][open]")) {
+      if (menu !== except) menu.open = false;
+    }
+  };
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeMenus();
+  });
+  document.addEventListener("click", (event) => {
+    const target = event.target as Element | null;
+    const menu = target?.closest("[data-phone-menu]") ?? null;
+    closeMenus(target?.closest("a") ? null : menu);
+  });
+</script>
