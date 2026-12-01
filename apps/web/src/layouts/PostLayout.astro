@@ -137,6 +137,7 @@ const socialLogos: Record<string, { path: string }> = {
   modifiedTime={frontmatter.updated?.toISOString()}
   structuredData={allStructuredData}
 >
+  <div class="post-stage">
   <PostHeader
     layout="wide"
     title={frontmatter.title}
@@ -149,30 +150,48 @@ const socialLogos: Record<string, { path: string }> = {
     back={{ label: "All posts", href: "/" }}
     tags={frontmatter.tags.map((tag) => ({ label: tag, href: routes.tag(tag) }))}
     cover={cover ? { src: cover.src, alt: coverAlt } : undefined}
-    class="pt-10 md:pt-16"
+    class="post-head pt-10 md:pt-16"
   />
 
   {
     cover && (
-      <figure class="post-cover relative mt-10 h-[clamp(15rem,56vh,38rem)] w-full overflow-clip border-t border-border md:mt-16">
-        <div class="post-cover-media absolute inset-0">
-          <ThemedImage
-            image={cover}
-            alt={coverAlt}
-            loading="eager"
-            fetchpriority="high"
-            class="block size-full object-cover"
+      <Fragment>
+        <div class="post-cover-sentinel mt-10 md:mt-16" aria-hidden="true" />
+        <figure class="post-cover border-t border-border">
+          <div class="absolute inset-0 overflow-clip">
+            <div class="post-cover-media absolute inset-0">
+              <ThemedImage
+                image={cover}
+                alt={coverAlt}
+                loading="eager"
+                fetchpriority="high"
+                class="block size-full object-cover"
+              />
+            </div>
+          </div>
+          <div
+            class="post-cover-blur absolute inset-0 bg-background/25 backdrop-blur-xs"
+            aria-hidden="true"
           />
-        </div>
-        <div class="post-cover-blur absolute inset-0 backdrop-blur-xl" aria-hidden="true" />
-        <div
-          class="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-background to-transparent"
-          aria-hidden="true"
-        />
-      </figure>
+          <div
+            class="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-background to-transparent"
+            aria-hidden="true"
+          />
+          <div class="post-cover-title absolute inset-x-0 bottom-0" aria-hidden="true">
+            <Container size="wide" class="flex h-(--cover-keep) items-center">
+              <p class="truncate text-sm font-medium text-foreground">{frontmatter.title}</p>
+            </Container>
+          </div>
+          <div
+            class="post-cover-edge absolute inset-x-0 top-full h-12 bg-linear-to-b from-background to-transparent backdrop-blur-sm"
+            aria-hidden="true"
+          />
+        </figure>
+      </Fragment>
     )
   }
 
+  <div class="post-body relative bg-background">
   <Container size="wide">
     <div
       class:list={[
@@ -183,7 +202,16 @@ const socialLogos: Record<string, { path: string }> = {
       ]}
     >
       <aside class="hidden lg:block">
-        {toc.length > 0 && <PostContents items={toc} variant="rail" class="sticky top-24" />}
+        {toc.length > 0 && (
+            <PostContents
+              items={toc}
+              variant="rail"
+              class:list={[
+                "sticky",
+                cover ? "top-[calc(var(--nav-h)+var(--cover-keep)+2rem)]" : "top-24",
+              ]}
+            />
+          )}
       </aside>
 
       <div class="min-w-0 max-w-[40rem]">
@@ -277,6 +305,9 @@ const socialLogos: Record<string, { path: string }> = {
       </div>
     </div>
   </Container>
+  </div>
+
+  </div>
 
   {
     related.length > 0 && (
@@ -335,20 +366,80 @@ const socialLogos: Record<string, { path: string }> = {
 </BaseLayout>
 
 <style>
-  /* The cover is half sticky: while it leaves the top of the screen the image
-     moves down at half the scroll speed, and a blur comes in over it. The
-     figure clips it, so nothing shows outside the band. Scroll driven, so it
-     runs off the main thread; without support the cover is a still image. */
-  .post-cover {
-    view-timeline: --post-cover block;
+  /* The post's stage: the header, the cover and the body. The cover is a
+     full-width band that is half sticky. While it travels up to the bar it
+     drifts at half the scroll speed and a blur comes in; then it stops under
+     the bar as a slim strip (`--cover-keep`) with the post's title on it, and
+     the body scrolls under it.
+     It lets go where the stage ends. Scroll driven, off the main thread;
+     without support, or with reduced motion, the band still pins, unblurred. */
+  :global(:root) {
+    --nav-h: calc(3.5rem + 1px);
+    /* On a phone the cover follows the screen's width, so it stays a band
+       and never fills the screen; from tablets up it follows the height. */
+    --cover-h: clamp(11rem, 60vw, 20rem);
+    --cover-keep: 3.5rem;
+    --cover-travel: calc(var(--cover-h) - var(--cover-keep));
   }
-  .post-cover-blur {
+  @media (min-width: 768px) {
+    :global(:root) {
+      --cover-h: clamp(15rem, 56vh, 38rem);
+    }
+  }
+  /* Links to a heading land below the pinned band. */
+  :global(html:has(.post-cover)) {
+    scroll-padding-top: var(--cover-keep);
+  }
+
+  .post-stage {
+    timeline-scope: --post-cover;
+  }
+
+  /* The header's text takes the page's full column, from its left edge. */
+  .post-stage :global(.post-head > div) {
+    display: block;
+  }
+  .post-stage :global(.post-head h1) {
+    max-width: 30ch;
+  }
+  .post-stage :global(.post-head h1 + p) {
+    max-width: 62ch;
+  }
+
+  /* Marks the stretch of scroll the cover travels before it pins. It sits
+     in the flow where the cover's hidden part is, and takes no room. */
+  .post-cover-sentinel {
+    height: var(--cover-travel);
+    margin-bottom: calc(var(--cover-travel) * -1);
+    pointer-events: none;
+    view-timeline: --post-cover block;
+    view-timeline-inset: var(--nav-h) 0px;
+  }
+
+  .post-cover {
+    position: sticky;
+    top: calc(var(--nav-h) - var(--cover-travel));
+    z-index: 20;
+    height: var(--cover-h);
+  }
+  /* The soft edge under the pinned strip: the body's text blurs and fades
+     into it instead of being cut off in a straight line. The mask thins the
+     blur out toward the bottom. */
+  .post-cover-edge {
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, black 30%, transparent);
+  }
+  .post-cover-blur,
+  .post-cover-edge,
+  .post-cover-title {
     opacity: 0;
   }
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .post-cover-media,
-      .post-cover-blur {
+      .post-cover-blur,
+      .post-cover-edge,
+      .post-cover-title {
         animation-timing-function: linear;
         animation-fill-mode: both;
         animation-timeline: --post-cover;
@@ -358,18 +449,31 @@ const socialLogos: Record<string, { path: string }> = {
         animation-name: post-cover-drift;
         will-change: transform;
       }
-      .post-cover-blur {
-        animation-name: post-cover-blur;
+      .post-cover-blur,
+      .post-cover-edge {
+        animation-name: post-cover-in;
+      }
+      .post-cover-title {
+        animation-name: post-cover-title-in;
       }
     }
   }
   @keyframes post-cover-drift {
     to {
-      transform: translateY(50%);
+      transform: translateY(calc(var(--cover-travel) / 2));
     }
   }
-  @keyframes post-cover-blur {
+  @keyframes post-cover-in {
     to {
+      opacity: 1;
+    }
+  }
+  @keyframes post-cover-title-in {
+    0%,
+    55% {
+      opacity: 0;
+    }
+    100% {
       opacity: 1;
     }
   }
