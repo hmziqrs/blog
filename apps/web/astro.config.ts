@@ -16,6 +16,8 @@ export default defineConfig({
   output: "static",
   site: siteConfig.publicSiteUrl,
   base: siteConfig.basePath,
+  /* Dev only: listen on the network too, so a phone on the same Wi-Fi can open it. */
+  server: { host: true },
   integrations: [
     sitemap({
       filter: (page) => {
