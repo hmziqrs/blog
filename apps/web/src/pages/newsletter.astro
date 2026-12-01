@@ -4,7 +4,7 @@ import Container from "$brand/blocks/site/container.astro";
 import NewsletterForm from "../components/NewsletterForm.astro";
 import { pageTitle } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { formatDate, formatShortDate } from "../utils/brand";
+import { formatDate } from "../utils/brand";
 
 /*
  * The newsletter hub: the signup in one outline card, then the issues. The
@@ -19,26 +19,13 @@ const defaultEmail = (Astro.url.searchParams.get("email") ?? "").trim();
 const issues = (await getCollection("newsletters")).toSorted(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
-const latest = issues[0];
 ---
 
 <BaseLayout title={title} description="Subscribe to the Hmziq blog newsletter" noindex={true}>
   <Container size="narrow" class="pt-12 md:pt-16">
-    <div
-      class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-border pb-4 text-sm"
-    >
-      <span class="font-medium text-foreground">Newsletter</span>
-      <span class="text-muted-foreground">
-        {
-          latest
-            ? `${issues.length} ${issues.length === 1 ? "issue" : "issues"} · latest ${formatShortDate(latest.data.date)}`
-            : "No issues yet"
-        }
-      </span>
-    </div>
 
     <h1
-      class="mt-10 text-[clamp(2.25rem,3.6vw,3.25rem)] leading-[1.05] font-medium tracking-[-0.03em] text-balance text-foreground md:mt-14"
+      class="text-[clamp(2.25rem,3.6vw,3.25rem)] leading-[1.05] font-medium tracking-[-0.03em] text-balance text-foreground"
     >
       Newsletter
     </h1>

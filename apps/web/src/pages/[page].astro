@@ -84,7 +84,6 @@ const personSchema = aboutPage
       <>
         <Container size="wide" class="pt-12 md:pt-16">
           <PageHeader
-            label={config.title}
             title={config.title}
             description={config.description}
             class="max-w-[46rem]"
@@ -161,7 +160,6 @@ const personSchema = aboutPage
         <div class="grid gap-12 lg:grid-cols-2 lg:gap-16">
           <div class="min-w-0">
             <PageHeader
-              label={config.title}
               title={config.title}
               description={contactPage.description}
               class="max-w-[46rem]"
@@ -207,8 +205,7 @@ const personSchema = aboutPage
     ) : legalPage ? (
       <Container size="wide" class="pt-12 md:pt-16">
         <PageHeader
-          label={config.title}
-          fact={`Effective ${legalPage.effectiveDate}`}
+          note={`Effective ${legalPage.effectiveDate}`}
           title={config.title}
           description={legalPage.description}
           class="max-w-[46rem]"

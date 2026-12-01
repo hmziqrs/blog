@@ -10,14 +10,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { formatShortDate } from "../utils/brand";
 
 /*
- * The changelog, on the brand's release timeline: the facts, a big title, the
+ * The changelog, on the brand's release timeline: a big title, the
  * numbers, then every release newest first with a ring on the line.
  */
 
 const entries = (await getCollection("changelogs")).toSorted(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
-const latest = entries[0];
 
 const title = pageTitle("Changelog");
 
@@ -50,10 +49,6 @@ const releases = entries.map((entry) => {
 
 const changeCount = releases.reduce((total, release) => total + release.changeCount, 0);
 
-const facts = latest
-  ? `${latest.data.version ? `v${latest.data.version} · ` : ""}${formatShortDate(latest.data.date)}`
-  : "No releases yet";
-
 const numbers = [
   [String(releases.length), releases.length === 1 ? "Release" : "Releases"],
   [String(changeCount), changeCount === 1 ? "Change" : "Changes"],
@@ -62,15 +57,8 @@ const numbers = [
 
 <BaseLayout title={title} description={`Release history for ${siteConfig.name}.`}>
   <Container size="wide" class="pt-12 md:pt-16">
-    <div
-      class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-border pb-4 text-sm"
-    >
-      <span class="font-medium text-foreground">Changelog</span>
-      <span class="text-muted-foreground">{facts}</span>
-    </div>
-
     <h1
-      class="mt-10 text-[clamp(2.25rem,3.6vw,3.25rem)] leading-[1.05] font-medium tracking-[-0.03em] text-balance text-foreground md:mt-14"
+      class="text-[clamp(2.25rem,3.6vw,3.25rem)] leading-[1.05] font-medium tracking-[-0.03em] text-balance text-foreground"
     >
       Changelog
     </h1>
