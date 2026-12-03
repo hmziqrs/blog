@@ -1,12 +1,12 @@
 ---
 import { getCollection } from "astro:content";
-import { ArrowLeft } from "@lucide/astro";
-import EmptyNote from "$brand/blocks/site/empty-note.astro";
+import SitePage from "#brand/blocks/site/site-page.astro";
+import PostList from "#brand/blocks/content/post-list.astro";
+import { site } from "#brand/site.ts";
 import { pageTitle, siteConfig } from "../../config/site";
-import PostCard from "../../components/PostCard.astro";
-import PageLayout from "../../layouts/PageLayout.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { postItem } from "../../utils/post-item";
 import { collectSortedValues, sortByDateDesc } from "../../utils/posts";
-import { readingTime } from "../../utils/reading-time";
 
 export async function getStaticPaths() {
   const posts = await getCollection("posts", ({ data }) => !data.draft);
@@ -15,7 +15,6 @@ export async function getStaticPaths() {
     params: { category: encodeURIComponent(category.toLowerCase()) },
     props: {
       posts: posts.filter((p) => p.data.category === category),
-      categories,
       category,
     },
   }));
@@ -23,15 +22,13 @@ export async function getStaticPaths() {
 
 interface Props {
   posts: Awaited<ReturnType<typeof getCollection<"posts">>>;
-  categories: string[];
   category: string;
 }
 
 const { posts, category } = Astro.props as Props;
 const sortedPosts = sortByDateDesc(posts);
 const postLabel = `${posts.length} ${posts.length === 1 ? "post" : "posts"}`;
-const displayName = category.charAt(0).toUpperCase() + category.slice(1);
-const title = pageTitle(displayName);
+const displayName = site.topicLabel(category);
 const description = `${postLabel} in ${displayName} on ${siteConfig.name}.`;
 
 const categorySchema = {
@@ -57,38 +54,12 @@ const categorySchema = {
 };
 ---
 
-<PageLayout title={title} description={description} structuredData={categorySchema} heading={displayName} lede={`${postLabel} in ${displayName}.`}>
-  <div>
-    {
-      sortedPosts.length === 0 ? (
-        <EmptyNote>No posts in this category yet.</EmptyNote>
-      ) : (
-        <div class="grid gap-x-8 gap-y-14 sm:grid-cols-2">
-          {sortedPosts.map((post) => (
-            <PostCard
-              href={siteConfig.routes.post(post.id)}
-              title={post.data.title}
-              description={post.data.description}
-              date={post.data.date}
-              updated={post.data.updated}
-              category={post.data.category}
-              readingTime={readingTime(post.body ?? "")}
-              cover={post.data.cover}
-              coverAlt={post.data.cover_alt}
-            />
-          ))}
-        </div>
-      )
-    }
-  </div>
-
-  <div class="border-t border-border pt-8">
-    <a
-      href={siteConfig.routes.categories}
-      class="inline-flex items-center gap-2 rounded-md text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-    >
-      <ArrowLeft class="lucide size-4" />
-      All categories
-    </a>
-  </div>
-</PageLayout>
+<BaseLayout head={{ title: pageTitle(displayName), description, structuredData: categorySchema }}>
+  <SitePage
+    title={displayName}
+    lede={`${postLabel} in ${displayName}.`}
+    back={{ label: "All categories", href: siteConfig.routes.categories }}
+  >
+    <PostList posts={sortedPosts.map(postItem)} variant="pictures" columns={2} as="h2" empty="No posts in this category yet." />
+  </SitePage>
+</BaseLayout>

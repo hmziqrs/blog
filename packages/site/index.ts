@@ -79,7 +79,16 @@ export interface RoutesConfig {
   atom: string;
   robots: string;
   favicon: string;
+  /** The site mark as a square PNG, for structured data and feeds. */
+  logo: string;
+  /** The site's 1200×630 link card. */
   ogDefault: string;
+  /** The site's 1200×675 X card. */
+  ogX: string;
+  /** A post's 1200×630 link card, rendered at build time. */
+  postOg: (slug: string) => string;
+  /** An inner page's 1200×630 link card, by the page's path. */
+  pageOg: (path: string) => string;
   sitemapIndex: string;
   changelog: string;
   post: (slug: string) => string;
@@ -146,8 +155,13 @@ export function createRoutes(basePath = "/"): RoutesConfig {
     rss: withBasePath(basePath, "/rss.xml"),
     atom: withBasePath(basePath, "/atom.xml"),
     robots: withBasePath(basePath, "/robots.txt"),
-    favicon: withBasePath(basePath, "/author-light.svg"),
-    ogDefault: withBasePath(basePath, "/og-default.svg"),
+    favicon: withBasePath(basePath, "/favicon.svg"),
+    logo: withBasePath(basePath, "/icon-512.png"),
+    ogDefault: withBasePath(basePath, "/og.png"),
+    ogX: withBasePath(basePath, "/og-x.png"),
+    postOg: (slug) => withBasePath(basePath, `/og/${slug}.png`),
+    pageOg: (path) =>
+      withBasePath(basePath, `/og/page/${path.replace(/^\/+|\/+$/g, "") || "index"}.png`),
     sitemapIndex: withBasePath(basePath, "/sitemap-index.xml"),
     changelog: withBasePath(basePath, "/changelog"),
     post: (slug) => withBasePath(basePath, `/posts/${slug}`),

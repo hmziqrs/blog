@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { siteConfig } from "../../../config/site";
 import { toAbsoluteUrl, withBasePath } from "@blog/site";
-import { extractTwitterHandle } from "../../../utils/meta";
+import { site } from "#brand/site.ts";
 import { type ApiMeta, AuthorSchema } from "../../../utils/api-schemas";
 
 export const apiMeta = {
@@ -17,7 +17,7 @@ export const GET: APIRoute = () => {
   const avatarDark = withBasePath(siteConfig.basePath, "/author-dark.svg");
 
   const socials = siteConfig.author.socials ?? [];
-  const twitterHandle = extractTwitterHandle(socials);
+  const twitterHandle = site.handle("x");
   const emailMethod = siteConfig.pages.contact?.methods.find(
     (m) => m.label.toLowerCase() === "email",
   );

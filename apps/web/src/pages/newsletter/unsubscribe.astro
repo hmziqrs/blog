@@ -1,85 +1,54 @@
 ---
-import Container from "$brand/blocks/site/container.astro";
+/*
+ * The unsubscribe link from each email lands here with ?token=. One h1 (the
+ * page), then one of three panels the script picks: working, done, failed.
+ */
+import { CircleCheck, Mail, OctagonAlert } from "@lucide/astro";
+import SitePage from "#brand/blocks/site/site-page.astro";
+import ButtonLink from "#brand/blocks/site/button-link.astro";
+import EmptyState from "#brand/blocks/app/states/empty-state.astro";
+import { focusRing } from "@hmziq/brand-core/recipes";
+import { site } from "#brand/site.ts";
 import { pageTitle } from "../../config/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
-const title = pageTitle("Unsubscribe");
 const apiBase = import.meta.env.PUBLIC_API_BASE ?? "";
+const description = "Stop receiving newsletter emails. You can resubscribe anytime.";
+const panel = "rounded-xl border border-border px-6 sm:px-8";
 ---
 
-<BaseLayout
-  title={title}
-  description="Stop receiving newsletter emails. You can resubscribe anytime."
-  noindex={true}
->
-  <Container size="narrow" class="flex min-h-[60vh] items-center py-16 md:py-24">
-    <div class="mx-auto w-full max-w-lg rounded-xl border border-border p-6 text-center sm:p-8">
-      <div id="loading">
-        <h1 tabindex="-1" class="text-[2rem] leading-tight font-medium tracking-[-0.025em] text-foreground outline-none">
-          Unsubscribing…
-        </h1>
-        <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
-          Processing your request. This won't take long.
-        </p>
-        <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
-          You will stop receiving newsletter emails.
-          <a href="/newsletter" class="text-primary underline decoration-primary/40 underline-offset-3"
-            >Re-subscribe anytime</a
-          >.
-        </p>
+<BaseLayout head={{ title: pageTitle("Unsubscribe"), description, noindex: true }}>
+  <SitePage title="Unsubscribe" lede={description}>
+    <div class="max-w-lg" aria-live="polite">
+      <div id="loading" class={panel}>
+        <EmptyState as="h2" size="section" icon={Mail} title="Unsubscribing…">
+          <Fragment slot="lede">
+            Processing your request. This won't take long. You will stop receiving newsletter emails. <a href={site.link("/newsletter")} class={`rounded-sm ${focusRing}`}>Re-subscribe anytime</a>.
+          </Fragment>
+        </EmptyState>
       </div>
 
-      <div id="success" class="hidden">
-        <h1 tabindex="-1" class="text-[2rem] leading-tight font-medium tracking-[-0.025em] text-foreground outline-none">
-          Successfully Unsubscribed
-        </h1>
-        <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
-          You've been removed from the newsletter. Sorry to see you go.
-        </p>
-        <div class="mt-8 flex flex-wrap justify-center gap-3">
-          <a
-            href="/"
-            class="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Back to blog
-          </a>
-          <a
-            href="/contact"
-            class="inline-flex h-9 items-center rounded-md border border-border px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-          >
-            Contact us
-          </a>
-        </div>
+      <div id="success" class={panel} hidden>
+        <EmptyState as="h2" size="section" icon={CircleCheck} title="Successfully Unsubscribed" lede="You've been removed from the newsletter. Sorry to see you go.">
+          <Fragment slot="actions">
+            <ButtonLink href={site.link("/")} size="sm">Back to blog</ButtonLink>
+            <ButtonLink href={site.link("/contact")} size="sm" variant="outline">Contact us</ButtonLink>
+          </Fragment>
+        </EmptyState>
       </div>
 
-      <div id="error" class="hidden">
-        <h2 tabindex="-1" class="text-[2rem] leading-tight font-medium tracking-[-0.025em] text-foreground outline-none">
-          Unsubscribe failed
-        </h2>
-        <p id="error-msg" class="mt-3 text-sm leading-relaxed text-destructive"></p>
-        <div class="mt-8 flex flex-wrap justify-center gap-3">
-          <a
-            href="/"
-            class="inline-flex h-9 items-center rounded-md border border-border px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-          >
-            Back to blog
-          </a>
-          <a
-            href="/contact"
-            class="inline-flex h-9 items-center rounded-md border border-border px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-          >
-            Contact support
-          </a>
-          <a
-            href="/privacy"
-            class="inline-flex h-9 items-center rounded-md px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            Privacy policy
-          </a>
-        </div>
+      <div id="error" class={panel} hidden>
+        <EmptyState as="h2" size="section" icon={OctagonAlert} title="Unsubscribe failed">
+          <span slot="lede" id="error-msg" class="text-destructive"></span>
+          <Fragment slot="actions">
+            <ButtonLink href={site.link("/")} size="sm" variant="outline">Back to blog</ButtonLink>
+            <ButtonLink href={site.link("/contact")} size="sm" variant="outline">Contact support</ButtonLink>
+            <ButtonLink href={site.link("/privacy")} size="sm" variant="ghost">Privacy policy</ButtonLink>
+          </Fragment>
+        </EmptyState>
       </div>
     </div>
-  </Container>
+  </SitePage>
 </BaseLayout>
 
 <script is:inline define:vars={{ apiBase }}>
@@ -91,8 +60,8 @@ const apiBase = import.meta.env.PUBLIC_API_BASE ?? "";
     const $msg = document.getElementById("error-msg");
 
     if (!token) {
-      $loading.classList.add("hidden");
-      $error.classList.remove("hidden");
+      $loading.hidden = true;
+      $error.hidden = false;
       $msg.textContent = "No unsubscribe token provided.";
       return;
     }
@@ -100,22 +69,22 @@ const apiBase = import.meta.env.PUBLIC_API_BASE ?? "";
     try {
       const res = await fetch(`${apiBase}/api/newsletter/unsubscribe?token=${encodeURIComponent(token)}`);
       const data = await res.json();
-      $loading.classList.add("hidden");
+      $loading.hidden = true;
       if (res.ok) {
-        $success.classList.remove("hidden");
+        $success.hidden = false;
       } else if (res.status === 429) {
-        $error.classList.remove("hidden");
+        $error.hidden = false;
         const retryAfter = data.retryAfter || 3600;
         const m = Math.floor(retryAfter / 60);
         const s = retryAfter % 60;
         $msg.textContent = `Too many attempts. Please try again in ${m > 0 ? `${m}m ${s}s` : `${s}s`}.`;
       } else {
-        $error.classList.remove("hidden");
+        $error.hidden = false;
         $msg.textContent = data.error || "Something went wrong.";
       }
     } catch {
-      $loading.classList.add("hidden");
-      $error.classList.remove("hidden");
+      $loading.hidden = true;
+      $error.hidden = false;
       $msg.textContent = "Network error. Please try again.";
     }
   })();

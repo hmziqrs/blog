@@ -1,22 +1,19 @@
 ---
 import { getCollection } from "astro:content";
-import BigNumbers from "$brand/blocks/site/big-numbers.astro";
-import EmptyNote from "$brand/blocks/site/empty-note.astro";
-import PastReleases from "$brand/blocks/content/past-releases.astro";
-import ReleaseFilters from "$brand/blocks/content/release-filters.astro";
-import ReleaseTimeline from "$brand/blocks/content/release-timeline.astro";
-import type { Release } from "$brand/blocks/content/types";
+import SitePage from "#brand/blocks/site/site-page.astro";
+import EmptyNote from "#brand/blocks/site/empty-note.astro";
+import ReleaseTimelinePage from "#brand/blocks/content/release-timeline-page.astro";
+import type { Release } from "#brand/blocks/content/types.ts";
 import { pageTitle, siteConfig } from "../config/site";
-import PageLayout from "../layouts/PageLayout.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
 
 /*
  * The changelog on the brand's release timeline (the rail variant): thin
  * rings joined by a line that fills as you read, the latest ring filled.
  * Only the latest release is open; every older one folds to its head, title
- * and first change, with a button to show the rest. ReleaseFilters adds a
- * search over every change, kind chips and "Open all". This is the kit's
- * ReleaseTimelinePage put together from its parts under our own PageHeader,
- * because that block puts a "Latest vX" line above the h1.
+ * and first change, with a button to show the rest. The filters add a
+ * search over every change, kind chips and "Open all". The kit's
+ * ReleaseTimelinePage, bare, under SitePage's title.
  */
 
 /** How many releases stay open; the rest fold. */
@@ -56,52 +53,26 @@ const numbers: [string, string][] = [
   [String(changeCount), changeCount === 1 ? "Change" : "Changes"],
 ];
 
-const latest = releases[0];
 const lede =
   releases.length > 0
     ? `Every release of ${siteConfig.name}, newest first: ${plural(releases.length, "release")} and ${plural(changeCount, "change")} so far.`
     : `Release history for ${siteConfig.name}.`;
 ---
 
-<PageLayout
-  title={pageTitle("Changelog")}
-  description={`Release history for ${siteConfig.name}.`}
-  heading="Changelog"
-  lede={lede}
->
-  {
-    releases.length > 0 ? (
-      <>
-        {releases.length >= 2 && <BigNumbers items={numbers} class="sm:grid-cols-2" />}
-
-        <div data-releases data-spots data-keep={OPEN}>
-          {releases.length >= 2 && (
-            <ReleaseFilters releases={releases} folds={Math.max(0, releases.length - OPEN)} class="mb-12" />
-          )}
-
-          <ReleaseTimeline releases={releases} rail latest={latest?.v}>
-            {(release: Release, i: number) => (
-              <PastReleases release={release} level={2} longDate fold={i >= OPEN} />
-            )}
-          </ReleaseTimeline>
-
-          <p data-release-empty hidden class="text-lg text-foreground">
-            No change matches “<span data-q />”<span data-in />.
-          </p>
-        </div>
-      </>
-    ) : (
-      <EmptyNote>No releases yet.</EmptyNote>
-    )
-  }
-</PageLayout>
-
-<script>
-  import { applyReleases, wireReleases } from "$brand/blocks/content/release-list";
-
-  const run = () =>
-    document.querySelectorAll<HTMLElement>("[data-releases]").forEach(applyReleases);
-  wireReleases();
-  document.addEventListener("astro:page-load", run);
-  run();
-</script>
+<BaseLayout head={{ title: pageTitle("Changelog"), description: `Release history for ${siteConfig.name}.` }}>
+  <SitePage title="Changelog" lede={lede}>
+    {
+      releases.length > 0 ? (
+        <ReleaseTimelinePage
+          releases={releases}
+          bare
+          open={OPEN}
+          numbers={releases.length >= 2 ? numbers : undefined}
+          filters={releases.length >= 2}
+        />
+      ) : (
+        <EmptyNote>No releases yet.</EmptyNote>
+      )
+    }
+  </SitePage>
+</BaseLayout>

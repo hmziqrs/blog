@@ -3,22 +3,43 @@ import { pageTitle } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
-<BaseLayout title={pageTitle("API Docs")} noindex={true}>
+<BaseLayout rhythm="flush" head={{ title: pageTitle("API Docs"), noindex: true }}>
   <div id="scalar-api-reference"></div>
   <script is:inline src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
   <script is:inline>
+    // Scalar draws in the brand's tokens, so it follows the site's light/dark
+    // mode instead of keeping its own dark theme on a light page.
     Scalar.createApiReference("#scalar-api-reference", {
       url: "/api/openapi.json",
-      darkMode: true,
+      forceDarkModeState: document.documentElement.classList.contains("dark") ? "dark" : "light",
       hideDarkModeToggle: true,
+      showDeveloperTools: "never",
+      withDefaultFonts: false,
       proxyUrl: "https://proxy.scalar.com",
+      customCss: `
+        .light-mode, .dark-mode {
+          --scalar-background-1: var(--background);
+          --scalar-background-2: var(--card);
+          --scalar-background-3: var(--muted);
+          --scalar-background-accent: color-mix(in oklab, var(--primary) 12%, transparent);
+          --scalar-color-1: var(--foreground);
+          --scalar-color-2: var(--muted-foreground);
+          --scalar-color-3: var(--muted-foreground);
+          --scalar-color-accent: var(--primary-ink);
+          --scalar-border-color: var(--border);
+          --scalar-font: var(--font-sans);
+          --scalar-font-code: var(--font-mono);
+          --scalar-radius: calc(var(--radius) - 4px);
+          --scalar-radius-lg: var(--radius);
+        }
+      `,
     });
   </script>
 </BaseLayout>
 
 <style>
   :global(#scalar-api-reference) {
-    height: calc(100vh - 4rem);
+    height: calc(100vh - var(--nav-h, 4.75rem));
   }
 
   :global(.scalar-app) {

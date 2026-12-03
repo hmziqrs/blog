@@ -1,480 +1,107 @@
 ---
-import type { ImageMetadata } from "astro";
+/*
+ * A post page: the kit's PostArticle (title, lede, facts, byline and tags,
+ * the cover as a full-width band that pins under the header as a strip, the
+ * body beside its contents rail, share bar and byline, related posts and
+ * the newsletter band). The share image is the post's signed card at
+ * /og/<slug>.png.
+ */
 import type { CollectionEntry } from "astro:content";
-import { normalizeCover } from "../utils/cover-image";
-import { pageTitle, routes, siteConfig, withBasePath } from "../config/site";
+import PostArticle from "#brand/blocks/content/post-article.astro";
+import { tocFrom, type HeadingInfo } from "@hmziq/brand-core/scroll-spy";
+import { blogPosting, breadcrumbList } from "@hmziq/brand-core/structured-data";
+import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../config/site";
+import { postItem } from "../utils/post-item";
+import { relatedPosts } from "../utils/posts";
 import BaseLayout from "./BaseLayout.astro";
-import ThemedImage from "../components/ThemedImage.astro";
-import PostCard from "../components/PostCard.astro";
-import BandArcs from "$brand/components/band-arcs.astro";
-import Container from "$brand/blocks/site/container.astro";
-import PostHeader from "$brand/blocks/content/post-header.astro";
-import PostContents from "$brand/blocks/content/post-contents.astro";
-import ShareBar from "$brand/blocks/content/share-bar.astro";
-import BrandIcon from "$brand/components/brand-icon.astro";
-import { shareIcons } from "$brand/blocks/content/share-icons";
-import { Link } from "@lucide/astro";
-import { siGithub, siReddit, siX } from "simple-icons";
-import { formatDate, toneFor } from "../utils/brand";
-import { readingTime as estimateReadingTime } from "../utils/reading-time";
 
 interface Props {
-  frontmatter: {
-    title: string;
-    description: string;
-    date: Date;
-    updated?: Date;
-    category: string;
-    tags: string[];
-    cover?: ImageMetadata | string;
-    cover_alt?: string;
-  };
-  readingTime?: number;
-  headings?: { depth: number; slug: string; text: string }[];
-  postId?: string;
-  allPosts?: CollectionEntry<"posts">[];
+  post: CollectionEntry<"posts">;
+  headings: readonly HeadingInfo[];
+  allPosts: readonly CollectionEntry<"posts">[];
 }
 
-const { frontmatter, readingTime, headings, postId, allPosts } = Astro.props;
+const { post, headings, allPosts } = Astro.props;
+const { data } = post;
+const item = postItem(post);
+const url = toAbsoluteUrl(siteConfig.publicSiteUrl, routes.post(post.id));
+const absolute = (path: string) => toAbsoluteUrl(siteConfig.publicSiteUrl, path);
 
-const cover = normalizeCover(frontmatter.cover);
-const coverAlt = frontmatter.cover_alt ?? frontmatter.title;
+const cover = item.cover;
+// The share image is the post's signed card from /og/<slug>.png: its title
+// and date, on its cover when it has one.
+const shareImage = { src: routes.postOg(post.id), width: 1200, height: 630, alt: data.title };
+// Structured data names the article's own picture: the cover, or the card.
+const coverSrc = typeof cover?.src === "string" ? cover.src : cover?.src.src;
 
-const slug = Astro.params.slug;
-const canonicalUrl = Astro.url.href;
-
-const formattedDate = formatDate(frontmatter.date);
-const formattedUpdated = frontmatter.updated ? formatDate(frontmatter.updated) : undefined;
-
-const coverPath = cover
-  ? cover.src.startsWith("/") ? withBasePath(siteConfig.basePath, cover.src) : cover.src
-  : undefined;
-const imageUrl = new URL(coverPath ?? routes.ogDefault, Astro.site ?? Astro.url).href;
-
-const structuredData = {
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  headline: frontmatter.title,
-  description: frontmatter.description,
-  datePublished: frontmatter.date.toISOString(),
-  ...(frontmatter.updated ? { dateModified: frontmatter.updated.toISOString() } : {}),
-  mainEntityOfPage: canonicalUrl,
-  url: canonicalUrl,
-  image: imageUrl,
-  inLanguage: "en-US",
-  articleBody: frontmatter.description,
-  author: {
-    "@type": "Person",
-    name: siteConfig.author.name,
-    ...(siteConfig.author.url ? { url: siteConfig.author.url } : {}),
+const structuredData = [
+  {
+    ...blogPosting({
+      headline: data.title,
+      url,
+      description: data.description,
+      image: absolute(coverSrc ?? shareImage.src),
+      datePublished: data.date,
+      dateModified: data.updated,
+      author: { name: siteConfig.author.name, url: siteConfig.author.url },
+      publisher: { name: siteConfig.name, url: siteConfig.publicSiteUrl },
+      publisherType: "organization",
+      keywords: data.tags,
+      articleSection: data.category,
+      inLanguage: "en-US",
+    }),
+    isPartOf: { "@type": "Blog", name: siteConfig.name, url: siteConfig.publicSiteUrl },
   },
-  publisher: {
-    "@type": "Organization",
-    name: siteConfig.name,
-    url: siteConfig.publicSiteUrl,
-  },
-  isPartOf: {
-    "@type": "Blog",
-    name: siteConfig.name,
-    url: siteConfig.publicSiteUrl,
-  },
-};
+  breadcrumbList([
+    { name: "Home", url: siteConfig.publicSiteUrl },
+    { name: data.category, url: absolute(routes.category(data.category.toLowerCase())) },
+    { name: data.title, url },
+  ]),
+];
 
-const breadcrumbSchema = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.publicSiteUrl },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: frontmatter.category,
-      item: `${siteConfig.publicSiteUrl}/category/${frontmatter.category.toLowerCase()}`,
-    },
-    { "@type": "ListItem", position: 3, name: frontmatter.title, item: canonicalUrl },
-  ],
-};
-
-const allStructuredData = [structuredData, breadcrumbSchema];
-
-const toc = (headings ?? [])
-  .filter((heading) => heading.depth === 2 || heading.depth === 3)
-  .map((heading) => ({ id: heading.slug, label: heading.text }));
-
-/* The same scoring as before: shared tags count double, a shared category
-   counts once. Posts with neither are not related enough to show. */
-const related = (allPosts ?? [])
-  .filter((post) => !post.data.draft && post.id !== postId)
-  .map((post) => {
-    let score = 0;
-    for (const tag of frontmatter.tags ?? []) {
-      if (post.data.tags?.includes(tag)) score += 2;
-    }
-    if (post.data.category === frontmatter.category) score += 1;
-    return { post, score };
-  })
-  .filter(({ score }) => score > 0)
-  .toSorted(
-    (a, b) => b.score - a.score || b.post.data.date.getTime() - a.post.data.date.getTime(),
-  )
-  .slice(0, 3)
-  .map(({ post }) => post);
-
-const socialLogos: Record<string, { path: string }> = {
-  x: siX,
-  github: siGithub,
-  reddit: siReddit,
-  linkedin: { path: shareIcons.linkedin },
-};
+const related = relatedPosts(allPosts, { id: post.id, tags: data.tags, category: data.category }).map(postItem);
 ---
 
 <BaseLayout
-  title={pageTitle(frontmatter.title)}
-  description={frontmatter.description}
-  image={cover}
-  ogType="article"
-  publishedTime={frontmatter.date.toISOString()}
-  modifiedTime={frontmatter.updated?.toISOString()}
-  structuredData={allStructuredData}
+  rhythm="flush"
+  head={{
+    title: pageTitle(data.title),
+    description: data.description,
+    image: shareImage,
+    type: "article",
+    published: data.date,
+    modified: data.updated,
+    section: data.category,
+    tags: data.tags,
+    structuredData,
+  }}
 >
-  <div class="post-stage">
-  <PostHeader
-    layout="wide"
-    title={frontmatter.title}
-    summary={frontmatter.description}
-    date={formattedDate}
-    readingTime={readingTime !== undefined ? `${readingTime} min read` : undefined}
-    updated={formattedUpdated}
-    topic={frontmatter.category}
-    tone={(topic) => toneFor(topic)}
-    back={{ label: "All posts", href: "/" }}
-    tags={frontmatter.tags.map((tag) => ({ label: tag, href: routes.tag(tag) }))}
-    cover={cover ? { src: cover.src, alt: coverAlt } : undefined}
-    class="post-head pt-10 md:pt-16"
-  />
+  <PostArticle
+    post={item}
+    url={url}
+    toc={tocFrom(headings)}
+    header={{ width: "wide", coverMode: "band" }}
+    related={related}
+    relatedTitle="Related Posts"
+    newsletter={{ title: "Subscribe to the Newsletter", rss: { label: "RSS feed", href: routes.rss } }}
+  >
+    <slot />
+    <Fragment slot="after">
+      <div data-analytics-post data-slug={post.id} data-title={data.title} aria-hidden="true" hidden></div>
+      {
+        import.meta.env.PUBLIC_FIREBASE_MEASUREMENT_ID && (
+          <script>
+            import { onPage } from "@hmziq/brand-core/page";
+            import { trackPostView } from "../firebase/events";
 
-  {
-    cover && (
-      <Fragment>
-        <div class="post-cover-sentinel mt-10 md:mt-16" aria-hidden="true" />
-        <figure class="post-cover border-t border-border">
-          <div class="absolute inset-0 overflow-clip">
-            <div class="post-cover-media absolute inset-0">
-              <ThemedImage
-                image={cover}
-                alt={coverAlt}
-                loading="eager"
-                fetchpriority="high"
-                class="block size-full object-cover"
-              />
-            </div>
-          </div>
-          <div
-            class="post-cover-blur absolute inset-0 bg-background/25 backdrop-blur-xs"
-            aria-hidden="true"
-          />
-          <div
-            class="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-background to-transparent"
-            aria-hidden="true"
-          />
-          <div class="post-cover-title absolute inset-x-0 bottom-0" aria-hidden="true">
-            <Container size="wide" class="flex h-(--cover-keep) items-center">
-              <p class="truncate text-sm font-medium text-foreground">{frontmatter.title}</p>
-            </Container>
-          </div>
-          <div
-            class="post-cover-edge absolute inset-x-0 top-full h-12 bg-linear-to-b from-background to-transparent backdrop-blur-sm"
-            aria-hidden="true"
-          />
-        </figure>
-      </Fragment>
-    )
-  }
-
-  <div class="post-body relative bg-background">
-  <Container size="wide">
-    <div
-      class:list={[
-        "lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-x-16",
-        cover
-          ? "mt-12 lg:mt-16"
-          : "mt-14 border-t border-border pt-12 lg:mt-16 lg:pt-14",
-      ]}
-    >
-      <aside class="hidden lg:block">
-        {toc.length > 0 && (
-            <PostContents
-              items={toc}
-              variant="rail"
-              class:list={[
-                "sticky",
-                cover ? "top-[calc(var(--nav-h)+var(--cover-keep)+2rem)]" : "top-24",
-              ]}
-            />
-          )}
-      </aside>
-
-      <div class="min-w-0 max-w-[40rem]">
-        <article class="prose mt-10">
-          <slot />
-        </article>
-
-        <ShareBar
-          url={canonicalUrl}
-          title={frontmatter.title}
-          label="Share this post"
-          class="mt-16"
-        />
-
-        <div class="mt-10 flex flex-wrap items-center gap-5 border-t border-border pt-8">
-          <div class="flex items-center gap-3.5">
-            <img
-              src="/author-light.svg"
-              alt=""
-              class="theme-invert-dark size-12 shrink-0 rounded-full object-cover ring-1 ring-border"
-            />
-            <div class="min-w-0">
-              <p class="font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase">
-                Written by
-              </p>
-              {
-                siteConfig.author.url ? (
-                  <a
-                    href={siteConfig.author.url}
-                    class="text-sm font-medium text-foreground transition-colors hover:text-primary"
-                  >
-                    {siteConfig.author.name}
-                  </a>
-                ) : (
-                  <span class="text-sm font-medium text-foreground">{siteConfig.author.name}</span>
-                )
-              }
-            </div>
-          </div>
-          <span class="hidden h-4 w-px bg-border sm:block" aria-hidden="true" />
-          <div class="flex items-center gap-3">
-            {
-              (siteConfig.author.socials ?? []).map((social) => {
-                const logo = socialLogos[social.platform.toLowerCase()];
-                return (
-                  <a
-                    href={social.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="text-muted-foreground transition-colors hover:text-primary"
-                    aria-label={social.platform}
-                  >
-                    {logo ? (
-                      <BrandIcon icon={logo} class="size-4" />
-                    ) : (
-                      <Link class="lucide size-4" aria-hidden="true" />
-                    )}
-                  </a>
-                );
-              })
-            }
-          </div>
-        </div>
-
-        {
-          slug && (
-            <div
-              data-analytics-post
-              data-slug={slug}
-              data-title={frontmatter.title}
-              aria-hidden="true"
-              class="hidden"
-            />
-          )
-        }
-
-        {
-          import.meta.env.PUBLIC_FIREBASE_MEASUREMENT_ID && (
-            <script>
-              import { trackPostView } from "../firebase/events";
-
-              const el = document.querySelector("[data-analytics-post]");
-              if (el instanceof HTMLElement) {
-                const slug = el.dataset.slug;
-                const title = el.dataset.title;
-                if (slug && title) trackPostView(slug, title);
-              }
-            </script>
-          )
-        }
-      </div>
-    </div>
-  </Container>
-  </div>
-
-  </div>
-
-  {
-    related.length > 0 && (
-      <Container size="wide" class="mt-24 md:mt-32">
-        <section class="border-t border-border pt-10 md:pt-14">
-          <h2 class="text-[clamp(1.75rem,2.6vw,2.25rem)] leading-[1.1] font-medium tracking-[-0.03em] text-foreground">
-            Related Posts
-          </h2>
-          <div class="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((post) => (
-              <PostCard
-                href={routes.post(post.id)}
-                title={post.data.title}
-                description={post.data.description}
-                date={post.data.date}
-                updated={post.data.updated}
-                category={post.data.category}
-                readingTime={estimateReadingTime(post.body ?? "")}
-                cover={post.data.cover}
-                coverAlt={post.data.cover_alt}
-              />
-            ))}
-          </div>
-        </section>
-      </Container>
-    )
-  }
-
-  <section class="band-orange relative mt-24 overflow-hidden md:mt-32">
-    <BandArcs />
-    <Container size="wide" class="relative py-16 md:py-24">
-      <div class="max-w-[38ch]">
-        <h2 class="text-3xl leading-[1.08] font-medium tracking-[-0.03em] text-balance md:text-[2.5rem]">
-          Subscribe to the Newsletter
-        </h2>
-        <p class="mt-5 text-lg leading-relaxed">
-          Get notified when new posts are published. No spam, unsubscribe anytime.
-        </p>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a
-            href="/newsletter"
-            class="inline-flex h-10 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            Subscribe
-          </a>
-          <a
-            href={routes.rss}
-            class="inline-flex h-10 items-center justify-center rounded-md border border-border px-5 text-sm font-medium transition-colors hover:bg-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            RSS feed
-          </a>
-        </div>
-      </div>
-    </Container>
-  </section>
+            onPage(() => {
+              const el = document.querySelector<HTMLElement>("[data-analytics-post]");
+              const { slug, title } = el?.dataset ?? {};
+              if (slug && title) trackPostView(slug, title);
+            });
+          </script>
+        )
+      }
+    </Fragment>
+  </PostArticle>
 </BaseLayout>
-
-<style>
-  /* The post's stage: the header, the cover and the body. The cover is a
-     full-width band that is half sticky. While it travels up to the bar it
-     drifts at half the scroll speed and a blur comes in; then it stops under
-     the bar as a slim strip (`--cover-keep`) with the post's title on it, and
-     the body scrolls under it.
-     It lets go where the stage ends. Scroll driven, off the main thread;
-     without support, or with reduced motion, the band still pins, unblurred. */
-  :global(:root) {
-    --nav-h: calc(3.5rem + 1px);
-    /* On a phone the cover follows the screen's width, so it stays a band
-       and never fills the screen; from tablets up it follows the height. */
-    --cover-h: clamp(11rem, 60vw, 20rem);
-    --cover-keep: 3.5rem;
-    --cover-travel: calc(var(--cover-h) - var(--cover-keep));
-  }
-  @media (min-width: 768px) {
-    :global(:root) {
-      --cover-h: clamp(15rem, 56vh, 38rem);
-    }
-  }
-  /* Links to a heading land below the pinned band. */
-  :global(html:has(.post-cover)) {
-    scroll-padding-top: var(--cover-keep);
-  }
-
-  .post-stage {
-    timeline-scope: --post-cover;
-  }
-
-  /* The header's text takes the page's full column, from its left edge. */
-  .post-stage :global(.post-head > div) {
-    display: block;
-  }
-  .post-stage :global(.post-head h1) {
-    max-width: 30ch;
-  }
-  .post-stage :global(.post-head h1 + p) {
-    max-width: 62ch;
-  }
-
-  /* Marks the stretch of scroll the cover travels before it pins. It sits
-     in the flow where the cover's hidden part is, and takes no room. */
-  .post-cover-sentinel {
-    height: var(--cover-travel);
-    margin-bottom: calc(var(--cover-travel) * -1);
-    pointer-events: none;
-    view-timeline: --post-cover block;
-    view-timeline-inset: var(--nav-h) 0px;
-  }
-
-  .post-cover {
-    position: sticky;
-    top: calc(var(--nav-h) - var(--cover-travel));
-    z-index: 20;
-    height: var(--cover-h);
-  }
-  /* The soft edge under the pinned strip: the body's text blurs and fades
-     into it instead of being cut off in a straight line. The mask thins the
-     blur out toward the bottom. */
-  .post-cover-edge {
-    pointer-events: none;
-    mask-image: linear-gradient(to bottom, black 30%, transparent);
-  }
-  .post-cover-blur,
-  .post-cover-edge,
-  .post-cover-title {
-    opacity: 0;
-  }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .post-cover-media,
-      .post-cover-blur,
-      .post-cover-edge,
-      .post-cover-title {
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: --post-cover;
-        animation-range: exit 0% exit 100%;
-      }
-      .post-cover-media {
-        animation-name: post-cover-drift;
-        will-change: transform;
-      }
-      .post-cover-blur,
-      .post-cover-edge {
-        animation-name: post-cover-in;
-      }
-      .post-cover-title {
-        animation-name: post-cover-title-in;
-      }
-    }
-  }
-  @keyframes post-cover-drift {
-    to {
-      transform: translateY(calc(var(--cover-travel) / 2));
-    }
-  }
-  @keyframes post-cover-in {
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes post-cover-title-in {
-    0%,
-    55% {
-      opacity: 0;
-    }
-    100% {
-      opacity: 1;
-    }
-  }
-</style>

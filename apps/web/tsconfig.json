@@ -6,7 +6,8 @@
     "paths": {
       "@/*": ["./*"],
       "@root/*": ["../../*"],
-      "$brand/*": ["../../vendor/brand/packages/brand-astro/src/*"]
+      "$brand/*": ["../../vendor/brand/packages/brand-astro/src/*"],
+      "$brand-assets/*": ["../../vendor/brand/assets/*"]
     },
     "types": ["bun-types"]
   }

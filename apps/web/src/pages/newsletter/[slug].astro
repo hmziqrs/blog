@@ -1,9 +1,11 @@
 ---
 import { getCollection, render } from "astro:content";
-import { ArrowLeft } from "@lucide/astro";
+import SitePage from "#brand/blocks/site/site-page.astro";
+import Prose from "#brand/blocks/site/prose.astro";
+import { site } from "#brand/site.ts";
+import * as recipes from "@hmziq/brand-core/recipes";
 import { pageTitle } from "../../config/site";
-import PageLayout from "../../layouts/PageLayout.astro";
-import { formatDate } from "../../utils/brand";
+import BaseLayout from "../../layouts/BaseLayout.astro";
 
 export async function getStaticPaths() {
   const issues = await getCollection("newsletters");
@@ -15,27 +17,18 @@ export async function getStaticPaths() {
 
 const { issue } = Astro.props;
 const { Content } = await render(issue);
-const dateStr = formatDate(issue.data.date);
 ---
 
-<PageLayout
-  title={pageTitle(issue.data.title)}
-  description={issue.data.description ?? issue.data.title}
-  heading={issue.data.title}
-  lede={issue.data.description ?? null}
-  note={`Sent ${dateStr}`}
->
-  <article class="prose max-w-[46rem]">
-    <Content />
-  </article>
-
-  <div class="border-t border-border pt-8">
-    <a
-      href="/newsletter"
-      class="inline-flex items-center gap-2 rounded-md text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-    >
-      <ArrowLeft class="lucide size-4" aria-hidden="true" />
-      All issues
-    </a>
-  </div>
-</PageLayout>
+<BaseLayout head={{ title: pageTitle(issue.data.title), description: issue.data.description ?? issue.data.title }}>
+  <SitePage
+    title={issue.data.title}
+    size="headline"
+    lede={issue.data.description}
+    note={`Sent ${site.date(issue.data.date)}`}
+    back={{ label: "All issues", href: "/newsletter" }}
+  >
+    <Prose size="post" class={recipes.measure}>
+      <Content />
+    </Prose>
+  </SitePage>
+</BaseLayout>

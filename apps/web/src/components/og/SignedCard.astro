@@ -1,0 +1,249 @@
+---
+/*
+ * The blog's link card (1200×630): the "signed" template. Four corners pinned
+ * 44px from the edges: the wordmark top left, the date top right, the address
+ * bottom left, the Bl mark bottom right. The title sits alone in the middle.
+ *
+ * Corner text is trimmed to its letters (text-box), so the letters touch the
+ * top and bottom lines: the top row by the tops of its letters, the bottom
+ * row by the address's baseline on the mark's bottom edge.
+ *
+ * `layout` decides how a post's cover joins the template; `frost` and `fade`
+ * tune the frosted ones. `art` gives a page without a cover its picture.
+ */
+import Glass from "$brand/components/glass.astro";
+import HorizonRings from "$brand/components/horizon-rings.astro";
+import Mark from "$brand/components/mark.astro";
+import RingField from "$brand/components/ring-field.astro";
+import Rings from "$brand/components/rings.astro";
+import ShaderMaterial from "$brand/components/shader-material.astro";
+import Wordmark from "$brand/components/wordmark.astro";
+
+export type CardLayout =
+  | "plain"
+  | "inset-right"
+  | "inset-left"
+  | "inset-tall"
+  | "bleed-right"
+  | "frosted"
+  | "frosted-inset"
+  | "frosted-window"
+  | "fade";
+
+export type CardArt = "rings" | "rings-big" | "ring-field" | "horizon" | "material" | "material-rings" | "material-sharp";
+
+export interface Frost {
+  variant?: "frost" | "smoke" | "tint";
+  /** How much page color the glass lays over the picture. */
+  fill?: string;
+  blur?: string;
+  grain?: boolean;
+  /** Zoom into one part of the cover (object-position), for a calmer field. */
+  zoom?: number;
+  focus?: string;
+}
+
+export interface Fade {
+  /** Where the glass starts to thin out and where it is gone, in % of the width. */
+  from: number;
+  to: number;
+  /** Frosted glass, a plain wash of the page color, or both. */
+  kind?: "frost" | "veil" | "both";
+}
+
+interface Props {
+  title: string;
+  /** Print the title's last word in orange, like the home page's h1. */
+  accent?: boolean;
+  /** The page's own intro, small under the title. */
+  lede?: string;
+  date?: string;
+  /** Shown after the host bottom left, for pages other than home. */
+  path?: string;
+  image?: { src: string; alt: string };
+  layout?: CardLayout;
+  frost?: Frost;
+  fade?: Fade;
+  art?: CardArt;
+  /** Seeds the rings; the same seed always draws the same rings. */
+  seed?: string;
+  /** The material poster for the material arts. */
+  material?: string;
+}
+
+const {
+  title,
+  accent = false,
+  lede,
+  date,
+  path = "",
+  image,
+  layout = "plain",
+  frost = {},
+  fade = { from: 38, to: 68, kind: "frost" },
+  art,
+  seed = title,
+  material = "oxide-bloom",
+} = Astro.props;
+const host = "blog.hmziq.rs";
+const split = accent ? title.lastIndexOf(" ") : -1;
+const lead = split === -1 ? title : title.slice(0, split + 1);
+const tail = split === -1 ? "" : title.slice(split + 1);
+
+const withImage = image && layout !== "plain";
+const inset = withImage && (layout === "inset-right" || layout === "inset-left" || layout === "inset-tall" || layout === "frosted-inset");
+const bleed = withImage && layout === "bleed-right";
+const frosted = withImage && (layout === "frosted" || layout === "frosted-inset" || layout === "frosted-window");
+const windowed = withImage && layout === "frosted-window";
+const fading = withImage && layout === "fade";
+// Words that share the card with a sharp picture keep to the left half.
+const halfText = bleed || windowed || fading;
+const sideArt = art === "rings" || art === "rings-big" || art === "material-rings";
+const titleSize = inset || halfText ? "text-[58px]" : sideArt ? "text-[64px]" : lede ? "text-[68px]" : "text-[72px]";
+const trim = "[text-box:trim-both_cap_alphabetic]";
+
+const glassStyle = `--glass-fill: ${frost.fill ?? "48%"}; --glass-blur: ${frost.blur ?? "28px"}`;
+const coverStyle = frost.zoom ? `transform: scale(${frost.zoom}); object-position: ${frost.focus ?? "center"}` : "";
+const fadeMask = `mask-image: linear-gradient(to right, black ${fade.from}%, transparent ${fade.to}%)`;
+// The sharp window: the cover itself, cut to a rounded box on the right, so
+// it lines up with the frosted copy behind it.
+const windowBox = { top: 112, right: 56, bottom: 152, left: 640 };
+const windowClip = `clip-path: inset(${windowBox.top}px ${windowBox.right}px ${windowBox.bottom}px ${windowBox.left}px round 20px)`;
+// A date over a sharp picture sits on a small glass pill.
+const datePill = bleed || fading;
+const withMaterial = art === "material" || art === "material-rings" || art === "material-sharp";
+---
+
+<div class="relative h-[630px] w-[1200px] overflow-hidden bg-background text-foreground">
+  {/* Covers */}
+  {frosted && <img src={image.src} alt="" class="absolute inset-0 size-full scale-110 object-cover" style={coverStyle} />}
+  {
+    frosted && (
+      <Glass variant={frost.variant ?? "frost"} grain={frost.grain} class="absolute inset-0 rounded-none border-0" style={glassStyle} />
+    )
+  }
+  {
+    windowed && (
+      <>
+        <img src={image.src} alt={image.alt} class="absolute inset-0 size-full scale-110 object-cover" style={`${coverStyle}; ${windowClip}`} />
+        <div
+          class="absolute rounded-[20px] border border-white/15"
+          style={`top: ${windowBox.top}px; right: ${windowBox.right}px; bottom: ${windowBox.bottom}px; left: ${windowBox.left}px`}
+        />
+      </>
+    )
+  }
+  {bleed && <img src={image.src} alt={image.alt} class="absolute inset-y-0 right-0 h-full w-[46%] object-cover" />}
+  {
+    fading && (
+      <>
+        <img src={image.src} alt={image.alt} class="absolute inset-0 size-full object-cover" style={coverStyle} />
+        {fade.kind !== "veil" && (
+          <Glass
+            variant={frost.variant ?? "frost"}
+            grain={frost.grain}
+            class="absolute inset-0 rounded-none border-0"
+            style={`${glassStyle}; ${fadeMask}`}
+          />
+        )}
+        {fade.kind !== "frost" && (
+          <div
+            class="absolute inset-0"
+            style={`background: linear-gradient(to right, var(--background) ${fade.from - 8}%, color-mix(in oklab, var(--background) 70%, transparent) ${(fade.from + fade.to) / 2 - 4}%, transparent ${fade.to}%)`}
+          />
+        )}
+      </>
+    )
+  }
+
+  {/* Page art */}
+  {withMaterial && <ShaderMaterial preset={material} rendering="image" controls={false} loading="eager" class="absolute inset-0" />}
+  {
+    (art === "material" || art === "material-rings") && (
+      <Glass variant="frost" class="absolute inset-0 rounded-none border-0" style={glassStyle} />
+    )
+  }
+  {
+    art === "material-sharp" && (
+      <div
+        class="absolute inset-0"
+        style="background: linear-gradient(to right, var(--background) 34%, color-mix(in oklab, var(--background) 60%, transparent) 52%, transparent 78%)"
+      />
+    )
+  }
+  {
+    (art === "rings" || art === "material-rings") && (
+      <div class="absolute top-1/2 right-0 w-[540px] -translate-y-1/2">
+        <Rings seed={seed} class="w-full" />
+      </div>
+    )
+  }
+  {
+    art === "rings-big" && (
+      <div class="absolute top-1/2 -right-[120px] w-[820px] -translate-y-1/2">
+        <Rings seed={seed} class="w-full" />
+      </div>
+    )
+  }
+  {art === "ring-field" && <RingField />}
+  {
+    art === "horizon" && (
+      <div class="absolute -right-[60px] bottom-0 w-[720px]">
+        <HorizonRings seed={seed} class="w-full" />
+      </div>
+    )
+  }
+
+  <div class="relative flex h-full flex-col justify-between p-[44px]">
+    <div class="flex items-start justify-between">
+      <span class={`flex items-baseline gap-2.5 text-[32px] leading-none ${trim}`}>
+        <Wordmark name="blog" class={trim} />
+        <span class={`text-[0.72em] text-muted-foreground ${trim}`}>by hmziq</span>
+      </span>
+      {
+        date &&
+          (datePill ? (
+            <Glass variant="smoke" class="rounded-full px-4 py-2.5">
+              <span class={`block text-[20px] leading-none text-foreground ${trim}`}>{date}</span>
+            </Glass>
+          ) : (
+            <span class={`text-[20px] leading-none text-muted-foreground ${trim}`}>{date}</span>
+          ))
+      }
+    </div>
+
+    <div
+      class:list={[
+        "flex items-center gap-14",
+        layout === "inset-left" && "flex-row-reverse justify-end",
+        halfText && "w-[50%]",
+        sideArt && "w-[58%]",
+        art === "horizon" && "w-[44%]",
+      ]}
+    >
+      <div class="flex min-w-0 flex-1 flex-col gap-6">
+        <h1 class={`${titleSize} leading-[1.05] font-medium tracking-[-0.035em] text-balance ${inset || halfText ? "" : "max-w-[20ch]"}`}>
+          {lead}{tail && <span class="text-primary">{tail}</span>}
+        </h1>
+        {lede && <p class="max-w-[34ch] text-[26px] leading-[1.35] text-muted-foreground">{lede}</p>}
+      </div>
+      {
+        inset && (
+          <img
+            src={image.src}
+            alt={image.alt}
+            class:list={[
+              "shrink-0 rounded-[20px] border border-border object-cover",
+              layout === "inset-tall" ? "h-[400px] w-[400px]" : "h-[300px] w-[460px]",
+            ]}
+          />
+        )
+      }
+    </div>
+
+    <div class="flex items-end justify-between">
+      <span class={`text-[20px] leading-none text-muted-foreground ${trim}`}>{host}{path}</span>
+      <Mark symbol="Bl" size={60} />
+    </div>
+  </div>
+</div>

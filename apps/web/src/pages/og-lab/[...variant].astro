@@ -1,0 +1,171 @@
+---
+/*
+ * Dev-only: link card variants at their real size (1200×630), drawn with the
+ * brand kit's own pieces, so they can be compared and screenshotted. No pages
+ * are built from this in production.
+ *
+ *   /og-lab            every variant
+ *   /og-lab/<variant>  one card alone, for a screenshot
+ */
+import Glass from "$brand/components/glass.astro";
+import LineArt from "$brand/components/line-art.astro";
+import Mark from "$brand/components/mark.astro";
+import Rings from "$brand/components/rings.astro";
+import Scene from "$brand/components/scene.astro";
+import ShaderMaterial from "$brand/components/shader-material.astro";
+import Wordmark from "$brand/components/wordmark.astro";
+import { siteConfig } from "../../config/site";
+import { artFor } from "../../utils/brand";
+import { variants, type Variant } from "../../utils/og-variants";
+import "../../styles/global.css";
+
+
+
+export function getStaticPaths() {
+  if (!import.meta.env.DEV) return [];
+  return [{ params: { variant: undefined } }, ...variants.map((variant) => ({ params: { variant } }))];
+}
+
+const one = Astro.params.variant as Variant | undefined;
+const shown: readonly Variant[] = one ? [one] : variants;
+
+// A real post, so the cards are judged with real words.
+const post = { title: "Vibe Coding My Blog in Astro, Deployed on Cloudflare", date: "May 10, 2026", slug: "/posts/vibe-coding-astro-cloudflare" };
+const art = artFor(post.slug);
+const host = new URL(siteConfig.publicSiteUrl).host;
+---
+
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>OG lab</title>
+  </head>
+  <body class={one ? "m-0" : "m-0 bg-muted p-8"}>
+    <div class={one ? "" : "flex flex-col gap-10"}>
+      {
+        shown.map((variant) => (
+          <section>
+            {!one && <p class="mb-2 font-mono text-sm text-muted-foreground">{variant}</p>}
+            <div
+              data-card={variant}
+              class:list={[
+                "relative h-[630px] w-[1200px] overflow-hidden",
+                variant.endsWith("-light") ? "light bg-background text-foreground" : "dark bg-background text-foreground",
+              ]}
+            >
+              {/* Four corners: the wordmark and the date on top, the host and the mark
+                  at the bottom, 44px from the edges. The title alone in the middle. */}
+              {variant === "signed" && (
+                <div class="flex h-full flex-col justify-between p-[44px]">
+                  {/* Corner text is trimmed to its letters (text-box), so the letters
+                      themselves touch the top and bottom lines, not their line boxes. */}
+                  <div class="flex items-start justify-between">
+                    <span data-corner="wordmark" class="flex items-baseline gap-2.5 text-[32px] leading-none [text-box:trim-both_cap_alphabetic]">
+                      <Wordmark name="blog" class="[text-box:trim-both_cap_alphabetic]" />
+                      <span class="text-[0.72em] text-muted-foreground [text-box:trim-both_cap_alphabetic]">by hmziq</span>
+                    </span>
+                    <span data-corner="date" class="text-[20px] leading-none text-muted-foreground [text-box:trim-both_cap_alphabetic]">{post.date}</span>
+                  </div>
+                  <h1 class="max-w-[20ch] text-[72px] leading-[1.05] font-medium tracking-[-0.035em] text-balance">{post.title}</h1>
+                  <div class="flex items-end justify-between">
+                    <span data-corner="host" class="text-[20px] leading-none text-muted-foreground [text-box:trim-both_cap_alphabetic]">{host}</span>
+                    <Mark symbol="Bl" size={60} />
+                  </div>
+                </div>
+              )}
+
+              {/* Dan Abramov: the name small top left, the title big, nothing else. */}
+              {(variant === "quiet" || variant === "quiet-light") && (
+                <div class="flex h-full flex-col justify-between p-[88px]">
+                  <span class="flex items-baseline gap-3 text-[34px]">
+                    <Wordmark name="blog" />
+                    <span class="text-[0.72em] text-muted-foreground">by hmziq</span>
+                  </span>
+                  <h1 class="max-w-[22ch] text-[76px] leading-[1.05] font-medium tracking-[-0.035em] text-balance">{post.title}</h1>
+                  <span class="text-[26px] text-muted-foreground">{post.date}</span>
+                </div>
+              )}
+
+              {/* Maggie Appleton: words left, a drawing center right, the mark bottom right. */}
+              {(variant === "drawing" || variant === "drawing-light") && (
+                <div class="grid h-full grid-cols-[minmax(0,1fr)_440px] items-center gap-12 p-[88px]">
+                  <div class="flex flex-col gap-6">
+                    <span class="text-[24px] text-muted-foreground">{post.date}</span>
+                    <h1 class="text-[64px] leading-[1.06] font-medium tracking-[-0.03em] text-balance">{post.title}</h1>
+                  </div>
+                  <div class="relative aspect-[320/200] w-full"><LineArt kind={art} held /></div>
+                  <span class="absolute right-[88px] bottom-[64px] flex items-center gap-3 text-[24px]">
+                    <Wordmark name="blog" />
+                  </span>
+                </div>
+              )}
+
+              {/* Anthony Fu: a material as the surface, the words on glass. */}
+              {(variant === "material" || variant === "material-oxide") && (
+                <>
+                  <ShaderMaterial preset={variant === "material" ? "black-ice" : "oxide-bloom"} rendering="image" controls={false} loading="eager" class="absolute inset-0" />
+                  <div class="relative flex h-full items-center p-[72px]">
+                    <Glass variant="smoke" class="flex w-full flex-col gap-8 rounded-[28px] p-14">
+                      <span class="flex items-baseline gap-3 text-[30px]">
+                        <Wordmark name="blog" />
+                        <span class="text-[0.72em] text-muted-foreground">by hmziq</span>
+                      </span>
+                      <h1 class="max-w-[24ch] text-[64px] leading-[1.06] font-medium tracking-[-0.03em] text-balance">{post.title}</h1>
+                      <span class="text-[24px] text-muted-foreground">{post.date}</span>
+                    </Glass>
+                  </div>
+                </>
+              )}
+
+              {/* Josh Comeau: a warm material, a big object on the right, the title bottom left. */}
+              {variant === "material-object" && (
+                <>
+                  <ShaderMaterial preset="copper-sweep" rendering="image" controls={false} loading="eager" class="absolute inset-0" />
+                  <div class="absolute top-1/2 right-[56px] w-[480px] -translate-y-1/2">
+                    <Glass variant="smoke" class="rounded-[28px] p-10">
+                      <div class="relative aspect-[320/200] w-full"><LineArt kind={art} held /></div>
+                    </Glass>
+                  </div>
+                  <div class="relative flex h-full max-w-[660px] flex-col justify-end p-[56px]">
+                    <Glass variant="smoke" class="flex flex-col gap-6 rounded-[28px] p-10">
+                      <h1 class="text-[54px] leading-[1.06] font-medium tracking-[-0.03em] text-balance">{post.title}</h1>
+                      <span class="flex items-baseline gap-3 text-[26px]">
+                        <Wordmark name="blog" />
+                        <span class="text-[0.72em] text-muted-foreground">by hmziq</span>
+                      </span>
+                    </Glass>
+                  </div>
+                </>
+              )}
+
+              {/* Linear: the words left, one 3D scene right. */}
+              {(variant === "lattice" || variant === "network" || variant === "layers") && (
+                <div class="grid h-full grid-cols-[minmax(0,1fr)_520px] items-center">
+                  <div class="flex h-full flex-col justify-between py-[88px] pl-[88px]">
+                    <Mark symbol="Bl" size={72} />
+                    <h1 class="text-[60px] leading-[1.06] font-medium tracking-[-0.03em] text-balance">{post.title}</h1>
+                    <span class="text-[24px] text-muted-foreground">{post.date} · {host}</span>
+                  </div>
+                  <Scene kind={variant} seed={post.title} still controls={false} class="aspect-[520/440] w-full" />
+                </div>
+              )}
+
+              {/* What ships today: the hero rings. */}
+              {variant === "rings" && (
+                <div class="grid h-full grid-cols-[minmax(0,1fr)_520px] items-center">
+                  <div class="flex h-full flex-col justify-between py-[88px] pl-[88px]">
+                    <Mark symbol="Bl" size={72} />
+                    <h1 class="text-[60px] leading-[1.06] font-medium tracking-[-0.03em] text-balance">{post.title}</h1>
+                    <span class="text-[24px] text-muted-foreground">{post.date} · {host}</span>
+                  </div>
+                  <Rings seed={post.title} class="w-full" />
+                </div>
+              )}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </body>
+</html>

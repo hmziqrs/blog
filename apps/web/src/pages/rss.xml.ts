@@ -25,6 +25,6 @@ export const GET: APIRoute = async (context) => {
       link: toAbsoluteUrl(siteConfig.publicSiteUrl, `${routes.post(post.id)}/`),
       customData: `<dc:creator>${siteConfig.author.name}</dc:creator><content:encoded><![CDATA[${post.data.description ?? ""}]]></content:encoded>`,
     })),
-    customData: `<language>en-us</language><atom:link href="${toAbsoluteUrl(siteConfig.publicSiteUrl, routes.rss)}" rel="self" type="application/rss+xml" />`,
+    customData: `<language>en-us</language><atom:link href="${toAbsoluteUrl(siteConfig.publicSiteUrl, routes.rss)}" rel="self" type="application/rss+xml" /><image><url>${toAbsoluteUrl(siteConfig.publicSiteUrl, routes.logo)}</url><title>${siteConfig.name}</title><link>${siteConfig.publicSiteUrl}</link></image>`,
   });
 };
