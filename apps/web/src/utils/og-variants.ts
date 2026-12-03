@@ -22,7 +22,7 @@ export type Variant = (typeof variants)[number];
  */
 export const postCards = {
   // P5 and its family: the cover blurred under frosted glass.
-  "frosted": { layout: "frosted" },
+  frosted: { layout: "frosted" },
   "frosted-clear": { layout: "frosted", frost: { fill: "26%", blur: "18px" } },
   "frosted-deep": { layout: "frosted", frost: { fill: "62%", blur: "48px" } },
   "frosted-smoke": { layout: "frosted", frost: { variant: "smoke", fill: "56%", blur: "32px" } },
@@ -32,12 +32,16 @@ export const postCards = {
   "frosted-window": { layout: "frosted-window" },
   "frosted-inset": { layout: "frosted-inset" },
   // Sharp on the right, frosted and fading out on the left.
-  "fade": { layout: "fade", fade: { from: 38, to: 68, kind: "frost" } },
+  fade: { layout: "fade", fade: { from: 38, to: 68, kind: "frost" } },
   "fade-wide": { layout: "fade", fade: { from: 50, to: 80, kind: "frost" } },
   "fade-short": { layout: "fade", fade: { from: 28, to: 55, kind: "frost" } },
   "fade-both": { layout: "fade", fade: { from: 38, to: 72, kind: "both" } },
   "fade-veil": { layout: "fade", fade: { from: 36, to: 72, kind: "veil" } },
-  "fade-smoke": { layout: "fade", frost: { variant: "smoke", fill: "60%", blur: "36px" }, fade: { from: 38, to: 70, kind: "frost" } },
+  "fade-smoke": {
+    layout: "fade",
+    frost: { variant: "smoke", fill: "60%", blur: "36px" },
+    fade: { from: 38, to: 70, kind: "frost" },
+  },
   // The earlier ones, kept to compare.
   "inset-right": { layout: "inset-right" },
   "bleed-right": { layout: "bleed-right" },
@@ -61,4 +65,7 @@ export const pageCards = {
   "contact-material-sharp": { page: "contact", art: "material-sharp", material: "copper-sweep" },
 } as const;
 
-export const cardIds = [...Object.keys(postCards).map((id) => `post-${id}`), ...Object.keys(pageCards).map((id) => `page-${id}`)];
+export const cardIds = [
+  ...Object.keys(postCards).map((id) => `post-${id}`),
+  ...Object.keys(pageCards).map((id) => `page-${id}`),
+];
