@@ -7,6 +7,7 @@ category: "Engineering"
 tags: ["astro", "cloudflare", "vibe-coding", "blog", "web-dev"]
 cover: "./media/vibe-coding-astro-cloudflare.jpg"
 cover_alt: "Ethereal monochrome line art of a person working late at a laptop in a minimalist dark scene"
+cover_line_art: true
 draft: false
 ---
 

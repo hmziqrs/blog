@@ -1,27 +1,11 @@
 /*
- * The blog's main stylesheet, as BRAND.md section 2 writes it: Tailwind,
- * tw-animate, the fonts, then core's theme and the Astro kit's stylesheet.
- * Dark is the default; BaseLayout ships <html class="dark"> and the theme
- * toggle removes the class for light.
+ * The blog's main stylesheet: Tailwind, then the brand kit's one entry (the
+ * fonts, core's theme.css, the kit's stylesheet and the kit files this site
+ * uses, listed by the brand integration). Post text is styled by the kit's
+ * Prose (core's prose.css); covers invert through ThemedImage's lineArt.
  */
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "@fontsource-variable/onest";
-@import "@fontsource-variable/jetbrains-mono";
-@import "@hmziq/brand-core/theme.css";
-@import "../../../../vendor/brand/packages/brand-astro/src/styles/kit.css";
-
-/* Make Tailwind scan the brand core (tones.ts and the Markdown plugins hold
-   class names it has to see) and the kit. */
-@source "../../node_modules/@hmziq/brand-core/src";
-@source "../../../../vendor/brand/packages/brand-astro/src";
-
-@theme {
-  --font-sans:
-    "Onest Variable", "Onest", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono:
-    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-}
+@import "#brand/styles/index.css";
 
 @layer base {
   html {
@@ -33,121 +17,10 @@
     }
   }
   body {
-    min-height: 100vh;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
   }
   ::selection {
     background: color-mix(in oklab, var(--primary) 28%, transparent);
-  }
-  /* Covers drawn for the dark page invert on the light one. */
-  .theme-invert-light {
-    transition: filter 200ms;
-  }
-  html:not(.dark) .theme-invert-light {
-    filter: invert(1);
-  }
-  .theme-invert-dark {
-    transition: filter 200ms;
-    filter: invert(1);
-  }
-  html:not(.dark) .theme-invert-dark {
-    filter: invert(0);
-  }
-}
-
-/* Long-form post text. Tokens only; the reading column stays 60–75 characters. */
-@layer components {
-  .prose {
-    @apply text-[1.0625rem] leading-[1.75] text-foreground;
-  }
-  .prose > * + * {
-    @apply mt-5;
-  }
-  .prose :is(h2, h3, h4) {
-    @apply scroll-mt-28 font-medium tracking-[-0.02em] text-balance text-foreground;
-  }
-  .prose h2 {
-    @apply mt-14 text-[1.75rem] leading-tight;
-  }
-  .prose h3 {
-    @apply mt-10 text-[1.3rem] leading-snug;
-  }
-  .prose h4 {
-    @apply mt-8 text-[1.075rem];
-  }
-  .prose p,
-  .prose li {
-    @apply leading-[1.75];
-  }
-  .prose :is(ul, ol) {
-    @apply flex flex-col gap-2 pl-0;
-  }
-  .prose ul > li {
-    @apply relative pl-5;
-  }
-  .prose ul > li::before {
-    content: "";
-    @apply absolute top-[0.7em] left-0 size-1.5 bg-primary;
-  }
-  .prose ol {
-    @apply list-decimal pl-5;
-  }
-  .prose ol > li {
-    @apply pl-1;
-  }
-  .prose a {
-    @apply text-primary underline decoration-primary/45 underline-offset-3;
-  }
-  .prose a:hover {
-    @apply decoration-primary;
-  }
-  .prose strong,
-  .prose b {
-    @apply font-medium text-foreground;
-  }
-  .prose hr {
-    @apply my-10 border-border;
-  }
-  .prose blockquote {
-    @apply border-l-2 border-primary/40 pl-5 text-muted-foreground italic;
-  }
-  .prose img {
-    @apply rounded-xl border border-border;
-  }
-  .prose :not(pre) > code {
-    @apply rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[0.9em] text-foreground;
-  }
-  .prose [data-slot="code-block"] {
-    @apply my-7;
-  }
-  .prose table {
-    @apply w-full border-collapse text-left text-[0.95rem];
-  }
-  .prose thead {
-    @apply border-b border-foreground;
-  }
-  .prose th {
-    @apply py-2 pr-4 font-medium text-foreground;
-  }
-  .prose td {
-    @apply border-b border-border py-2.5 pr-4 align-top text-muted-foreground;
-  }
-  .prose td:first-child,
-  .prose th:first-child {
-    @apply pl-0;
-  }
-  /* The heading anchor the markdown plugin adds is a quiet link, not oxide. */
-  .prose :is(h2, h3, h4) a {
-    @apply text-inherit no-underline;
-  }
-  .prose :is(h2, h3, h4) a:hover {
-    @apply text-primary;
-  }
-  .prose [data-slot="alert"] {
-    @apply my-7;
-  }
-  .prose [data-slot="alert"] p {
-    @apply mt-0;
   }
 }

@@ -38,7 +38,7 @@ export const siteConfig = defineSiteConfig({
     about: {
       title: "About",
       description:
-        "Building software for 9 years. TypeScript, Rust, Flutter. Writing about things I broke and fixed.",
+        "Building software for 9 years. Writing about the things I build, break, and fix.",
       paragraphs: [
         "Building software for 9 years. Mostly TypeScript and Rust on the backend, Flutter for cross-platform, whatever gets the job done.",
         "Shipped vibekit.link, torii.tools, nutter.tools, and this blog. Each one taught me something I would have rather learned by reading someone else's post. So I write about it here.",

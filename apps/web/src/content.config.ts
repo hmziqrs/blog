@@ -28,6 +28,8 @@ const posts = defineCollection({
       draft: z.boolean().default(false),
       cover: z.union([image(), z.string()]).optional(),
       cover_alt: z.string().trim().min(1).optional(),
+      /** The cover is a line drawing made for dark pages: it inverts on light ones. */
+      cover_line_art: z.boolean().default(false),
     }),
 });
 

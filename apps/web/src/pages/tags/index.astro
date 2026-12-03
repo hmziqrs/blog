@@ -1,11 +1,12 @@
 ---
 import { getCollection } from "astro:content";
-import EmptyNote from "$brand/blocks/site/empty-note.astro";
-import Marker from "$brand/components/marker.astro";
-import { textTone } from "@hmziq/brand-core/tones";
+import SitePage from "#brand/blocks/site/site-page.astro";
+import EmptyNote from "#brand/blocks/site/empty-note.astro";
+import Marker from "#brand/components/marker.astro";
+import { focusRing } from "@hmziq/brand-core/recipes";
+import { site } from "#brand/site.ts";
 import { pageTitle, siteConfig } from "../../config/site";
-import PageLayout from "../../layouts/PageLayout.astro";
-import { toneFor } from "../../utils/brand";
+import BaseLayout from "../../layouts/BaseLayout.astro";
 import { countSortedValues } from "../../utils/posts";
 
 const posts = await getCollection("posts", ({ data }) => !data.draft);
@@ -19,6 +20,10 @@ for (const entry of tags) {
   else groups.set(letter, [entry]);
 }
 
+// Letter groups only help once there are enough tags to scan; below that each
+// letter holds one or two tags and the page turns into a long, empty ladder.
+const grouped = tags.length > 24;
+
 const postLabel = (count: number) => `${count} ${count === 1 ? "post" : "posts"}`;
 
 const collectionSchema = {
@@ -31,31 +36,26 @@ const collectionSchema = {
 };
 ---
 
-<PageLayout
-  title={pageTitle("Tags")}
-  description={`All ${tags.length} tags on ${siteConfig.name}.`}
-  heading="Tags"
-  lede={`${tags.length} topics across ${postLabel(posts.length)}, grouped by letter.`}
-  structuredData={collectionSchema}
->
+<BaseLayout head={{ title: pageTitle("Tags"), description: `All ${tags.length} tags on ${siteConfig.name}.`, structuredData: collectionSchema }}>
+  <SitePage title="Tags" lede={`${tags.length} topics across ${postLabel(posts.length)}${grouped ? ", grouped by letter" : ""}.`}>
     {
       tags.length === 0 ? (
         <EmptyNote>No tags yet.</EmptyNote>
       ) : (
         <div class="flex flex-col gap-8">
-          {[...groups].map(([letter, entries]) => (
-            <section class="grid gap-4 border-t border-border pt-6 sm:grid-cols-[3rem_minmax(0,1fr)] sm:gap-8">
-              <h2 class="text-sm text-muted-foreground">{letter}</h2>
+          {[...(grouped ? groups : new Map([["", tags]]))].map(([letter, entries]) => (
+            <section class={grouped ? "grid gap-4 border-t border-border pt-6 sm:grid-cols-[3rem_minmax(0,1fr)] sm:gap-8" : "border-t border-border"}>
+              {grouped && <h2 class="text-sm font-medium text-muted-foreground">{letter}</h2>}
               <ul class="grid gap-x-10 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
                 {entries.map(([name, count]) => (
                   <li>
                     <a
                       href={siteConfig.routes.tag(name)}
-                      class="group flex items-baseline justify-between gap-4 border-b border-border/70 py-2.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                      class={`group flex items-baseline justify-between gap-4 border-b border-border/70 py-2.5 ${focusRing}`}
                     >
-                      <span class="flex min-w-0 items-baseline gap-2.5 text-[15px] text-foreground transition-colors group-hover:text-primary">
-                        <Marker class={textTone[toneFor(name) ?? "orange"]} />
-                        <span class="truncate">{siteConfig.tagDisplayNames?.[name] ?? name}</span>
+                      <span class="flex min-w-0 items-baseline gap-2.5 text-[0.9375rem] text-foreground transition-colors group-hover:text-primary">
+                        <Marker class="text-muted-foreground transition-colors group-hover:text-primary" />
+                        <span class="truncate">{site.tagLabel(name)}</span>
                       </span>
                       <span class="shrink-0 text-xs text-muted-foreground">{postLabel(count)}</span>
                     </a>
@@ -67,4 +67,5 @@ const collectionSchema = {
         </div>
       )
     }
-</PageLayout>
+  </SitePage>
+</BaseLayout>

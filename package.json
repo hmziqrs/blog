@@ -65,7 +65,8 @@
     "ci:web-prod": "gh workflow run ci.yml -f deploy-web-prod=true",
     "ci:api-prod": "gh workflow run ci.yml -f deploy-api-prod=true",
     "brand:build": "bun --filter @hmziq/brand-core build",
-    "brand:ensure": "test -d vendor/brand/packages/brand-core/dist || bun run brand:build"
+    "brand:ensure": "bun vendor/brand/scripts/ensure-built.ts",
+    "brand:check": "cd apps/web && bunx brand check"
   },
   "type": "module",
   "workspaces": {
@@ -73,7 +74,8 @@
       "apps/*",
       "packages/*",
       "vendor/brand/packages/brand-core",
-      "vendor/brand/packages/brand-astro"
+      "vendor/brand/packages/brand-astro",
+      "vendor/brand/packages/brand-check"
     ],
     "catalog": {
       "zod": "^4.6.7",

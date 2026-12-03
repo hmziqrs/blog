@@ -12,6 +12,7 @@ const postSchema = z.object({
   draft: z.boolean().default(false),
   cover: z.unknown().optional(),
   cover_alt: z.string().trim().min(1).optional(),
+  cover_line_art: z.boolean().default(false),
 });
 
 describe("Post Schema", () => {
@@ -24,6 +25,12 @@ describe("Post Schema", () => {
       tags: ["bun", "cli"],
     };
     expect(() => postSchema.parse(valid)).not.toThrow();
+  });
+
+  test("covers are not line art unless the frontmatter says so", () => {
+    const base = { title: "x", description: "x", date: "2026-01-01", category: "news", tags: [] };
+    expect(postSchema.parse(base).cover_line_art).toBe(false);
+    expect(postSchema.parse({ ...base, cover_line_art: true }).cover_line_art).toBe(true);
   });
 
   test("rejects missing title", () => {

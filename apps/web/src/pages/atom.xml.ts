@@ -33,6 +33,8 @@ export const GET: APIRoute = async () => {
   <link href="${atomUrl}" rel="self" type="application/atom+xml" />
   <link href="${siteUrl}" rel="alternate" type="text/html" />
   <id>${atomUrl}</id>
+  <icon>${toAbsoluteUrl(siteUrl, routes.logo)}</icon>
+  <logo>${toAbsoluteUrl(siteUrl, routes.logo)}</logo>
   <updated>${sorted.length > 0 ? sorted[0]!.data.date.toISOString() : new Date().toISOString()}</updated>
   <generator uri="https://astro.build/">Astro</generator>
 ${entries}

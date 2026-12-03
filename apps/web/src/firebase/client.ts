@@ -1,5 +1,6 @@
 import { initializeApp } from "@firebase/app";
 import { getAnalytics } from "@firebase/analytics";
+import { onConsent } from "@hmziq/brand-core/consent";
 
 const firebaseConfig = {
   apiKey: import.meta.env.PUBLIC_FIREBASE_API_KEY,
@@ -20,15 +21,6 @@ export function initAnalytics() {
   analytics = getAnalytics(app);
 }
 
-if (typeof window !== "undefined") {
-  // Expose for the consent banner
-  (window as Window & { __initAnalytics?: () => void }).__initAnalytics = initAnalytics;
-
-  try {
-    if (localStorage.getItem("analytics_consent") === "true") {
-      initAnalytics();
-    }
-  } catch {
-    // localStorage not available
-  }
-}
+// Analytics starts only once the visitor allows it in the consent banner
+// (now, if they already did, or the moment they choose).
+if (typeof window !== "undefined") onConsent("analytics", initAnalytics);

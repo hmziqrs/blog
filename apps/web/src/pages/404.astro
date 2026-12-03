@@ -1,27 +1,17 @@
 ---
-import { pageTitle, routes, siteConfig } from "../config/site";
-import ButtonLink from "$brand/blocks/site/button-link.astro";
-import Container from "$brand/blocks/site/container.astro";
-import Rings from "$brand/components/rings.astro";
+import NotFoundPage from "#brand/blocks/content/not-found-page.astro";
+import { pageTitle, routes } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeader from "../components/PageHeader.astro";
 ---
 
-<BaseLayout title={pageTitle("404")} description="Page not found." noindex>
-  <Container size="wide" class="pt-12 md:pt-16">
-    <div class="grid items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
-      <PageHeader
-        title="Page not found"
-        description="The page you're looking for doesn't exist or has been moved."
-      >
-        <div class="mt-8 flex flex-wrap gap-3">
-          <ButtonLink href={routes.home}>Back to home</ButtonLink>
-        </div>
-      </PageHeader>
-
-      <div aria-hidden="true" class="hidden lg:block">
-        <Rings seed={`${siteConfig.name}-404`} class="w-full" />
-      </div>
-    </div>
-  </Container>
+<BaseLayout head={{ title: pageTitle("404"), description: "Page not found.", noindex: true }}>
+  <NotFoundPage
+    art="rings"
+    data={{
+      status: "404",
+      title: "Page not found",
+      lede: "The page you're looking for doesn't exist or has been moved.",
+      home: { label: "Back to home", href: routes.home },
+    }}
+  />
 </BaseLayout>

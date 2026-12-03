@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import type { APIRoute } from "astro";
+import { mediaDir } from "../../utils/media-dir";
 
 export const prerender = true;
 
@@ -16,23 +16,10 @@ const mime: Record<string, string> = {
 };
 
 /**
- * Post covers live next to the Markdown files, outside `src`. This route
- * serves them as `/media/<file>` in dev and emits the same files at build,
- * so a cover written as `./media/photo.jpg` works on the home page and under
- * `/posts/<slug>` without copying anything into `public/`.
+ * Serves post covers as `/media/<file>` in dev and emits the same files at
+ * build, so a cover written as `./media/photo.jpg` works on the home page and
+ * under `/posts/<slug>` without copying anything into `public/`.
  */
-function mediaDir(): string {
-  const here = path.dirname(fileURLToPath(import.meta.url));
-  const repoRoot = path.resolve(here, "../../../../..");
-  const envDir = process.env.CONTENT_DIR;
-  const contentRoot = envDir
-    ? path.isAbsolute(envDir)
-      ? envDir
-      : path.join(repoRoot, envDir)
-    : path.join(repoRoot, process.env.NODE_ENV === "production" ? "content" : "content-staging");
-  return path.join(contentRoot, "posts", "media");
-}
-
 export function getStaticPaths() {
   const dir = mediaDir();
   if (!fs.existsSync(dir)) return [];

@@ -1,35 +1,29 @@
-import type { Tone } from "@hmziq/brand-core/tones";
+import { formatDate as formatWords } from "@hmziq/brand-core/format";
 import { lineArtKinds, type LineArtKind } from "@hmziq/brand-core/motion/line-art";
 
 /*
- * Small, framework-free helpers shared by the blog's pages: a stable color
- * for a category (same meaning, same color everywhere), a stable drawing for
- * a post without a cover, and the date format the brand's cards use.
+ * Kept only for the link-card files (pages/og, og-cards, og-lab), which import
+ * these by path. Pages use core's helpers and the site config instead:
+ * site.date(), site.topicTone(), site.topicLabel(), artFor() from core.
  */
 
-const tones: Tone[] = ["blue", "green", "purple", "pink", "teal", "yellow", "red"];
-
-export function hashString(value: string): number {
+function hashString(value: string): number {
   let hash = 0;
   for (const char of value) hash = (hash * 31 + char.charCodeAt(0)) | 0;
   return Math.abs(hash);
 }
 
-/** A category's color: one of the seven supporting colors, stable per name. */
-export function toneFor(topic: string | undefined): Tone | undefined {
-  if (!topic) return undefined;
-  return tones[hashString(topic.toLowerCase()) % tones.length];
-}
-
-/** A post's drawing when it has no cover image: stable per slug. */
+/** The drawing the og-lab cards draw for a post; stable per key, as before. */
 export function artFor(key: string): LineArtKind {
   return lineArtKinds[hashString(key) % lineArtKinds.length] as LineArtKind;
 }
 
+/** "May 10, 2026": the long month, as the site config's dates. */
 export function formatDate(date: Date): string {
-  return date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  return formatWords(date, { month: "long" });
 }
 
-export function formatShortDate(date: Date): string {
-  return date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+/** "Engineering" for "engineering": the topic name as the link cards print it. */
+export function categoryLabel(category: string): string {
+  return category.charAt(0).toUpperCase() + category.slice(1);
 }

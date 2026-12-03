@@ -1,0 +1,273 @@
+---
+/*
+ * Dev-only: the OG card maker. Tune how a post's cover sits on its link card
+ * and see the real build-time render (served by the og-maker dev middleware,
+ * og-maker.plugin.ts). Live posts (content/) and staging posts
+ * (content-staging/) are both listed. Presets render side by side to compare;
+ * settings copy out and paste back in as JSON. No page is built in production.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { formatDate } from "../../utils/brand";
+import { signed, coverLook } from "$brand-assets/social/source/signed.ts";
+import "../../styles/global.css";
+
+export function getStaticPaths() {
+  if (!import.meta.env.DEV) return [];
+  return [{ params: { maker: undefined } }];
+}
+
+type MakerPost = { key: string; source: "live" | "staging"; title: string; date: string; cover: string };
+
+// Read straight from both content folders, so the live post is here in dev too.
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
+function postsIn(source: MakerPost["source"]): MakerPost[] {
+  const dir = path.join(repoRoot, source === "live" ? "content" : "content-staging", "posts");
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((name) => name.endsWith(".md") || name.endsWith(".mdx"))
+    .flatMap((name) => {
+      const head = /^---\n([\s\S]*?)\n---/.exec(fs.readFileSync(path.join(dir, name), "utf8"))?.[1] ?? "";
+      const field = (key: string) => new RegExp(`^${key}:\\s*"?(.*?)"?\\s*$`, "m").exec(head)?.[1];
+      const [title, date, cover] = [field("title"), field("date"), field("cover")];
+      if (!title || !date || !cover || field("draft") === "true") return [];
+      return [{ key: `${source}:${name}`, source, title, date: formatDate(new Date(date)), cover: cover.split("/").pop() ?? "" }];
+    });
+}
+const posts = [...postsIn("live"), ...postsIn("staging")];
+
+const defaults = { ...coverLook, pad: signed.pad };
+
+const controls = [
+  { key: "center", label: "Picture center", min: 0.3, max: 1.1, step: 0.01, hint: "Where the middle of the picture sits, across the card" },
+  { key: "zoom", label: "Zoom", min: 1, max: 1.8, step: 0.01, hint: "Picture height as a multiple of the card's" },
+  { key: "y", label: "Vertical crop", min: 0, max: 1, step: 0.01, hint: "When zoomed: 0 shows the top, 1 the bottom" },
+  { key: "fadeFrom", label: "Left fade from", min: 0, max: 1, step: 0.01, hint: "The picture is invisible left of this point (0 = the card's left edge)" },
+  { key: "fadeTo", label: "Left fade to", min: 0, max: 1, step: 0.01, hint: "The picture is whole right of this point" },
+  { key: "soft", label: "Blur until", min: 0, max: 1, step: 0.01, hint: "Fully blurred left of this point" },
+  { key: "sharp", label: "Sharp from", min: 0, max: 1, step: 0.01, hint: "Fully sharp right of this point" },
+  { key: "blur", label: "Blur", min: 0, max: 40, step: 1, hint: "Blur radius in px; 0 only fades" },
+  { key: "veil", label: "Dim under text", min: 0, max: 0.95, step: 0.01, hint: "How much page color covers the picture under the title" },
+  { key: "pad", label: "Corner padding", min: 24, max: 96, step: 1, hint: "The corners' distance from the card's edges, px (the brand's is 44)" },
+] as const;
+
+const presets: { name: string; look: Partial<Record<keyof typeof defaults, number>> }[] = [
+  { name: "Default now", look: {} },
+  { name: "Previous default", look: { center: 0.72, y: 0.5, soft: 0.4, sharp: 0.62, blur: 16, fadeFrom: 0.25, fadeTo: 0.39, veil: 0.45, pad: 56 } },
+  { name: "Further right", look: { center: 0.78, soft: 0.46, sharp: 0.66, fadeFrom: 0.31, fadeTo: 0.45 } },
+  { name: "Crisp: light blur, short melt", look: { blur: 6, soft: 0.46, sharp: 0.56, veil: 0.55 } },
+  { name: "No blur, fade only", look: { blur: 0, veil: 0.75, soft: 0.38, sharp: 0.62 } },
+  { name: "No blur, picture right", look: { blur: 0, center: 0.8, veil: 0.85, soft: 0.42, sharp: 0.6, fadeFrom: 0.33, fadeTo: 0.55 } },
+  { name: "Dark under text, little blur", look: { blur: 8, veil: 0.7 } },
+  { name: "Zoomed in", look: { zoom: 1.2, center: 0.74, y: 0.4 } },
+];
+---
+
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>OG card maker</title>
+  </head>
+  <body class="m-0 h-dvh overflow-hidden bg-background text-foreground">
+    <div
+      class="grid h-full grid-cols-[minmax(0,1fr)_22rem]"
+      data-maker
+      data-defaults={JSON.stringify(defaults)}
+      data-posts={JSON.stringify(posts)}
+    >
+      {/* The preview and the presets scroll on their own; the controls stay put on the right. */}
+      <main class="flex h-full flex-col gap-10 overflow-y-auto px-8 py-8">
+        <h1 class="text-section font-medium tracking-[-0.02em]">OG card maker</h1>
+
+        <div class="flex flex-col gap-3">
+          <div class="relative aspect-[1200/630] w-full overflow-hidden rounded-lg border border-border bg-card">
+            <img data-preview alt="The card as it renders" class="absolute inset-0 size-full" />
+            {/* The corner lines and the middle, to check alignment by eye. */}
+            <svg data-guides viewBox="0 0 1200 630" class="pointer-events-none absolute inset-0 hidden size-full" aria-hidden="true">
+              <rect data-guide-box x="44" y="44" width="1112" height="542" fill="none" stroke="var(--primary)" stroke-width="1" stroke-dasharray="6 6" />
+              <line x1="600" y1="0" x2="600" y2="630" stroke="var(--primary)" stroke-width="1" stroke-dasharray="2 8" />
+            </svg>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+            <label class="flex items-center gap-2"><input type="checkbox" data-guides-toggle class="accent-primary" /> Show the corner lines and the middle</label>
+            <span data-status></span>
+          </div>
+        </div>
+
+        <section class="flex flex-col gap-4 pb-8">
+          <h2 class="text-lg font-medium">Presets</h2>
+          <p class="max-w-[46rem] text-sm text-muted-foreground">Click one to load it into the controls.</p>
+          <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {
+              presets.map((preset) => (
+                <button
+                  type="button"
+                  data-preset={JSON.stringify(preset.look)}
+                  class="flex flex-col gap-2 rounded-lg border border-border p-2 text-left hover:border-primary"
+                >
+                  <img alt="" class="aspect-[1200/630] w-full rounded-md" />
+                  <span class="px-1 pb-1 text-sm">{preset.name}</span>
+                </button>
+              ))
+            }
+          </div>
+        </section>
+      </main>
+
+      <aside class="h-full overflow-y-auto border-l border-border px-6 py-8">
+        <form class="flex flex-col gap-5" data-controls>
+          <label class="flex flex-col gap-2 text-sm">
+            <span class="text-muted-foreground">Post</span>
+            <select data-post class="rounded-md border border-border bg-background px-3 py-2 text-foreground">
+              <optgroup label="Live">
+                {posts.filter((p) => p.source === "live").map((p) => <option value={p.key}>{p.title}</option>)}
+              </optgroup>
+              <optgroup label="Staging">
+                {posts.filter((p) => p.source === "staging").map((p) => <option value={p.key}>{p.title}</option>)}
+              </optgroup>
+            </select>
+          </label>
+          {
+            controls.map((c) => (
+              <label class="flex flex-col gap-1.5 text-sm">
+                <span class="flex justify-between gap-4">
+                  <span>{c.label}</span>
+                  <output data-out={c.key} class="font-mono text-muted-foreground" />
+                </span>
+                <input type="range" name={c.key} min={c.min} max={c.max} step={c.step} class="w-full accent-primary" />
+                <span class="text-xs text-muted-foreground">{c.hint}</span>
+              </label>
+            ))
+          }
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-reset class="rounded-md border border-border px-3 py-2 text-sm hover:bg-muted">Reset</button>
+            <button type="button" data-copy class="rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground">Copy settings</button>
+          </div>
+
+          <label class="flex flex-col gap-2 text-sm">
+            <span class="text-muted-foreground">Paste settings</span>
+            <textarea
+              data-paste
+              rows="5"
+              placeholder='{"center": 0.72, "blur": 16, …}'
+              class="rounded-md border border-border bg-background p-3 font-mono text-xs text-foreground"></textarea>
+          </label>
+          <div class="flex items-center gap-3">
+            <button type="button" data-apply class="rounded-md border border-border px-3 py-2 text-sm hover:bg-muted">Apply</button>
+            <span data-paste-status class="text-xs text-muted-foreground"></span>
+          </div>
+
+          <pre data-json class="overflow-x-auto rounded-md border border-border bg-card p-3 font-mono text-xs"></pre>
+        </form>
+      </aside>
+    </div>
+
+    <script>
+      type Look = Record<string, number>;
+      type Post = { key: string; source: string; title: string; date: string; cover: string };
+
+      const root = document.querySelector<HTMLElement>("[data-maker]")!;
+      const defaults: Look = JSON.parse(root.dataset.defaults!);
+      const posts: Post[] = JSON.parse(root.dataset.posts!);
+      const form = root.querySelector<HTMLFormElement>("[data-controls]")!;
+      const preview = root.querySelector<HTMLImageElement>("[data-preview]")!;
+      const select = root.querySelector<HTMLSelectElement>("[data-post]")!;
+      const json = root.querySelector<HTMLElement>("[data-json]")!;
+      const status = root.querySelector<HTMLElement>("[data-status]")!;
+      const pasteStatus = root.querySelector<HTMLElement>("[data-paste-status]")!;
+      const guideBox = root.querySelector<SVGRectElement>("[data-guide-box]")!;
+      const keys = Object.keys(defaults);
+
+      const src = (post: Post, look: Look) => {
+        const q = new URLSearchParams({ source: post.source, cover: post.cover, title: post.title, date: post.date });
+        for (const [key, value] of Object.entries(look)) q.set(key, String(value));
+        return `/__og-maker.png?${q}`;
+      };
+      const input = (key: string) => form.elements.namedItem(key) as HTMLInputElement;
+      const current = (): Look => Object.fromEntries(keys.map((key) => [key, Number(input(key).value)]));
+      const post = () => posts.find((p) => p.key === select.value) ?? posts[0]!;
+
+      function set(look: Look) {
+        for (const key of keys) input(key).value = String(look[key] ?? defaults[key]);
+        update();
+      }
+
+      let timer = 0;
+      function update() {
+        const look = current();
+        for (const key of keys) root.querySelector(`[data-out="${key}"]`)!.textContent = String(look[key]);
+        const pad = look.pad ?? 44;
+        guideBox.setAttribute("x", String(pad));
+        guideBox.setAttribute("y", String(pad));
+        guideBox.setAttribute("width", String(1200 - 2 * pad));
+        guideBox.setAttribute("height", String(630 - 2 * pad));
+        json.textContent = JSON.stringify(look, null, 2);
+        const changed = Object.entries(look).filter(([key, value]) => value !== defaults[key]);
+        history.replaceState(null, "", `#${new URLSearchParams([["post", select.value], ...changed.map(([k, v]) => [k, String(v)])])}`);
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          status.textContent = "Rendering…";
+          preview.src = src(post(), look);
+        }, 120);
+      }
+
+      function presets() {
+        root.querySelectorAll<HTMLButtonElement>("[data-preset]").forEach((button) => {
+          button.querySelector("img")!.src = src(post(), { ...defaults, ...JSON.parse(button.dataset.preset!) });
+        });
+      }
+
+      /** Reads pasted settings: plain JSON, or JSON after "coverLook =", or key: value pairs. */
+      function parse(text: string): Look {
+        const body = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1) || text;
+        try {
+          return JSON.parse(body);
+        } catch {
+          return Object.fromEntries([...body.matchAll(/"?(\w+)"?\s*[:=]\s*(-?[\d.]+)/g)].map((m) => [m[1]!, Number(m[2])]));
+        }
+      }
+
+      preview.addEventListener("load", () => (status.textContent = ""));
+      preview.addEventListener("error", () => (status.textContent = "Render failed: open the image address to see the error."));
+      form.addEventListener("input", (event) => {
+        if ((event.target as HTMLElement).matches("[data-paste]")) return;
+        update();
+      });
+      select.addEventListener("change", () => {
+        update();
+        presets();
+      });
+      root.querySelector("[data-reset]")!.addEventListener("click", () => set(defaults));
+      root.querySelector("[data-copy]")!.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(JSON.stringify(current()));
+        status.textContent = "Copied.";
+      });
+      root.querySelector("[data-apply]")!.addEventListener("click", () => {
+        const pasted = parse(root.querySelector<HTMLTextAreaElement>("[data-paste]")!.value);
+        const known = Object.entries(pasted).filter(([key, value]) => keys.includes(key) && Number.isFinite(Number(value)));
+        if (known.length === 0) {
+          pasteStatus.textContent = "No settings found in that text.";
+          return;
+        }
+        set({ ...current(), ...Object.fromEntries(known.map(([k, v]) => [k, Number(v)])) });
+        pasteStatus.textContent = `Applied ${known.length} setting${known.length === 1 ? "" : "s"}.`;
+      });
+      root.querySelector("[data-guides-toggle]")!.addEventListener("change", (event) => {
+        root.querySelector("[data-guides]")!.classList.toggle("hidden", !(event.target as HTMLInputElement).checked);
+      });
+      root.querySelectorAll<HTMLButtonElement>("[data-preset]").forEach((button) =>
+        button.addEventListener("click", () => set({ ...defaults, ...JSON.parse(button.dataset.preset!) })),
+      );
+
+      // Settings live in the address, so a reload or a shared link keeps them.
+      const saved = new URLSearchParams(location.hash.slice(1));
+      if (posts.some((p) => p.key === saved.get("post"))) select.value = saved.get("post")!;
+      set(Object.fromEntries(keys.map((key) => [key, saved.has(key) ? Number(saved.get(key)) : defaults[key]!])));
+      presets();
+    </script>
+  </body>
+</html>
