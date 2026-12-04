@@ -44,7 +44,7 @@ export function filterStyleBlocks(html: string, config: ClientConfig): FilterRes
           const restriction = config.cssRestrictions.find((r) => isRestricted(prop, val, r));
           if (restriction) {
             warnings.push(
-              `[mailpeek] ${config.name}: removed "${prop}: ${val}" — ${restriction.reason}`,
+              `[newsletter-preview] ${config.name}: removed "${prop}: ${val}" — ${restriction.reason}`,
             );
             return "";
           }
@@ -65,7 +65,7 @@ function stripExternalStylesheets(html: string, config: ClientConfig): FilterRes
   const warnings: string[] = [];
   const result = html.replace(/<link[^>]+rel\s*=\s*["']stylesheet["'][^>]*\/?>/gi, () => {
     warnings.push(
-      `[mailpeek] ${config.name}: removed external stylesheet (<link rel="stylesheet">) — ${config.name} strips external stylesheets`,
+      `[newsletter-preview] ${config.name}: removed external stylesheet (<link rel="stylesheet">) — ${config.name} strips external stylesheets`,
     );
     return "";
   });
@@ -82,7 +82,7 @@ function stripAtImport(html: string, config: ClientConfig): FilterResult {
     (_match, attrs: string, blockContent: string) => {
       const filtered = blockContent.replace(/@import\s+[^;]+;/gi, () => {
         warnings.push(
-          `[mailpeek] ${config.name}: removed @import rule — ${config.name} strips @import rules`,
+          `[newsletter-preview] ${config.name}: removed @import rule — ${config.name} strips @import rules`,
         );
         return "";
       });
@@ -102,7 +102,7 @@ function stripFontFace(html: string, config: ClientConfig): FilterResult {
     (_match, attrs: string, blockContent: string) => {
       const filtered = blockContent.replace(/@font-face\s*\{[^}]*\}/gi, () => {
         warnings.push(
-          `[mailpeek] ${config.name}: removed @font-face — ${config.name} strips web font declarations`,
+          `[newsletter-preview] ${config.name}: removed @font-face — ${config.name} strips web font declarations`,
         );
         return "";
       });
@@ -110,6 +110,98 @@ function stripFontFace(html: string, config: ClientConfig): FilterResult {
     },
   );
   return { html: result, warnings };
+}
+
+function stripAtMediaFromCss(css: string, configName: string, warnings: string[]): string {
+  const mediaRegex = /@media\b/gi;
+  let out = "";
+  let cursor = 0;
+
+  while (cursor < css.length) {
+    mediaRegex.lastIndex = cursor;
+    const match = mediaRegex.exec(css);
+    if (!match) {
+      out += css.slice(cursor);
+      break;
+    }
+
+    const mediaStart = match.index;
+    const braceStart = css.indexOf("{", mediaStart);
+    if (braceStart === -1) {
+      out += css.slice(cursor);
+      break;
+    }
+
+    const semiIdx = css.indexOf(";", mediaStart);
+    if (semiIdx !== -1 && semiIdx < braceStart) {
+      out += css.slice(cursor, semiIdx + 1);
+      cursor = semiIdx + 1;
+      continue;
+    }
+
+    let depth = 0;
+    let pos = braceStart;
+    let quote: string | null = null;
+    let inComment = false;
+
+    while (pos < css.length) {
+      const ch = css[pos];
+      const next = css[pos + 1];
+
+      if (inComment) {
+        if (ch === "*" && next === "/") {
+          inComment = false;
+          pos += 2;
+          continue;
+        }
+        pos++;
+        continue;
+      }
+
+      if (quote) {
+        if (ch === "\\" && pos + 1 < css.length) {
+          pos += 2;
+          continue;
+        }
+        if (ch === quote) {
+          quote = null;
+        }
+        pos++;
+        continue;
+      }
+
+      if (ch === "/" && next === "*") {
+        inComment = true;
+        pos += 2;
+        continue;
+      }
+
+      if (ch === '"' || ch === "'") {
+        quote = ch;
+        pos++;
+        continue;
+      }
+
+      if (ch === "{") {
+        depth++;
+      } else if (ch === "}") {
+        depth--;
+        if (depth === 0) {
+          pos++;
+          break;
+        }
+      }
+      pos++;
+    }
+
+    out += css.slice(cursor, mediaStart);
+    warnings.push(
+      `[newsletter-preview] ${configName}: removed @media query — ${configName} does not support media queries`,
+    );
+    cursor = pos;
+  }
+
+  return out;
 }
 
 function stripMediaQueries(html: string, config: ClientConfig): FilterResult {
@@ -120,12 +212,7 @@ function stripMediaQueries(html: string, config: ClientConfig): FilterResult {
   const result = html.replace(
     /<style([^>]*)>([\s\S]*?)<\/style>/gi,
     (_match, attrs: string, blockContent: string) => {
-      const filtered = blockContent.replace(/@media\s*[^{]*\{[\s\S]*?\}\s*\}/gi, () => {
-        warnings.push(
-          `[mailpeek] ${config.name}: removed @media query — ${config.name} does not support media queries`,
-        );
-        return "";
-      });
+      const filtered = stripAtMediaFromCss(blockContent, config.name, warnings);
       return `<style${attrs}>${filtered}</style>`;
     },
   );
@@ -143,7 +230,7 @@ function enforceStyleBlockLimit(html: string, config: ClientConfig): FilterResul
     (match, _attrs: string, blockContent: string) => {
       if (blockContent.length > limit) {
         warnings.push(
-          `[mailpeek] ${config.name}: removed <style> block (${blockContent.length} chars exceeds ${limit} char limit)`,
+          `[newsletter-preview] ${config.name}: removed <style> block (${blockContent.length} chars exceeds ${limit} char limit)`,
         );
         return "";
       }
@@ -203,7 +290,7 @@ function filterDeclarations(
     const restriction = config.cssRestrictions.find((r) => isRestricted(property, value, r));
     if (restriction) {
       newWarnings.push(
-        `[mailpeek] ${config.name}: removed "${property}: ${value}" — ${restriction.reason}`,
+        `[newsletter-preview] ${config.name}: removed "${property}: ${value}" — ${restriction.reason}`,
       );
     } else {
       kept.push(decl);

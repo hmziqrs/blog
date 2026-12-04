@@ -13,11 +13,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
           submodules: recursive
       - id: f
         run: |
-          ADDED=$(git diff --name-only --diff-filter=A HEAD~1 HEAD -- content/newsletters/*.md | sed 's|content/newsletters/||;s|\.md$||' | head -1)
+          BEFORE="${{ github.event.before }}"
+          SHA="${{ github.sha }}"
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            RANGE="HEAD~1..HEAD"
+          else
+            RANGE="${BEFORE}..${SHA}"
+          fi
+          ADDED=$(git diff --name-only --diff-filter=A "$RANGE" -- 'content/newsletters/*.md' | sed 's|content/newsletters/||;s|\.md$||' | tr '\n' ' ' | xargs)
           echo "added_files=$ADDED" >> "$GITHUB_OUTPUT"
 
   send:
@@ -34,10 +41,12 @@ jobs:
           node-version: 22
       - uses: oven-sh/setup-bun@v2
       - run: bun install
-      - run: bun run newsletter:send
+      - run: |
+          for slug in ${{ needs.detect.outputs.added }}; do
+            ISSUE_SLUG="$slug" bun run newsletter:send
+          done
         env:
           ENVIRONMENT: production
-          ISSUE_SLUG: ${{ needs.detect.outputs.added }}
           SITE_URL: ${{ vars.SITE_URL }}
           NEWSLETTER_SEND_SECRET: ${{ secrets.NEWSLETTER_SEND_SECRET }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

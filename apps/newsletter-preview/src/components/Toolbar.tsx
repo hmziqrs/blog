@@ -36,7 +36,6 @@ export function Toolbar({
   return (
     <div className="bg-bg-secondary border-b border-border p-4">
       <div className="max-w-7xl mx-auto flex flex-wrap items-center gap-4">
-        {/* Newsletter selector */}
         <div className="flex items-center gap-2">
           <label className="text-sm text-text-secondary font-medium">Newsletter:</label>
           <select
@@ -54,7 +53,6 @@ export function Toolbar({
 
         <div className="w-px h-6 bg-border" />
 
-        {/* Client selector */}
         <div className="flex items-center gap-2">
           <label className="text-sm text-text-secondary font-medium">Client:</label>
           <div className="flex bg-bg-tertiary rounded-lg p-1 border border-border">
@@ -76,7 +74,6 @@ export function Toolbar({
 
         <div className="w-px h-6 bg-border" />
 
-        {/* Device toggle */}
         <div className="flex items-center gap-2">
           <label className="text-sm text-text-secondary font-medium">Device:</label>
           <div className="flex bg-bg-tertiary rounded-lg p-1 border border-border">
@@ -105,7 +102,6 @@ export function Toolbar({
 
         <div className="w-px h-6 bg-border" />
 
-        {/* Dark mode toggle */}
         <button
           onClick={() => onDarkModeChange(!darkMode)}
           className={`flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg border transition-colors ${
@@ -136,7 +132,6 @@ export function Toolbar({
 
         <div className="w-px h-6 bg-border" />
 
-        {/* Full email toggle */}
         <button
           onClick={() => onShowFullEmailChange(!showFullEmail)}
           className={`flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg border transition-colors ${

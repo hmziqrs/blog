@@ -1,31 +1,37 @@
 import { Hono } from "hono";
+import { z } from "zod";
 import type { Bindings } from "@/src/env";
 import type { NewsletterMessage } from "../queue";
-import { deriveUnsubscribeToken } from "@/src/lib/tokens";
 
-interface SendRequest {
-  slug: string;
-  subject: string;
-  htmlBody: string;
-  force?: boolean;
-}
+export const sendSchema = z.object({
+  slug: z
+    .string()
+    .min(1, "Missing slug, subject, or htmlBody")
+    .max(256, "Field too long")
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Invalid slug format"),
+  subject: z.string().min(1, "Missing slug, subject, or htmlBody").max(256, "Field too long"),
+  htmlBody: z.string().min(1, "Missing slug, subject, or htmlBody").max(100_000, "Field too long"),
+  force: z.boolean().optional(),
+});
 
-export function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  const aa = new TextEncoder().encode(a);
-  const bb = new TextEncoder().encode(b);
-  let result = 0;
-  for (let i = 0; i < aa.length; i++) {
-    result |= aa[i]! ^ bb[i]!;
-  }
-  return result === 0;
+export async function timingSafeEqual(a: string, b: string): Promise<boolean> {
+  const encoder = new TextEncoder();
+  const [hashA, hashB] = await Promise.all([
+    crypto.subtle.digest("SHA-256", encoder.encode(a)),
+    crypto.subtle.digest("SHA-256", encoder.encode(b)),
+  ]);
+  return crypto.subtle.timingSafeEqual(new Uint8Array(hashA), new Uint8Array(hashB));
 }
 
 const app = new Hono<{ Bindings: Bindings }>();
 
 app.post("/", async (c) => {
+  if (!c.env.NEWSLETTER_SEND_SECRET) {
+    return c.json({ error: "Newsletter send not configured" }, 503);
+  }
+
   const secret = c.req.header("X-Send-Secret");
-  if (!secret || !timingSafeEqual(secret, c.env.NEWSLETTER_SEND_SECRET)) {
+  if (!secret || !(await timingSafeEqual(secret, c.env.NEWSLETTER_SEND_SECRET))) {
     return c.json({ error: "Unauthorized" }, 401);
   }
 
@@ -35,20 +41,15 @@ app.post("/", async (c) => {
     return c.json({ error: "Content-Type must be application/json" }, 415);
   }
 
+  let rawBody: unknown;
   try {
-    const body = await c.req.json<SendRequest>();
+    rawBody = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid JSON body" }, 400);
+  }
 
-    if (!body.slug || !body.subject || !body.htmlBody) {
-      return c.json({ error: "Missing slug, subject, or htmlBody" }, 400);
-    }
-
-    if (body.slug.length > 256 || body.subject.length > 256 || body.htmlBody.length > 100_000) {
-      return c.json({ error: "Field too long" }, 400);
-    }
-
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(body.slug)) {
-      return c.json({ error: "Invalid slug format" }, 400);
-    }
+  try {
+    const body = sendSchema.parse(rawBody);
 
     if (body.force) {
       await c.env.DB.prepare("DELETE FROM newsletter_sent WHERE issue_slug = ?")
@@ -66,34 +67,43 @@ app.post("/", async (c) => {
       return c.json({ message: "Already sent" }, 200);
     }
 
-    const subscribers = await c.env.DB.prepare(
-      "SELECT id, email FROM subscribers WHERE status = 'active'",
-    ).all<{ id: string; email: string }>();
+    try {
+      const subscribers = await c.env.DB.prepare(
+        "SELECT id, email FROM subscribers WHERE status = 'active' AND NOT EXISTS (SELECT 1 FROM blacklist WHERE blacklist.email = subscribers.email)",
+      ).all<{ id: string; email: string }>();
 
-    const rows = subscribers.results ?? [];
+      const rows = subscribers.results ?? [];
 
-    const messages: MessageSendRequest<NewsletterMessage>[] = [];
-    for (const sub of rows) {
-      const token = await deriveUnsubscribeToken(c.env.NEWSLETTER_SEND_SECRET, sub.id);
-      messages.push({
+      const messages: MessageSendRequest<NewsletterMessage>[] = rows.map((sub) => ({
         body: {
           issueSlug: body.slug,
           subject: body.subject,
           htmlBody: body.htmlBody,
           subscriberId: sub.id,
           subscriberEmail: sub.email,
-          unsubscribeToken: token,
         },
-      });
-    }
+      }));
 
-    const SEND_BATCH_CHUNK = 100;
-    for (let i = 0; i < messages.length; i += SEND_BATCH_CHUNK) {
-      await c.env.NEWSLETTER_QUEUE.sendBatch(messages.slice(i, i + SEND_BATCH_CHUNK));
-    }
+      const SEND_BATCH_CHUNK = 100;
+      for (let i = 0; i < messages.length; i += SEND_BATCH_CHUNK) {
+        await c.env.NEWSLETTER_QUEUE.sendBatch(messages.slice(i, i + SEND_BATCH_CHUNK));
+      }
 
-    return c.json({ queued: messages.length }, 200);
+      return c.json({ queued: messages.length }, 200);
+    } catch (sendError) {
+      try {
+        await c.env.DB.prepare("DELETE FROM newsletter_sent WHERE issue_slug = ?")
+          .bind(body.slug)
+          .run();
+      } catch {
+        // Best-effort rollback so the campaign isn't stuck as already sent
+      }
+      throw sendError;
+    }
   } catch (error) {
+    if (error instanceof z.ZodError) {
+      return c.json({ error: error.issues[0]?.message ?? "Validation error" }, 400);
+    }
     console.error("Newsletter send error:", error instanceof Error ? error.message : "unknown");
     return c.json({ error: "Internal server error" }, 500);
   }

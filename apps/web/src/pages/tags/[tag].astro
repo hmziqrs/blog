@@ -3,7 +3,7 @@ import { getCollection } from "astro:content";
 import SitePage from "#brand/blocks/site/site-page.astro";
 import PostList from "#brand/blocks/content/post-list.astro";
 import { site } from "#brand/site.ts";
-import { pageTitle, siteConfig } from "../../config/site";
+import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../../config/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { postItem } from "../../utils/post-item";
 import { collectSortedValues, sortByDateDesc } from "../../utils/posts";
@@ -36,10 +36,10 @@ const tagSchema = {
   "@type": "CollectionPage",
   name: `${displayName} Articles`,
   description: `Browse all posts tagged with ${displayName} on Hmziq Blog`,
-  url: `${siteConfig.publicSiteUrl}/tags/${tag}`,
+  url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.tag(tag)),
   isPartOf: {
     "@type": "CollectionPage",
-    "@id": `${siteConfig.publicSiteUrl}/tags/#collection`,
+    "@id": `${toAbsoluteUrl(siteConfig.publicSiteUrl, routes.tags)}/#collection`,
   },
   mainEntity: {
     "@type": "ItemList",
@@ -47,7 +47,7 @@ const tagSchema = {
     itemListElement: posts.map((post, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      url: `${siteConfig.publicSiteUrl}/posts/${post.id}`,
+      url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.post(post.id)),
       name: post.data.title,
     })),
   },

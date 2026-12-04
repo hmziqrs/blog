@@ -1,12 +1,4 @@
 ---
-/*
- * Dev-only: the signed card in every arrangement, with real data. Posts with
- * a cover try each way of joining the cover to the template; general pages
- * use their own titles and intros. No pages are built in production.
- *
- *   /og-cards          every card
- *   /og-cards/<card>   one card alone, for a screenshot
- */
 import { getCollection } from "astro:content";
 import SignedCard from "../../components/og/SignedCard.astro";
 import { siteConfig } from "../../config/site";
@@ -28,36 +20,44 @@ const tags = new Set(posts.flatMap((post) => post.data.tags));
 const categories = new Set(posts.map((post) => post.data.category));
 
 type Card = { id: string; props: Parameters<typeof SignedCard>[0] };
-const pageProps = (page: string): Card["props"] =>
-  page === "home"
-    ? { title: siteConfig.blog.homeTitle, accent: true, seed: siteConfig.name }
-    : page === "about"
-      ? { title: siteConfig.pages.about?.title ?? "About", lede: siteConfig.pages.about?.description, path: "/about" }
-      : page === "tags"
-        ? { title: "Tags", lede: `${tags.size} topics across ${postLabel(posts.length)}.`, path: "/tags" }
-        : page === "categories"
-          ? {
-              title: "Categories",
-              lede: `${categories.size} ${categories.size === 1 ? "category" : "categories"}, ${postLabel(posts.length)}. Pick a topic to see its posts.`,
-              path: "/categories",
-            }
-          : { title: siteConfig.pages.contact?.title ?? "Contact", lede: siteConfig.pages.contact?.description, path: "/contact" };
+const pageProps = (page: string): Card["props"] => {
+  switch (page) {
+    case "home":
+      return { title: siteConfig.blog.homeTitle, accent: true, seed: siteConfig.name };
+    case "about":
+      return { title: siteConfig.pages.about?.title ?? "About", lede: siteConfig.pages.about?.description, path: "/about" };
+    case "tags":
+      return { title: "Tags", lede: `${tags.size} topics across ${postLabel(posts.length)}.`, path: "/tags" };
+    case "categories":
+      return {
+        title: "Categories",
+        lede: `${categories.size} ${categories.size === 1 ? "category" : "categories"}, ${postLabel(posts.length)}. Pick a topic to see its posts.`,
+        path: "/categories",
+      };
+    default:
+      return { title: siteConfig.pages.contact?.title ?? "Contact", lede: siteConfig.pages.contact?.description, path: "/contact" };
+  }
+};
 
 const cards: Card[] = [
-  ...Object.entries(postCards).map(([id, look], i) => {
-    // Alternate the real covered posts, so both covers are judged.
-    const post = covered[i % covered.length]!;
-    const cover = normalizeCover(post.data.cover)!;
-    return {
-      id: `post-${id}`,
-      props: {
-        title: post.data.title,
-        date: formatDate(post.data.date),
-        image: { src: cover.src, alt: post.data.cover_alt ?? post.data.title },
-        ...(look as Partial<Card["props"]>),
-      },
-    };
-  }),
+  ...(covered.length > 0
+    ? Object.entries(postCards).flatMap(([id, look], i) => {
+        const post = covered[i % covered.length];
+        const cover = post ? normalizeCover(post.data.cover) : undefined;
+        if (!post || !cover) return [];
+        return [
+          {
+            id: `post-${id}`,
+            props: {
+              title: post.data.title,
+              date: formatDate(post.data.date),
+              image: { src: cover.src, alt: post.data.cover_alt ?? post.data.title },
+              ...(look as Partial<Card["props"]>),
+            },
+          },
+        ];
+      })
+    : []),
   ...Object.entries(pageCards).map(([id, look]) => ({
     id: `page-${id}`,
     props: { ...pageProps(look.page), ...(look as Partial<Card["props"]>) },

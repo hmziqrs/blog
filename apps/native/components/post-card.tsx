@@ -10,10 +10,6 @@ interface PostCardProps {
   post: PostSummary;
 }
 
-/**
- * Compact list-style card for the post feed.
- * Thumbnail on the left, title + metadata on the right — like a native news reader.
- */
 export function PostCard({ post }: PostCardProps) {
   return (
     <Pressable
@@ -25,7 +21,7 @@ export function PostCard({ post }: PostCardProps) {
     >
       {post.cover ? (
         <Image
-          source={{ uri: post.cover }}
+          source={{ uri: post.cover.src }}
           alt={post.cover_alt ?? post.title}
           className="h-[4.5rem] w-[4.5rem] rounded-lg bg-base-200"
           resizeMode="cover"

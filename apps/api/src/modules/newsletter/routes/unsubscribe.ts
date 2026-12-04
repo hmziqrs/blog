@@ -4,7 +4,7 @@ import type { Bindings } from "@/src/env";
 import { checkUnsubscribeRateLimit } from "@/src/lib/rate-limit";
 import { hashToken } from "@/src/lib/tokens";
 
-const unsubscribeSchema = z.object({
+export const unsubscribeSchema = z.object({
   token: z.string().min(1, "Unsubscribe token required"),
 });
 
@@ -35,53 +35,64 @@ async function processUnsubscribe(
 }
 
 app.get("/", async (c) => {
-  const token = c.req.query("token");
-  if (!token) {
-    return c.json({ error: "No unsubscribe token provided" }, 400);
-  }
+  try {
+    const token = c.req.query("token");
+    if (!token) {
+      return c.json({ error: "No unsubscribe token provided" }, 400);
+    }
 
-  const ip = c.req.header("CF-Connecting-IP");
-  if (!ip && c.env.ENVIRONMENT === "production") {
-    return c.json({ error: "Missing required headers" }, 400);
-  }
-  const clientIp = ip ?? "unknown";
+    const ip = c.req.header("CF-Connecting-IP");
+    if (!ip && c.env.ENVIRONMENT === "production") {
+      return c.json({ error: "Missing required headers" }, 400);
+    }
+    const clientIp = ip ?? "unknown";
 
-  const rateLimit = await checkUnsubscribeRateLimit(c.env.RATE_LIMIT_KV, clientIp);
-  if (!rateLimit.allowed) {
-    return c.json({ error: "Too many requests", retryAfter: rateLimit.retryAfterSec }, 429, {
-      "Retry-After": String(rateLimit.retryAfterSec),
-    });
-  }
+    const rateLimit = await checkUnsubscribeRateLimit(c.env.RATE_LIMIT_KV, clientIp);
+    if (!rateLimit.allowed) {
+      return c.json({ error: "Too many requests", retryAfter: rateLimit.retryAfterSec }, 429, {
+        "Retry-After": String(rateLimit.retryAfterSec),
+      });
+    }
 
-  const result = await processUnsubscribe(c.env.DB, token);
-  return c.json(
-    "error" in result ? { error: result.error } : { message: result.message },
-    result.status,
-  );
+    const result = await processUnsubscribe(c.env.DB, token);
+    return c.json(
+      "error" in result ? { error: result.error } : { message: result.message },
+      result.status,
+    );
+  } catch (error) {
+    console.error("Unsubscribe GET error:", error instanceof Error ? error.message : "unknown");
+    return c.json({ error: "Internal server error" }, 500);
+  }
 });
 
 app.post("/", async (c) => {
-  const contentType = c.req.header("Content-Type") ?? "";
-  const mimeType = contentType.split(";").at(0) ?? "";
-  if (mimeType.trim() !== "application/json") {
-    return c.json({ error: "Content-Type must be application/json" }, 415);
-  }
-
-  const ip = c.req.header("CF-Connecting-IP");
-  if (!ip && c.env.ENVIRONMENT === "production") {
-    return c.json({ error: "Missing required headers" }, 400);
-  }
-  const clientIp = ip ?? "unknown";
-
-  const rateLimit = await checkUnsubscribeRateLimit(c.env.RATE_LIMIT_KV, clientIp);
-  if (!rateLimit.allowed) {
-    return c.json({ error: "Too many requests", retryAfter: rateLimit.retryAfterSec }, 429, {
-      "Retry-After": String(rateLimit.retryAfterSec),
-    });
-  }
-
   try {
-    const body = await c.req.json();
+    const contentType = c.req.header("Content-Type") ?? "";
+    const mimeType = contentType.split(";").at(0) ?? "";
+    if (mimeType.trim() !== "application/json") {
+      return c.json({ error: "Content-Type must be application/json" }, 415);
+    }
+
+    const ip = c.req.header("CF-Connecting-IP");
+    if (!ip && c.env.ENVIRONMENT === "production") {
+      return c.json({ error: "Missing required headers" }, 400);
+    }
+    const clientIp = ip ?? "unknown";
+
+    const rateLimit = await checkUnsubscribeRateLimit(c.env.RATE_LIMIT_KV, clientIp);
+    if (!rateLimit.allowed) {
+      return c.json({ error: "Too many requests", retryAfter: rateLimit.retryAfterSec }, 429, {
+        "Retry-After": String(rateLimit.retryAfterSec),
+      });
+    }
+
+    let body: unknown;
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ error: "Invalid JSON body" }, 400);
+    }
+
     const validated = unsubscribeSchema.parse(body);
     const result = await processUnsubscribe(c.env.DB, validated.token);
     return c.json(
@@ -92,6 +103,7 @@ app.post("/", async (c) => {
     if (error instanceof z.ZodError) {
       return c.json({ error: error.issues[0]?.message ?? "Validation error" }, 400);
     }
+    console.error("Unsubscribe POST error:", error instanceof Error ? error.message : "unknown");
     return c.json({ error: "Internal server error" }, 500);
   }
 });

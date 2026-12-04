@@ -33,11 +33,17 @@ function getClientName(client: EmailClient): string {
   }
 }
 
+function parseDateTimestamp(dateStr: string): number {
+  if (!dateStr) return 0;
+  const ts = new Date(dateStr).getTime();
+  return Number.isNaN(ts) ? 0 : ts;
+}
+
 export function App() {
   const parsedNewsletters = useMemo(() => {
     return rawNewsletters
       .map((n) => parseNewsletterIssue(n.slug, n.content))
-      .toSorted((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+      .toSorted((a, b) => parseDateTimestamp(a.date) - parseDateTimestamp(b.date));
   }, []);
 
   const [selectedSlug, setSelectedSlug] = useState(() => {
@@ -48,18 +54,15 @@ export function App() {
   const [deviceType, setDeviceType] = useState<"mobile" | "desktop">("desktop");
   const [darkMode, setDarkMode] = useState(false);
   const [showFullEmail, setShowFullEmail] = useState(true);
-  const [warnings, setWarnings] = useState<string[]>([]);
 
   const selectedNewsletter = parsedNewsletters.find((n) => n.slug === selectedSlug);
 
-  const previewHtml = useMemo(() => {
-    if (!selectedNewsletter) return "";
+  const { html: previewHtml, warnings } = useMemo(() => {
+    if (!selectedNewsletter) return { html: "", warnings: [] as string[] };
     const html = showFullEmail ? selectedNewsletter.htmlBody : selectedNewsletter.rawBody;
     const config = getClientConfig(client);
-    if (!config) return html;
-    const result = filterHtml(html, config);
-    setWarnings(result.warnings);
-    return result.html;
+    if (!config) return { html, warnings: [] as string[] };
+    return filterHtml(html, config);
   }, [selectedNewsletter, client, showFullEmail]);
 
   const compatibilityReport = useMemo(() => {
@@ -78,6 +81,10 @@ export function App() {
   }, [selectedNewsletter]);
 
   const previewWidth = deviceType === "mobile" ? 375 : 600;
+  let desktopWrapperBg = "bg-white";
+  if (darkMode) {
+    desktopWrapperBg = client === "outlook" ? "bg-[#1e1e1e]" : "bg-[#1a1a1a]";
+  }
 
   useEffect(() => {
     if (warnings.length > 0) {
@@ -89,7 +96,6 @@ export function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Header */}
       <header className="bg-bg-secondary border-b border-border px-4 py-3">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -140,7 +146,6 @@ export function App() {
         </div>
       </header>
 
-      {/* Toolbar */}
       <Toolbar
         client={client}
         onClientChange={setClient}
@@ -155,45 +160,10 @@ export function App() {
         slugs={parsedNewsletters.map((n) => n.slug)}
       />
 
-      {/* Main content */}
       <div className="flex-1 flex">
-        {/* Preview area */}
         <div className="flex-1 bg-bg-primary p-6 overflow-auto">
           <div className="flex justify-center min-h-full">
-            {selectedNewsletter ? (
-              deviceType === "mobile" ? (
-                <div className="phone-frame relative">
-                  <div className="phone-notch" />
-                  <PreviewFrame
-                    html={previewHtml}
-                    client={client}
-                    darkMode={darkMode}
-                    width={previewWidth}
-                    deviceType={deviceType}
-                  />
-                </div>
-              ) : (
-                <div className="desktop-frame w-full max-w-[800px]">
-                  <div className="desktop-header">
-                    <div className="desktop-dot bg-red-500" />
-                    <div className="desktop-dot bg-yellow-500" />
-                    <div className="desktop-dot bg-green-500" />
-                    <span className="text-xs text-text-muted ml-2">
-                      {getClientName(client)} — {selectedNewsletter.title}
-                    </span>
-                  </div>
-                  <div className="flex justify-center py-4 bg-white">
-                    <PreviewFrame
-                      html={previewHtml}
-                      client={client}
-                      darkMode={darkMode}
-                      width={previewWidth}
-                      deviceType={deviceType}
-                    />
-                  </div>
-                </div>
-              )
-            ) : (
+            {!selectedNewsletter && (
               <div className="flex items-center justify-center text-text-muted">
                 <div className="text-center">
                   <svg
@@ -219,13 +189,44 @@ export function App() {
                 </div>
               </div>
             )}
+            {selectedNewsletter && deviceType === "mobile" && (
+              <div className="phone-frame relative">
+                <div className="phone-notch" />
+                <PreviewFrame
+                  html={previewHtml}
+                  client={client}
+                  darkMode={darkMode}
+                  width={previewWidth}
+                  deviceType={deviceType}
+                />
+              </div>
+            )}
+            {selectedNewsletter && deviceType === "desktop" && (
+              <div className="desktop-frame w-full max-w-[800px]">
+                <div className="desktop-header">
+                  <div className="desktop-dot bg-red-500" />
+                  <div className="desktop-dot bg-yellow-500" />
+                  <div className="desktop-dot bg-green-500" />
+                  <span className="text-xs text-text-muted ml-2">
+                    {getClientName(client)} — {selectedNewsletter.title}
+                  </span>
+                </div>
+                <div className={`flex justify-center py-4 ${desktopWrapperBg}`}>
+                  <PreviewFrame
+                    html={previewHtml}
+                    client={client}
+                    darkMode={darkMode}
+                    width={previewWidth}
+                    deviceType={deviceType}
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Sidebar */}
         <div className="w-80 bg-bg-secondary border-l border-border p-4 overflow-y-auto">
           <div className="space-y-4">
-            {/* Newsletter list */}
             <div>
               <h3 className="text-sm font-semibold text-text-primary mb-2">Newsletters</h3>
               <div className="space-y-1">
@@ -248,12 +249,10 @@ export function App() {
               </div>
             </div>
 
-            {/* Compatibility panel */}
             {compatibilityReport && (
               <CompatibilityPanel report={compatibilityReport} clientName={getClientName(client)} />
             )}
 
-            {/* Preview text */}
             {metadata?.previewText && (
               <div className="bg-bg-secondary border border-border rounded-lg p-4">
                 <h3 className="text-sm font-semibold text-text-primary mb-2">Preview Text</h3>
@@ -261,7 +260,6 @@ export function App() {
               </div>
             )}
 
-            {/* Info */}
             <div className="bg-bg-primary border border-border rounded-lg p-4 text-xs text-text-muted space-y-2">
               <p>
                 <strong className="text-text-secondary">Gmail:</strong> Strips positioning,

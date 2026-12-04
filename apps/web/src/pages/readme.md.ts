@@ -4,12 +4,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 function findReadme(): string | null {
-  // Try resolving from this file's location first
   const candidates = [
     path.resolve(fileURLToPath(import.meta.url), "../../../../../README.md"),
-    // Fallback: during Astro build, import.meta.url may resolve differently
     path.resolve(fileURLToPath(import.meta.url), "../../../../../../README.md"),
-    // Astro project root + 1 level
     path.resolve(fileURLToPath(import.meta.url), "../../../README.md"),
   ];
 

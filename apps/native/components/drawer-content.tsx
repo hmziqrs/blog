@@ -52,7 +52,6 @@ export function DrawerContent({ onClose }: DrawerContentProps) {
       className="flex-1"
       style={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}
     >
-      {/* Header */}
       <View className="px-6 pb-6">
         <Text className="text-lg font-semibold tracking-tight text-foreground">{SITE.name}</Text>
         <Text className="mt-1 font-mono text-[0.68rem] tracking-[0.12em] uppercase text-dim">
@@ -62,7 +61,6 @@ export function DrawerContent({ onClose }: DrawerContentProps) {
 
       <View className="mx-4 h-px bg-base-content/8" />
 
-      {/* Primary nav */}
       <View className="gap-1 px-3 pt-4">
         {PRIMARY_NAV.map((item) => {
           const active = isActive(item.href);
@@ -90,7 +88,6 @@ export function DrawerContent({ onClose }: DrawerContentProps) {
 
       <View className="mx-4 mt-4 h-px bg-base-content/8" />
 
-      {/* Secondary nav */}
       <View className="gap-1 px-3 pt-4">
         {SECONDARY_NAV.map((item) => {
           const active = isActive(item.href);
@@ -118,7 +115,6 @@ export function DrawerContent({ onClose }: DrawerContentProps) {
         })}
       </View>
 
-      {/* Footer with theme toggle */}
       <View className="mt-auto px-6 pt-4">
         <View className="mx-0 mb-4 h-px bg-base-content/8" />
         <View className="flex-row items-center justify-between">

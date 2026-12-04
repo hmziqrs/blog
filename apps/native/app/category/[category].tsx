@@ -20,7 +20,12 @@ export default function CategoryPostsScreen() {
   const categories = useApi(() => getCategories());
   const insets = useSafeAreaInsets();
 
-  if ((loading && !data) || (categories.loading && !categories.data)) {
+  const handleRefresh = () => {
+    refetch();
+    categories.refetch();
+  };
+
+  if (loading && !data && !categories.data) {
     return (
       <Container isScrollable={false}>
         <LoadingState />
@@ -28,10 +33,10 @@ export default function CategoryPostsScreen() {
     );
   }
 
-  if (error && !data) {
+  if (error && !data && !categories.data) {
     return (
       <Container isScrollable={false}>
-        <ErrorState message={error} onRetry={refetch} />
+        <ErrorState message={error} onRetry={handleRefresh} />
       </Container>
     );
   }
@@ -41,29 +46,44 @@ export default function CategoryPostsScreen() {
     (a, b) => a.localeCompare(b),
   );
 
+  let emptyContent = (
+    <View>
+      <Text className="text-sm text-muted">No posts found in category "{decodedCategory}".</Text>
+    </View>
+  );
+  if (loading && !data) {
+    emptyContent = <LoadingState />;
+  } else if (error && !data) {
+    emptyContent = <ErrorState message={error} onRetry={refetch} />;
+  }
+
   return (
     <Container isScrollable={false}>
       <FlatList
         data={posts}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <PostCard post={item} />}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refetch} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing || categories.refreshing}
+            onRefresh={handleRefresh}
+          />
+        }
         ListHeaderComponent={
           <View className="gap-4 pb-2 pt-4">
             <PageHeader
               title={decodedCategory}
               description={`Posts in "${decodedCategory}" category`}
             />
-            <CategoryNav categories={categoryNames} active={decodedCategory} />
+            {categoryNames.length > 0 && (
+              <CategoryNav categories={categoryNames} active={decodedCategory} />
+            )}
+            {categories.error && !categories.data && (
+              <Text className="text-xs text-muted">Could not load category list.</Text>
+            )}
           </View>
         }
-        ListEmptyComponent={
-          <View>
-            <Text className="text-sm text-muted">
-              No posts found in category "{decodedCategory}".
-            </Text>
-          </View>
-        }
+        ListEmptyComponent={emptyContent}
         contentContainerStyle={{
           paddingHorizontal: 16,
           paddingBottom: insets.bottom + 24,

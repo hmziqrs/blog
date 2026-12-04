@@ -1,5 +1,5 @@
 import { env, createExecutionContext, createMessageBatch, getQueueResult } from "cloudflare:test";
-import { describe, expect, it, beforeAll, afterEach } from "vitest";
+import { describe, expect, it, beforeAll, beforeEach, afterEach } from "vitest";
 import worker from "../src/index";
 import { deriveUnsubscribeToken } from "../src/lib/tokens";
 
@@ -17,8 +17,15 @@ describe("handleQueueBatch", () => {
       .run();
   });
 
+  beforeEach(async () => {
+    await env.DB.prepare(
+      "UPDATE subscribers SET status = 'active', unsubscribed_at = NULL WHERE id IN ('queue-sub-1', 'queue-sub-2')",
+    ).run();
+  });
+
   afterEach(async () => {
     await env.DB.prepare("DELETE FROM newsletter_deliveries").run();
+    await env.DB.prepare("DELETE FROM blacklist").run();
   });
 
   it("processes message, sends email, records delivery as 'sent'", async () => {
@@ -33,7 +40,6 @@ describe("handleQueueBatch", () => {
           htmlBody: "<p>Excerpt</p>",
           subscriberId: "queue-sub-1",
           subscriberEmail: "queue-1@example.com",
-          unsubscribeToken: "unsub-q1",
         },
       },
     ]);
@@ -68,7 +74,6 @@ describe("handleQueueBatch", () => {
           htmlBody: "<p>Excerpt</p>",
           subscriberId: "nonexistent-sub",
           subscriberEmail: "nobody@example.com",
-          unsubscribeToken: "unsub-none",
         },
       },
     ]);
@@ -108,7 +113,6 @@ describe("handleQueueBatch", () => {
             htmlBody: "<p>Excerpt</p>",
             subscriberId: "queue-sub-1",
             subscriberEmail: "queue-1@example.com",
-            unsubscribeToken: "unsub-q1",
           },
         },
       ]);
@@ -156,7 +160,6 @@ describe("handleQueueBatch", () => {
             htmlBody: "<p>Excerpt</p>",
             subscriberId: "queue-sub-1",
             subscriberEmail: "queue-1@example.com",
-            unsubscribeToken: "unsub-q1",
           },
         },
         {
@@ -169,7 +172,6 @@ describe("handleQueueBatch", () => {
             htmlBody: "<p>Excerpt</p>",
             subscriberId: "queue-sub-2",
             subscriberEmail: "queue-2@example.com",
-            unsubscribeToken: "unsub-q2",
           },
         },
       ]);
@@ -227,7 +229,6 @@ describe("handleQueueBatch", () => {
             htmlBody: "<p>Hello <strong>world</strong></p>",
             subscriberId: "queue-sub-1",
             subscriberEmail: "html@example.com",
-            unsubscribeToken: "unsub-html",
           },
         },
       ]);
@@ -266,7 +267,6 @@ describe("handleQueueBatch", () => {
             htmlBody: "<p>Excerpt</p>",
             subscriberId: "nonexistent-sub",
             subscriberEmail: "nobody@example.com",
-            unsubscribeToken: "unsub-none",
           },
         },
         {
@@ -279,7 +279,6 @@ describe("handleQueueBatch", () => {
             htmlBody: "<p>Excerpt</p>",
             subscriberId: "queue-sub-1",
             subscriberEmail: "queue-1@example.com",
-            unsubscribeToken: "unsub-q1",
           },
         },
       ]);
@@ -295,8 +294,7 @@ describe("handleQueueBatch", () => {
     }
   });
 
-  // L7: After max retries, blacklist and ack
-  it("blacklists email and acks after max retries exceeded", async () => {
+  it("blacklists email, unsubscribes subscriber, and acks after max retries exceeded", async () => {
     const originalSend = env.SEND_EMAIL.send;
     env.SEND_EMAIL.send = async () => {
       throw new Error("Permanent SMTP failure");
@@ -314,7 +312,6 @@ describe("handleQueueBatch", () => {
             htmlBody: "<p>Excerpt</p>",
             subscriberId: "queue-sub-1",
             subscriberEmail: "blacklist@example.com",
-            unsubscribeToken: "unsub-blk",
           },
         },
       ]);
@@ -323,11 +320,9 @@ describe("handleQueueBatch", () => {
       await worker.queue(batch, env, ctx);
       const result = await getQueueResult(batch, ctx);
 
-      // Should ack (not retry) after max retries
       expect(result.explicitAcks).toStrictEqual(["msg-max-retry"]);
       expect(result.retryMessages).toStrictEqual([]);
 
-      // Should be in blacklist with reason
       const blacklisted = await env.DB.prepare(
         "SELECT email, reason FROM blacklist WHERE email = ?",
       )
@@ -335,11 +330,102 @@ describe("handleQueueBatch", () => {
         .first<{ email: string; reason: string }>();
       expect(blacklisted).not.toBeNull();
       expect(blacklisted?.reason).toBe("permanent_delivery_failure");
+
+      const sub = await env.DB.prepare("SELECT status FROM subscribers WHERE id = ?")
+        .bind("queue-sub-1")
+        .first<{ status: string }>();
+      expect(sub?.status).toBe("unsubscribed");
     } finally {
       env.SEND_EMAIL.send = originalSend;
-      await env.DB.prepare("DELETE FROM blacklist WHERE email = ?")
-        .bind("blacklist@example.com")
-        .run();
+    }
+  });
+
+  it("acks and skips sendMail when subscriberEmail is in blacklist", async () => {
+    await env.DB.prepare("INSERT INTO blacklist (email, reason) VALUES (?, ?)")
+      .bind("queue-1@example.com", "permanent_delivery_failure")
+      .run();
+
+    let sendCalled = false;
+    const originalSend = env.SEND_EMAIL.send;
+    env.SEND_EMAIL.send = async () => {
+      sendCalled = true;
+      return { messageId: "should-not-send" };
+    };
+
+    try {
+      const batch = createMessageBatch("newsletter-send", [
+        {
+          id: "msg-blacklisted",
+          timestamp: new Date(),
+          attempts: 1,
+          body: {
+            issueSlug: "blacklist-skip-post",
+            subject: "Should Skip",
+            htmlBody: "<p>Excerpt</p>",
+            subscriberId: "queue-sub-1",
+            subscriberEmail: "queue-1@example.com",
+          },
+        },
+      ]);
+
+      const ctx = createExecutionContext();
+      await worker.queue(batch, env, ctx);
+      const result = await getQueueResult(batch, ctx);
+
+      expect(result.explicitAcks).toStrictEqual(["msg-blacklisted"]);
+      expect(result.retryMessages).toStrictEqual([]);
+      expect(sendCalled).toBe(false);
+
+      const delivery = await env.DB.prepare(
+        "SELECT id FROM newsletter_deliveries WHERE issue_slug = ? AND subscriber_id = ?",
+      )
+        .bind("blacklist-skip-post", "queue-sub-1")
+        .first();
+      expect(delivery).toBeNull();
+    } finally {
+      env.SEND_EMAIL.send = originalSend;
+    }
+  });
+
+  it("acks and skips sendMail when delivery already recorded as sent", async () => {
+    await env.DB.prepare(
+      "INSERT INTO newsletter_deliveries (issue_slug, subscriber_id, status, sent_at) VALUES (?, ?, 'sent', datetime('now'))",
+    )
+      .bind("dup-delivery-post", "queue-sub-1")
+      .run();
+
+    let sendCalled = false;
+    const originalSend = env.SEND_EMAIL.send;
+    env.SEND_EMAIL.send = async () => {
+      sendCalled = true;
+      return { messageId: "should-not-send" };
+    };
+
+    try {
+      const batch = createMessageBatch("newsletter-send", [
+        {
+          id: "msg-dup-delivery",
+          timestamp: new Date(),
+          attempts: 1,
+          body: {
+            issueSlug: "dup-delivery-post",
+            subject: "Duplicate Delivery",
+            htmlBody: "<p>Excerpt</p>",
+            subscriberId: "queue-sub-1",
+            subscriberEmail: "queue-1@example.com",
+          },
+        },
+      ]);
+
+      const ctx = createExecutionContext();
+      await worker.queue(batch, env, ctx);
+      const result = await getQueueResult(batch, ctx);
+
+      expect(result.explicitAcks).toStrictEqual(["msg-dup-delivery"]);
+      expect(result.retryMessages).toStrictEqual([]);
+      expect(sendCalled).toBe(false);
+    } finally {
+      env.SEND_EMAIL.send = originalSend;
     }
   });
 });

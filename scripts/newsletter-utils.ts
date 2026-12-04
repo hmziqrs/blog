@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { marked } from "marked";
+import { siteConfig } from "../site.config.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(__dirname, "..");
@@ -16,7 +17,11 @@ export interface NewsletterIssue {
   htmlBody: string;
 }
 
-export function parseNewsletterIssue(slug: string, dir = NEWSLETTERS_DIR): NewsletterIssue | null {
+export function parseNewsletterIssue(
+  slug: string,
+  dir = NEWSLETTERS_DIR,
+  siteUrl = process.env.SITE_URL || siteConfig.siteUrl,
+): NewsletterIssue | null {
   const filePath = path.join(dir, `${slug}.md`);
   if (!fs.existsSync(filePath)) return null;
 
@@ -40,8 +45,9 @@ export function parseNewsletterIssue(slug: string, dir = NEWSLETTERS_DIR): Newsl
   let htmlBody = marked.parse(body) as string;
 
   if (posts.length > 0) {
+    const baseUrl = siteUrl.replace(/\/+$/, "");
     const links = posts
-      .map((p) => `<li><a href="${escapeAttr(`/posts/${p}`)}">${escapeHTML(p)}</a></li>`)
+      .map((p) => `<li><a href="${escapeAttr(`${baseUrl}/posts/${p}`)}">${escapeHTML(p)}</a></li>`)
       .join("");
     htmlBody += `\n<h3>Featured Posts</h3>\n<ul>${links}</ul>`;
   }
@@ -95,7 +101,7 @@ export async function queryD1<T = Record<string, unknown>>(
   return data.result[0]!.results;
 }
 
-export function listNewsletterIssues(dir = NEWSLETTERS_DIR): NewsletterIssue[] {
+export function listNewsletterIssues(dir = NEWSLETTERS_DIR, siteUrl?: string): NewsletterIssue[] {
   if (!fs.existsSync(dir)) return [];
 
   const files = fs.readdirSync(dir).filter((f) => f.endsWith(".md"));
@@ -103,7 +109,7 @@ export function listNewsletterIssues(dir = NEWSLETTERS_DIR): NewsletterIssue[] {
 
   for (const file of files) {
     const slug = file.replace(/\.md$/, "");
-    const issue = parseNewsletterIssue(slug, dir);
+    const issue = parseNewsletterIssue(slug, dir, siteUrl);
     if (issue) issues.push(issue);
   }
 
@@ -123,9 +129,9 @@ function escapeHTML(raw: string): string {
   );
 }
 
-function escapeAttr(raw: string): string {
+export function escapeAttr(raw: string): string {
   return raw.replace(
-    /[&"<>'"]/g,
+    /[&<>"']/g,
     (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch] ?? ch,
   );
 }

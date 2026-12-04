@@ -3,9 +3,6 @@ import { getCollection, type CollectionEntry } from "astro:content";
 import { formatDate } from "../../utils/brand";
 import { coverFile, renderPostCard } from "../../utils/og-card";
 
-/* A 1200×630 link card for each post, rendered at build time: its title and
- * date on its cover, or on rings when it has none. */
-
 export const getStaticPaths = (async () => {
   const posts = await getCollection("posts", ({ data }) => !data.draft);
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));

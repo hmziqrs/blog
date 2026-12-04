@@ -1,19 +1,11 @@
 ---
-/*
- * Dev-only: link card variants at their real size (1200×630), drawn with the
- * brand kit's own pieces, so they can be compared and screenshotted. No pages
- * are built from this in production.
- *
- *   /og-lab            every variant
- *   /og-lab/<variant>  one card alone, for a screenshot
- */
-import Glass from "$brand/components/glass.astro";
-import LineArt from "$brand/components/line-art.astro";
-import Mark from "$brand/components/mark.astro";
-import Rings from "$brand/components/rings.astro";
-import Scene from "$brand/components/scene.astro";
-import ShaderMaterial from "$brand/components/shader-material.astro";
-import Wordmark from "$brand/components/wordmark.astro";
+import Glass from "#brand/components/glass.astro";
+import LineArt from "#brand/components/line-art.astro";
+import Mark from "#brand/components/mark.astro";
+import Rings from "#brand/components/rings.astro";
+import Scene from "#brand/components/scene.astro";
+import ShaderMaterial from "#brand/components/shader-material.astro";
+import Wordmark from "#brand/components/wordmark.astro";
 import { siteConfig } from "../../config/site";
 import { artFor } from "../../utils/brand";
 import { variants, type Variant } from "../../utils/og-variants";
@@ -29,7 +21,6 @@ export function getStaticPaths() {
 const one = Astro.params.variant as Variant | undefined;
 const shown: readonly Variant[] = one ? [one] : variants;
 
-// A real post, so the cards are judged with real words.
 const post = { title: "Vibe Coding My Blog in Astro, Deployed on Cloudflare", date: "May 10, 2026", slug: "/posts/vibe-coding-astro-cloudflare" };
 const art = artFor(post.slug);
 const host = new URL(siteConfig.publicSiteUrl).host;
@@ -54,12 +45,8 @@ const host = new URL(siteConfig.publicSiteUrl).host;
                 variant.endsWith("-light") ? "light bg-background text-foreground" : "dark bg-background text-foreground",
               ]}
             >
-              {/* Four corners: the wordmark and the date on top, the host and the mark
-                  at the bottom, 44px from the edges. The title alone in the middle. */}
               {variant === "signed" && (
                 <div class="flex h-full flex-col justify-between p-[44px]">
-                  {/* Corner text is trimmed to its letters (text-box), so the letters
-                      themselves touch the top and bottom lines, not their line boxes. */}
                   <div class="flex items-start justify-between">
                     <span data-corner="wordmark" class="flex items-baseline gap-2.5 text-[32px] leading-none [text-box:trim-both_cap_alphabetic]">
                       <Wordmark name="blog" class="[text-box:trim-both_cap_alphabetic]" />
@@ -75,7 +62,6 @@ const host = new URL(siteConfig.publicSiteUrl).host;
                 </div>
               )}
 
-              {/* Dan Abramov: the name small top left, the title big, nothing else. */}
               {(variant === "quiet" || variant === "quiet-light") && (
                 <div class="flex h-full flex-col justify-between p-[88px]">
                   <span class="flex items-baseline gap-3 text-[34px]">
@@ -87,7 +73,6 @@ const host = new URL(siteConfig.publicSiteUrl).host;
                 </div>
               )}
 
-              {/* Maggie Appleton: words left, a drawing center right, the mark bottom right. */}
               {(variant === "drawing" || variant === "drawing-light") && (
                 <div class="grid h-full grid-cols-[minmax(0,1fr)_440px] items-center gap-12 p-[88px]">
                   <div class="flex flex-col gap-6">
@@ -101,7 +86,6 @@ const host = new URL(siteConfig.publicSiteUrl).host;
                 </div>
               )}
 
-              {/* Anthony Fu: a material as the surface, the words on glass. */}
               {(variant === "material" || variant === "material-oxide") && (
                 <>
                   <ShaderMaterial preset={variant === "material" ? "black-ice" : "oxide-bloom"} rendering="image" controls={false} loading="eager" class="absolute inset-0" />
@@ -118,7 +102,6 @@ const host = new URL(siteConfig.publicSiteUrl).host;
                 </>
               )}
 
-              {/* Josh Comeau: a warm material, a big object on the right, the title bottom left. */}
               {variant === "material-object" && (
                 <>
                   <ShaderMaterial preset="copper-sweep" rendering="image" controls={false} loading="eager" class="absolute inset-0" />
@@ -139,7 +122,6 @@ const host = new URL(siteConfig.publicSiteUrl).host;
                 </>
               )}
 
-              {/* Linear: the words left, one 3D scene right. */}
               {(variant === "lattice" || variant === "network" || variant === "layers") && (
                 <div class="grid h-full grid-cols-[minmax(0,1fr)_520px] items-center">
                   <div class="flex h-full flex-col justify-between py-[88px] pl-[88px]">
@@ -151,7 +133,6 @@ const host = new URL(siteConfig.publicSiteUrl).host;
                 </div>
               )}
 
-              {/* What ships today: the hero rings. */}
               {variant === "rings" && (
                 <div class="grid h-full grid-cols-[minmax(0,1fr)_520px] items-center">
                   <div class="flex h-full flex-col justify-between py-[88px] pl-[88px]">

@@ -20,6 +20,7 @@
   "scripts": {
     "dev": "bun run brand:ensure && turbo dev",
     "build": "bun run brand:ensure && turbo build",
+    "check-types": "turbo run check-types",
     "check-types:scripts": "tsc -p scripts/tsconfig.json",
     "dev:native": "turbo -F native dev",
     "dev:web": "turbo -F web dev",
@@ -38,7 +39,7 @@
     "dev:newsletter-preview": "turbo -F newsletter-preview dev",
     "test": "turbo test && bun test scripts/__tests__",
     "test:coverage": "turbo -F web test -- --coverage",
-    "qa": "bun run brand:ensure && bun run lint && bun run fmt:check && bun run brand:check && turbo run check-types && bun run check-types:scripts && turbo run test",
+    "qa": "bun run brand:ensure && bun run lint && bun run fmt:check && bun run brand:check && bun run check-types && bun run check-types:scripts && bun run test",
     "media:upload": "bun run scripts/media-pipeline.ts upload",
     "media:rewrite": "bun run scripts/media-pipeline.ts rewrite",
     "newsletter:send": "bun run scripts/send-newsletter.ts",

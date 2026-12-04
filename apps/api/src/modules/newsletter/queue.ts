@@ -4,5 +4,4 @@ export interface NewsletterMessage {
   htmlBody: string;
   subscriberId: string;
   subscriberEmail: string;
-  unsubscribeToken: string;
 }

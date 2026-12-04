@@ -4,19 +4,19 @@ import { checkSubscribeRateLimit, checkUnsubscribeRateLimit } from "../src/lib/r
 
 describe("checkSubscribeRateLimit", () => {
   beforeEach(async () => {
-    await env.RATE_LIMIT_KV.delete("rl:ip:10.1.1.1");
-    await env.RATE_LIMIT_KV.delete("rl:ip:10.1.1.2");
-    await env.RATE_LIMIT_KV.delete("rl:ip:10.1.1.3");
-    await env.RATE_LIMIT_KV.delete("rl:ip:10.2.2.1");
-    await env.RATE_LIMIT_KV.delete("rl:ip:10.2.2.2");
-    await env.RATE_LIMIT_KV.delete("rl:ip:10.2.2.3");
-    await env.RATE_LIMIT_KV.delete("rl:ip:10.2.2.4");
-    await env.RATE_LIMIT_KV.delete("rl:ip:10.2.2.5");
-    await env.RATE_LIMIT_KV.delete("rl:ip:10.2.2.6");
-    await env.RATE_LIMIT_KV.delete("rl:ip:10.3.3.1");
-    await env.RATE_LIMIT_KV.delete("rl:ip:10.3.3.2");
-    await env.RATE_LIMIT_KV.delete("rl:ip:10.3.3.3");
-    await env.RATE_LIMIT_KV.delete("rl:ip:10.4.4.1");
+    await env.RATE_LIMIT_KV.delete("rl:sub:ip:10.1.1.1");
+    await env.RATE_LIMIT_KV.delete("rl:sub:ip:10.1.1.2");
+    await env.RATE_LIMIT_KV.delete("rl:sub:ip:10.1.1.3");
+    await env.RATE_LIMIT_KV.delete("rl:sub:ip:10.2.2.1");
+    await env.RATE_LIMIT_KV.delete("rl:sub:ip:10.2.2.2");
+    await env.RATE_LIMIT_KV.delete("rl:sub:ip:10.2.2.3");
+    await env.RATE_LIMIT_KV.delete("rl:sub:ip:10.2.2.4");
+    await env.RATE_LIMIT_KV.delete("rl:sub:ip:10.2.2.5");
+    await env.RATE_LIMIT_KV.delete("rl:sub:ip:10.2.2.6");
+    await env.RATE_LIMIT_KV.delete("rl:sub:ip:10.3.3.1");
+    await env.RATE_LIMIT_KV.delete("rl:sub:ip:10.3.3.2");
+    await env.RATE_LIMIT_KV.delete("rl:sub:ip:10.3.3.3");
+    await env.RATE_LIMIT_KV.delete("rl:sub:ip:10.4.4.1");
     await env.RATE_LIMIT_KV.delete("rl:email:user-a@example.com");
     await env.RATE_LIMIT_KV.delete("rl:email:user-b@example.com");
     await env.RATE_LIMIT_KV.delete("rl:email:user-x@example.com");
@@ -103,7 +103,7 @@ describe("checkSubscribeRateLimit", () => {
 
   it("stores entries in KV with correct key prefix", async () => {
     await checkSubscribeRateLimit(env.RATE_LIMIT_KV, "10.4.4.1", "ttl@example.com");
-    const raw = await env.RATE_LIMIT_KV.get("rl:ip:10.4.4.1");
+    const raw = await env.RATE_LIMIT_KV.get("rl:sub:ip:10.4.4.1");
     expect(raw).not.toBeNull();
     const parsed = JSON.parse(raw!);
     expect(parsed).toHaveLength(1);
@@ -112,9 +112,13 @@ describe("checkSubscribeRateLimit", () => {
 
 describe("checkUnsubscribeRateLimit", () => {
   beforeEach(async () => {
-    await env.RATE_LIMIT_KV.delete("rl:ip:20.1.1.1");
-    await env.RATE_LIMIT_KV.delete("rl:ip:20.1.1.2");
-    await env.RATE_LIMIT_KV.delete("rl:ip:20.1.1.3");
+    await env.RATE_LIMIT_KV.delete("rl:unsub:ip:20.1.1.1");
+    await env.RATE_LIMIT_KV.delete("rl:unsub:ip:20.1.1.2");
+    await env.RATE_LIMIT_KV.delete("rl:unsub:ip:20.1.1.3");
+    await env.RATE_LIMIT_KV.delete("rl:sub:ip:20.1.1.4");
+    await env.RATE_LIMIT_KV.delete("rl:unsub:ip:20.1.1.4");
+    await env.RATE_LIMIT_KV.delete("rl:email:ns-sub-1@example.com");
+    await env.RATE_LIMIT_KV.delete("rl:email:ns-sub-2@example.com");
   });
 
   it("allows first request from an IP", async () => {
@@ -136,5 +140,12 @@ describe("checkUnsubscribeRateLimit", () => {
     const result = await checkUnsubscribeRateLimit(env.RATE_LIMIT_KV, "20.1.1.3");
     expect(result.allowed).toBe(false);
     expect(result.retryAfterSec).toBeGreaterThan(0);
+  });
+
+  it("uses separate KV namespace from subscribe rate limit", async () => {
+    await checkSubscribeRateLimit(env.RATE_LIMIT_KV, "20.1.1.4", "ns-sub-1@example.com");
+    await checkSubscribeRateLimit(env.RATE_LIMIT_KV, "20.1.1.4", "ns-sub-2@example.com");
+    const unsubResult = await checkUnsubscribeRateLimit(env.RATE_LIMIT_KV, "20.1.1.4");
+    expect(unsubResult.allowed).toBe(true);
   });
 });

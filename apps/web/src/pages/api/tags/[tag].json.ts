@@ -1,8 +1,13 @@
 import { getCollection } from "astro:content";
-import type { GetStaticPaths, APIRoute, ImageMetadata } from "astro";
+import type { GetStaticPaths, APIRoute } from "astro";
 import { z } from "zod";
-import { normalizeCover } from "@/src/utils/cover-image";
-import { type ApiMeta, PostSummarySchema } from "../../../utils/api-schemas";
+import {
+  type ApiMeta,
+  PostSummarySchema,
+  type SerializablePost,
+  serializePostSummary,
+} from "../../../utils/api-schemas";
+import { sortByDateDesc } from "../../../utils/posts";
 
 export const apiMeta = {
   operationId: "getPostsByTag",
@@ -25,7 +30,7 @@ export const getStaticPaths = (async () => {
     params: { tag: encodeURIComponent(tag) },
     props: {
       tag,
-      posts: posts.filter((p) => p.data.tags.includes(tag)),
+      posts: sortByDateDesc(posts.filter((p) => p.data.tags.includes(tag))),
     },
   }));
 }) satisfies GetStaticPaths;
@@ -33,35 +38,13 @@ export const getStaticPaths = (async () => {
 export const GET: APIRoute = async ({ props }) => {
   const { tag, posts } = props as {
     tag: string;
-    posts: {
-      id: string;
-      data: {
-        title: string;
-        description: string;
-        date: Date;
-        category: string;
-        tags: string[];
-        cover?: ImageMetadata | string;
-        cover_alt?: string;
-      };
-    }[];
+    posts: SerializablePost[];
   };
 
   return new Response(
     JSON.stringify({
       tag,
-      posts: posts.map((post) => {
-        const cover = normalizeCover(post.data.cover);
-        return {
-          id: post.id,
-          title: post.data.title,
-          description: post.data.description,
-          date: post.data.date.toISOString(),
-          category: post.data.category,
-          tags: post.data.tags,
-          cover: cover ? { src: cover.src, width: cover.width, height: cover.height } : null,
-        };
-      }),
+      posts: posts.map(serializePostSummary),
     }),
     { headers: { "Content-Type": "application/json" } },
   );

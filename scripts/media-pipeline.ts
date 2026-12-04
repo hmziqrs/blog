@@ -10,16 +10,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { imageSize } from "image-size";
-
-// ─── Config ────────────────────────────────────────────────────────────────────
+import { queryD1 } from "./newsletter-utils.ts";
 
 const REPO_ROOT = path.resolve(import.meta.dir, "..");
-const CONTENT_DIR = path.join(REPO_ROOT, process.env.MEDIA_CONTENT_DIR ?? "content");
+const MEDIA_CONTENT_DIR = (process.env.MEDIA_CONTENT_DIR ?? "content").replace(/\/+$/, "");
+const CONTENT_DIR = path.join(REPO_ROOT, MEDIA_CONTENT_DIR);
 const MEDIA_DIRS = [
   path.join(CONTENT_DIR, "posts", "media"),
   path.join(CONTENT_DIR, "newsletters", "media"),
 ];
-const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 const R2_ACCOUNT_ID = process.env.R2_ACCOUNT_ID ?? "";
 const R2_ACCESS_KEY_ID = process.env.R2_ACCESS_KEY_ID ?? "";
@@ -33,47 +33,10 @@ const D1_DATABASE_ID = process.env.D1_DATABASE_ID ?? "";
 
 const IMAGE_EXTS = new Set([".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".avif"]);
 
-// ─── D1 client ─────────────────────────────────────────────────────────────────
-
-async function queryD1<T = Record<string, unknown>>(
-  sql: string,
-  params: unknown[] = [],
-): Promise<T[]> {
-  const response = await fetch(
-    `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/d1/database/${D1_DATABASE_ID}/query`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ sql, params }),
-    },
-  );
-
-  if (!response.ok) {
-    const body = await response.text();
-    throw new Error(`D1 query failed (${response.status}): ${body}`);
-  }
-
-  const data = (await response.json()) as {
-    success: boolean;
-    errors: Array<{ message: string }>;
-    result: Array<{ results: T[] }>;
-  };
-  if (!data.success) throw new Error(`D1 error: ${data.errors[0]!.message}`);
-
-  return data.result[0]!.results;
-}
-
-// ─── Hashing ───────────────────────────────────────────────────────────────────
-
 function hashFile(filePath: string): string {
   const contents = fs.readFileSync(filePath);
   return createHash("sha256").update(contents).digest("hex");
 }
-
-// ─── R2 client ─────────────────────────────────────────────────────────────────
 
 function createR2Client(): S3Client {
   return new S3Client({
@@ -86,8 +49,6 @@ function createR2Client(): S3Client {
   });
 }
 
-// ─── R2 key helpers ────────────────────────────────────────────────────────────
-
 export function buildR2Key(filePath: string, hash: string): string {
   const rel = path.relative(CONTENT_DIR, filePath).replaceAll(path.sep, "/");
   const ext = path.extname(rel);
@@ -97,19 +58,19 @@ export function buildR2Key(filePath: string, hash: string): string {
 }
 
 // "posts/foo-abc12345.jpg" → "content/posts/media/foo.jpg"
-export function reverseR2Key(r2Key: string): string | null {
+// "posts/vespervale/cover-abc12345.jpg" → "content/posts/media/vespervale/cover.jpg"
+export function reverseR2Key(r2Key: string, contentDir = MEDIA_CONTENT_DIR): string | null {
   const ext = path.extname(r2Key);
   const withoutExt = r2Key.slice(0, r2Key.length - ext.length);
   const m = withoutExt.match(/^(.*)-([0-9a-f]{8})$/);
   if (!m) return null;
-  const [_, prefix, _hash] = m;
+  const [_, prefix] = m;
   const parts = prefix!.split("/");
-  const filename = parts.pop()!;
-  const dir = parts.join("/");
-  return `content/${dir}/media/${filename}${ext}`;
+  if (parts.length < 2) return null;
+  const [collection, ...rest] = parts;
+  const cleanDir = contentDir.replace(/\/+$/, "");
+  return `${cleanDir}/${collection}/media/${rest.join("/")}${ext}`;
 }
-
-// ─── Sync D1 from R2 (cold-start recovery) ─────────────────────────────────────
 
 async function syncD1FromR2(client: S3Client): Promise<void> {
   const [row] = await queryD1<{ n: number }>("SELECT COUNT(*) as n FROM media");
@@ -149,8 +110,6 @@ async function syncD1FromR2(client: S3Client): Promise<void> {
 
   console.log(`  rebuilt ${total} entr${total === 1 ? "y" : "ies"} from R2`);
 }
-
-// ─── Upload ────────────────────────────────────────────────────────────────────
 
 async function upload() {
   if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_NAME) {
@@ -202,7 +161,6 @@ async function upload() {
       [localPath],
     );
 
-    // Fast path: content unchanged
     if (existing && existing.content_hash === hash) {
       skipped++;
       continue;
@@ -273,8 +231,6 @@ async function upload() {
   console.log(`\nDone. ${parts.join(", ")}.`);
 }
 
-// ─── Cleanup deleted files ─────────────────────────────────────────────────────
-
 async function cleanup(client: S3Client): Promise<number> {
   const rows = await queryD1<{ local_path: string; r2_key: string }>(
     "SELECT local_path, r2_key FROM media",
@@ -297,8 +253,6 @@ async function cleanup(client: S3Client): Promise<number> {
   return deleted;
 }
 
-// ─── Rewrite ───────────────────────────────────────────────────────────────────
-
 async function rewrite(outDir?: string) {
   if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN || !D1_DATABASE_ID) {
     console.error(
@@ -319,16 +273,35 @@ async function rewrite(outDir?: string) {
     process.exit(1);
   }
 
-  // Key by both full relative path and basename for flexible matching in markdown
-  const byPath = new Map<string, string>();
+  const replacements = new Map<string, string>();
+  const basenameCounts = new Map<string, number>();
   const byBasename = new Map<string, string>();
-  for (const row of rows) {
-    byPath.set(row.local_path.replaceAll(path.sep, "/"), row.r2_url);
-    const bn = path.basename(row.local_path);
+
+  const sortedRows = rows.toSorted((a, b) => {
+    const aIsPost = a.local_path.replaceAll(path.sep, "/").includes("/posts/media/") ? 1 : 0;
+    const bIsPost = b.local_path.replaceAll(path.sep, "/").includes("/posts/media/") ? 1 : 0;
+    return aIsPost - bIsPost;
+  });
+
+  for (const row of sortedRows) {
+    const normalized = row.local_path.replaceAll(path.sep, "/");
+    const mediaMarker = "/media/";
+    const mediaIdx = normalized.indexOf(mediaMarker);
+    if (mediaIdx !== -1) {
+      replacements.set(normalized.slice(mediaIdx + mediaMarker.length), row.r2_url);
+    }
+    const bn = path.posix.basename(normalized);
+    basenameCounts.set(bn, (basenameCounts.get(bn) ?? 0) + 1);
     if (byBasename.has(bn)) {
-      console.warn(`  warning: basename collision for "${bn}" — use full paths in markdown`);
+      console.warn(`  warning: basename collision for "${bn}" — use relative paths under media/`);
     }
     byBasename.set(bn, row.r2_url);
+  }
+
+  for (const [bn, url] of byBasename) {
+    if (basenameCounts.get(bn) === 1 && !replacements.has(bn)) {
+      replacements.set(bn, url);
+    }
   }
 
   const targetDir = outDir ?? fs.mkdtempSync(path.join(tmpdir(), "blog-content-"));
@@ -340,11 +313,10 @@ async function rewrite(outDir?: string) {
 
   for (const file of mdFiles) {
     const src = fs.readFileSync(path.join(postsDir, file), "utf-8");
-    const rewritten = rewriteImageRefs(src, byBasename);
+    const rewritten = rewriteImageRefs(src, replacements);
     fs.writeFileSync(path.join(outPostsDir, file), rewritten);
   }
 
-  // Write manifest for build-time dimension lookups
   const manifest: Record<string, { width: number; height: number }> = {};
   for (const row of rows) {
     if (row.width != null && row.height != null) {
@@ -356,6 +328,18 @@ async function rewrite(outDir?: string) {
   console.log(targetDir);
 }
 
+function resolveReplacement(rawRef: string, replacements: Map<string, string>): string | undefined {
+  const trimmed = rawRef.trim();
+  if (/^(?:https?:)?\/\//i.test(trimmed) || trimmed.startsWith("/")) {
+    return undefined;
+  }
+  const clean = trimmed.replace(/^(?:\.\.\/|\.\/)+/, "");
+  const rel = clean.startsWith("media/") ? clean.slice("media/".length) : clean;
+  return (
+    replacements.get(rel) ?? replacements.get(clean) ?? replacements.get(path.posix.basename(rel))
+  );
+}
+
 export function rewriteImageRefs(content: string, replacements: Map<string, string>): string {
   const fmMatch = content.match(/^---\n([\s\S]*?)\n---/);
   if (!fmMatch) return content;
@@ -363,28 +347,24 @@ export function rewriteImageRefs(content: string, replacements: Map<string, stri
   const frontmatter = fmMatch[1]!;
   const body = content.slice(fmMatch[0].length);
 
-  let newFm = frontmatter;
-  for (const [filename, url] of replacements) {
-    const coverRegex = new RegExp(
-      `(cover:\\s*["'])(?:\\.\\.\\/|\\.\\/)?(?:media\\/)?${escapeRegex(filename)}(["'])`,
-      "g",
-    );
-    newFm = newFm.replace(coverRegex, `$1${url}$2`);
-  }
+  const newFm = frontmatter.replace(
+    /(cover:\s*["'])([^"']+)(["'])/g,
+    (full, prefix: string, ref: string, suffix: string) => {
+      const url = resolveReplacement(ref, replacements);
+      return url ? `${prefix}${url}${suffix}` : full;
+    },
+  );
 
-  let newBody = body;
-  for (const [filename, url] of replacements) {
-    const imgRegex = new RegExp(
-      `(\\!\\[[^\\]]*\\]\\()(?:\\.\\.\\/|\\.\\/)?(?:media\\/)?${escapeRegex(filename)}(\\))`,
-      "g",
-    );
-    newBody = newBody.replace(imgRegex, `$1${url}$2`);
-  }
+  const newBody = body.replace(
+    /(!\[[^\]]*\]\()([^)]+)(\))/g,
+    (full, prefix: string, ref: string, suffix: string) => {
+      const url = resolveReplacement(ref, replacements);
+      return url ? `${prefix}${url}${suffix}` : full;
+    },
+  );
 
   return `---\n${newFm}\n---${newBody}`;
 }
-
-// ─── Utils ─────────────────────────────────────────────────────────────────────
 
 function scanDir(dir: string): string[] {
   const results: string[] = [];
@@ -412,24 +392,20 @@ function contentTypeFor(ext: string): string {
   return types[ext.toLowerCase()] ?? "application/octet-stream";
 }
 
-function escapeRegex(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
+if (import.meta.main) {
+  const command = process.argv[2];
+  const outDirFlag = process.argv.indexOf("--out-dir");
+  const outDir = outDirFlag !== -1 ? process.argv[outDirFlag + 1] : undefined;
 
-// ─── CLI ───────────────────────────────────────────────────────────────────────
-
-const command = process.argv[2];
-const outDirFlag = process.argv.indexOf("--out-dir");
-const outDir = outDirFlag !== -1 ? process.argv[outDirFlag + 1] : undefined;
-
-switch (command) {
-  case "upload":
-    await upload();
-    break;
-  case "rewrite":
-    await rewrite(outDir);
-    break;
-  default:
-    console.log("Usage: media-pipeline.ts <upload|rewrite> [--out-dir <path>]");
-    process.exit(1);
+  switch (command) {
+    case "upload":
+      await upload();
+      break;
+    case "rewrite":
+      await rewrite(outDir);
+      break;
+    default:
+      console.log("Usage: media-pipeline.ts <upload|rewrite> [--out-dir <path>]");
+      process.exit(1);
+  }
 }

@@ -1,11 +1,4 @@
 ---
-/*
- * Dev-only: the OG card maker. Tune how a post's cover sits on its link card
- * and see the real build-time render (served by the og-maker dev middleware,
- * og-maker.plugin.ts). Live posts (content/) and staging posts
- * (content-staging/) are both listed. Presets render side by side to compare;
- * settings copy out and paste back in as JSON. No page is built in production.
- */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,7 +13,6 @@ export function getStaticPaths() {
 
 type MakerPost = { key: string; source: "live" | "staging"; title: string; date: string; cover: string };
 
-// Read straight from both content folders, so the live post is here in dev too.
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
 function postsIn(source: MakerPost["source"]): MakerPost[] {
   const dir = path.join(repoRoot, source === "live" ? "content" : "content-staging", "posts");
@@ -79,14 +71,12 @@ const presets: { name: string; look: Partial<Record<keyof typeof defaults, numbe
       data-defaults={JSON.stringify(defaults)}
       data-posts={JSON.stringify(posts)}
     >
-      {/* The preview and the presets scroll on their own; the controls stay put on the right. */}
       <main class="flex h-full flex-col gap-10 overflow-y-auto px-8 py-8">
         <h1 class="text-section font-medium tracking-[-0.02em]">OG card maker</h1>
 
         <div class="flex flex-col gap-3">
           <div class="relative aspect-[1200/630] w-full overflow-hidden rounded-lg border border-border bg-card">
             <img data-preview alt="The card as it renders" class="absolute inset-0 size-full" />
-            {/* The corner lines and the middle, to check alignment by eye. */}
             <svg data-guides viewBox="0 0 1200 630" class="pointer-events-none absolute inset-0 hidden size-full" aria-hidden="true">
               <rect data-guide-box x="44" y="44" width="1112" height="542" fill="none" stroke="var(--primary)" stroke-width="1" stroke-dasharray="6 6" />
               <line x1="600" y1="0" x2="600" y2="630" stroke="var(--primary)" stroke-width="1" stroke-dasharray="2 8" />
@@ -263,7 +253,6 @@ const presets: { name: string; look: Partial<Record<keyof typeof defaults, numbe
         button.addEventListener("click", () => set({ ...defaults, ...JSON.parse(button.dataset.preset!) })),
       );
 
-      // Settings live in the address, so a reload or a shared link keeps them.
       const saved = new URLSearchParams(location.hash.slice(1));
       if (posts.some((p) => p.key === saved.get("post"))) select.value = saved.get("post")!;
       set(Object.fromEntries(keys.map((key) => [key, saved.has(key) ? Number(saved.get(key)) : defaults[key]!])));

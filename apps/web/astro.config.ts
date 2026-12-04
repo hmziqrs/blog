@@ -7,6 +7,7 @@ import { siteConfig } from "../../site.config.ts";
 import { ogMaker } from "./og-maker.plugin.ts";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
+const normalizeUrl = (url: string) => url.replace(/\/+$/, "");
 
 export default defineConfig({
   output: "static",
@@ -30,7 +31,7 @@ export default defineConfig({
       },
       serialize(item) {
         // Add changefreq and priority based on page type
-        if (item.url === siteConfig.publicSiteUrl + "/") {
+        if (normalizeUrl(item.url) === normalizeUrl(siteConfig.publicSiteUrl)) {
           item.changefreq = ChangeFreqEnum.DAILY;
           item.priority = 1.0;
         } else if (item.url.includes("/posts/")) {

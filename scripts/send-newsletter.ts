@@ -1,11 +1,11 @@
 import { parseNewsletterIssue, listNewsletterIssues, getSentSlugs } from "./newsletter-utils.ts";
 
-const SITE_URL = process.env.SITE_URL ?? "";
+const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/+$/, "");
 const NEWSLETTER_SEND_SECRET = process.env.NEWSLETTER_SEND_SECRET ?? "";
 const force = process.argv.includes("--force");
 
 async function sendIssue(issueSlug: string) {
-  const issue = parseNewsletterIssue(issueSlug);
+  const issue = parseNewsletterIssue(issueSlug, undefined, SITE_URL || undefined);
   if (!issue) {
     console.error(`Newsletter issue "${issueSlug}" not found in content/newsletters/`);
     process.exit(1);

@@ -1,4 +1,3 @@
-import { useEffect, useRef } from "react";
 import type { EmailClient } from "../clients/types";
 import { getDarkModeCss } from "../utils/dark-mode";
 
@@ -11,39 +10,24 @@ interface PreviewFrameProps {
 }
 
 export function PreviewFrame({ html, client, darkMode, width, deviceType }: PreviewFrameProps) {
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-
-  useEffect(() => {
-    const iframe = iframeRef.current;
-    if (!iframe) return;
-
-    const darkModeCss = getDarkModeCss(client, darkMode);
-
-    const doc = iframe.contentDocument;
-    if (!doc) return;
-
-    doc.open();
-    doc.write(`
-      ${html}
-      <style>
-        ${darkModeCss}
-      </style>
-    `);
-    doc.close();
-  }, [html, client, darkMode]);
-
+  const darkModeCss = getDarkModeCss(client, darkMode);
+  const srcDoc = darkModeCss ? `${html}\n<style>\n${darkModeCss}\n</style>` : html;
   const height = deviceType === "mobile" ? 700 : 800;
+  let background = "#ffffff";
+  if (darkMode) {
+    background = client === "outlook" ? "#1e1e1e" : "#1a1a1a";
+  }
 
   return (
     <iframe
-      ref={iframeRef}
       title="Email Preview"
       sandbox="allow-same-origin"
+      srcDoc={srcDoc}
       style={{
         width: `${width}px`,
         height: `${height}px`,
         border: "none",
-        background: "#ffffff",
+        background,
         display: "block",
       }}
     />

@@ -6,8 +6,12 @@ import { deriveUnsubscribeToken } from "../../lib/tokens";
 
 const MAX_RETRIES = 5;
 
-function generateHTML(message: NewsletterMessage, siteUrl: string): string {
-  const unsubscribeUrl = `${siteUrl}/newsletter/unsubscribe?token=${encodeURIComponent(message.unsubscribeToken)}`;
+function generateHTML(
+  message: NewsletterMessage,
+  unsubscribeToken: string,
+  siteUrl: string,
+): string {
+  const unsubscribeUrl = `${siteUrl}/newsletter/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
 
   return `<!DOCTYPE html>
 <html>
@@ -45,9 +49,29 @@ export async function handleQueueBatch(
         continue;
       }
 
+      const blacklisted = await env.DB.prepare("SELECT 1 FROM blacklist WHERE email = ?")
+        .bind(msg.body.subscriberEmail)
+        .first();
+
+      if (blacklisted) {
+        msg.ack();
+        continue;
+      }
+
+      const alreadySent = await env.DB.prepare(
+        "SELECT 1 FROM newsletter_deliveries WHERE issue_slug = ? AND subscriber_id = ? AND status = 'sent'",
+      )
+        .bind(msg.body.issueSlug, msg.body.subscriberId)
+        .first();
+
+      if (alreadySent) {
+        msg.ack();
+        continue;
+      }
+
       const token = await deriveUnsubscribeToken(env.NEWSLETTER_SEND_SECRET, msg.body.subscriberId);
 
-      const html = generateHTML({ ...msg.body, unsubscribeToken: token }, env.SITE_URL);
+      const html = generateHTML(msg.body, token, env.SITE_URL);
       await sendMail(env.SEND_EMAIL, {
         from: env.EMAIL_FROM_ADDRESS,
         to: msg.body.subscriberEmail,
@@ -65,13 +89,20 @@ export async function handleQueueBatch(
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : "unknown";
       console.error(
-        `Queue delivery failed for ${msg.body.subscriberEmail} (attempt ${msg.attempts}): ${errorMsg}`,
+        `Queue delivery failed for subscriber ${msg.body.subscriberId} issue ${msg.body.issueSlug} (attempt ${msg.attempts}): ${errorMsg}`,
       );
 
       if (msg.attempts >= MAX_RETRIES) {
-        console.error(`Max retries exceeded for ${msg.body.subscriberEmail}; blacklisting`);
+        console.error(
+          `Max retries exceeded for subscriber ${msg.body.subscriberId} issue ${msg.body.issueSlug}; blacklisting`,
+        );
         await env.DB.prepare("INSERT OR IGNORE INTO blacklist (email, reason) VALUES (?, ?)")
           .bind(msg.body.subscriberEmail, "permanent_delivery_failure")
+          .run();
+        await env.DB.prepare(
+          "UPDATE subscribers SET status = 'unsubscribed', unsubscribed_at = datetime('now') WHERE id = ?",
+        )
+          .bind(msg.body.subscriberId)
           .run();
         msg.ack();
       } else {

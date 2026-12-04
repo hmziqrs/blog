@@ -4,7 +4,6 @@ import app from "../src/app";
 import worker from "../src/index";
 import type { NewsletterMessage } from "../src/modules/newsletter/queue";
 import type { MessageSendRequest } from "@cloudflare/workers-types";
-import { deriveUnsubscribeToken } from "../src/lib/tokens";
 
 const ctx = createExecutionContext();
 type NewsletterQueueMessage = MessageSendRequest<NewsletterMessage>;
@@ -53,7 +52,6 @@ describe("Newsletter end-to-end", () => {
       const sendBody = (await sendRes.json()) as { queued: number };
       expect(sendBody.queued).toBe(1);
 
-      // Step 2: Verify a message was enqueued with correct shape
       expect(capturedBatch.length).toBe(1);
       const msg = capturedBatch[0]!.body;
       expect(msg.issueSlug).toBe("e2e-post");
@@ -61,10 +59,7 @@ describe("Newsletter end-to-end", () => {
       expect(msg.htmlBody).toBe("<p>End-to-end newsletter flow</p>");
       expect(msg.subscriberId).toBe("e2e-sub");
       expect(msg.subscriberEmail).toBe("e2e@example.com");
-      const expectedToken = await deriveUnsubscribeToken(env.NEWSLETTER_SEND_SECRET, "e2e-sub");
-      expect(msg.unsubscribeToken).toBe(expectedToken);
 
-      // Step 3: Feed captured message into queue consumer
       const queueBatch = createMessageBatch("newsletter-send", [
         {
           id: "e2e-msg",
@@ -81,7 +76,6 @@ describe("Newsletter end-to-end", () => {
       expect(result.explicitAcks).toStrictEqual(["e2e-msg"]);
       expect(result.retryMessages).toStrictEqual([]);
 
-      // Step 4: Verify delivery recorded in D1
       const delivery = await env.DB.prepare(
         "SELECT status FROM newsletter_deliveries WHERE issue_slug = ? AND subscriber_id = ?",
       )
@@ -129,7 +123,6 @@ describe("Newsletter end-to-end", () => {
       const body = (await sendRes.json()) as { message?: string; queued?: number };
       expect(body.message).toBe("Already sent");
 
-      // Queue should not have been touched
       expect(batchCalls.length).toBe(0);
     } finally {
       env.NEWSLETTER_QUEUE.sendBatch = originalSendBatch;

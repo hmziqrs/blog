@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { z } from "zod";
 import { normalizeEmail } from "../src/lib/email";
-import { timingSafeEqual } from "../src/modules/newsletter/routes/send";
+import { sendSchema, timingSafeEqual } from "../src/modules/newsletter/routes/send";
+import { subscribeSchema } from "../src/modules/newsletter/routes/subscribe";
+import { unsubscribeSchema } from "../src/modules/newsletter/routes/unsubscribe";
 
 describe("normalizeEmail", () => {
   test("lowercases the address", () => {
@@ -39,12 +40,6 @@ describe("normalizeEmail", () => {
   });
 });
 
-const subscribeSchema = z.object({
-  email: z.email("Invalid email address"),
-  token: z.string().min(1, "CAPTCHA token required"),
-  honeypot: z.string().optional(),
-});
-
 describe("subscribe schema", () => {
   test("accepts valid payload", () => {
     expect(() =>
@@ -73,10 +68,6 @@ describe("subscribe schema", () => {
   });
 });
 
-const unsubscribeSchema = z.object({
-  token: z.string().min(1, "Unsubscribe token required"),
-});
-
 describe("unsubscribe schema", () => {
   test("accepts valid token", () => {
     expect(() => unsubscribeSchema.parse({ token: "some-uuid" })).not.toThrow();
@@ -91,28 +82,68 @@ describe("unsubscribe schema", () => {
   });
 });
 
-// H3: timingSafeEqual helper unit tests
+describe("send schema", () => {
+  test("accepts valid payload", () => {
+    expect(() =>
+      sendSchema.parse({
+        slug: "hello-world",
+        subject: "Hello World",
+        htmlBody: "<p>Hi</p>",
+      }),
+    ).not.toThrow();
+  });
+
+  test("accepts optional force boolean", () => {
+    expect(() =>
+      sendSchema.parse({
+        slug: "hello-world",
+        subject: "Hello World",
+        htmlBody: "<p>Hi</p>",
+        force: true,
+      }),
+    ).not.toThrow();
+  });
+
+  test("rejects invalid slug format", () => {
+    expect(() =>
+      sendSchema.parse({
+        slug: "Hello World",
+        subject: "Hello World",
+        htmlBody: "<p>Hi</p>",
+      }),
+    ).toThrow();
+  });
+
+  test("rejects missing required fields", () => {
+    expect(() => sendSchema.parse({ slug: "hello-world" })).toThrow();
+  });
+});
+
 describe("timingSafeEqual", () => {
-  test("equal strings return true", () => {
-    expect(timingSafeEqual("secret123", "secret123")).toBe(true);
+  test("equal strings return true", async () => {
+    expect(await timingSafeEqual("secret123", "secret123")).toBe(true);
   });
 
-  test("unequal same-length strings return false", () => {
-    expect(timingSafeEqual("secret123", "secret124")).toBe(false);
-    expect(timingSafeEqual("aaaaaaaa", "bbbbbbbb")).toBe(false);
+  test("equal UTF-8 strings return true", async () => {
+    expect(await timingSafeEqual("sëcrét-🔑", "sëcrét-🔑")).toBe(true);
   });
 
-  test("unequal length strings return false", () => {
-    expect(timingSafeEqual("short", "longer string")).toBe(false);
-    expect(timingSafeEqual("longer string", "short")).toBe(false);
+  test("unequal same-length strings return false", async () => {
+    expect(await timingSafeEqual("secret123", "secret124")).toBe(false);
+    expect(await timingSafeEqual("aaaaaaaa", "bbbbbbbb")).toBe(false);
   });
 
-  test("empty strings are equal", () => {
-    expect(timingSafeEqual("", "")).toBe(true);
+  test("unequal length strings return false", async () => {
+    expect(await timingSafeEqual("short", "longer string")).toBe(false);
+    expect(await timingSafeEqual("longer string", "short")).toBe(false);
   });
 
-  test("empty vs non-empty returns false", () => {
-    expect(timingSafeEqual("", "x")).toBe(false);
-    expect(timingSafeEqual("x", "")).toBe(false);
+  test("empty strings are equal", async () => {
+    expect(await timingSafeEqual("", "")).toBe(true);
+  });
+
+  test("empty vs non-empty returns false", async () => {
+    expect(await timingSafeEqual("", "x")).toBe(false);
+    expect(await timingSafeEqual("x", "")).toBe(false);
   });
 });

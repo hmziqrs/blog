@@ -1,14 +1,12 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import type { MarkdownHeading } from "@/lib/markdown";
-import { triggerSelectionHaptic } from "@/lib/haptics";
 
 interface TableOfContentsProps {
   headings: MarkdownHeading[];
-  onSelect?: (slug: string) => void;
 }
 
-export function TableOfContents({ headings, onSelect }: TableOfContentsProps) {
+export function TableOfContents({ headings }: TableOfContentsProps) {
   const filtered = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
   if (filtered.length < 3) return null;
 
@@ -19,19 +17,12 @@ export function TableOfContents({ headings, onSelect }: TableOfContentsProps) {
       </Text>
       <View className="gap-1.5">
         {filtered.map((heading) => (
-          <Pressable
+          <View
             key={`${heading.slug}-${heading.text}`}
-            onPress={() => {
-              triggerSelectionHaptic();
-              onSelect?.(heading.slug);
-            }}
-            className="active:opacity-70"
             style={heading.depth === 3 ? { paddingLeft: 16 } : undefined}
           >
-            <Text className="text-sm leading-snug text-soft active:text-primary">
-              {heading.text}
-            </Text>
-          </Pressable>
+            <Text className="text-sm leading-snug text-soft">{heading.text}</Text>
+          </View>
         ))}
       </View>
     </View>

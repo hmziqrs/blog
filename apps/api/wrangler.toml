@@ -4,7 +4,6 @@ compatibility_date = "2025-10-11"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = false
 
-# Prod routes
 routes = [{ pattern = "blog.hmziq.rs/api/newsletter/*", zone_name = "hmziq.rs" }]
 
 [dev]
@@ -19,7 +18,6 @@ SITE_URL = "https://blog.hmziq.rs"
 [[kv_namespaces]]
 binding = "RATE_LIMIT_KV"
 id = "57db2a94a1ef4430b6ad14820deecd79"
-# preview_id = "b792ca50c8eb46eea981f0df548aaa81"
 
 [[d1_databases]]
 binding = "DB"
@@ -39,11 +37,6 @@ max_batch_size = 10
 max_batch_timeout = 30
 dead_letter_queue = "newsletter-dlq"
 
-[[queues.producers]]
-binding = "NEWSLETTER_DLQ"
-queue = "newsletter-dlq"
-
-# ─── Staging ────────────────────────────────────────────
 [env.staging]
 name = "hmziqblog-api-staging"
 workers_dev = true
@@ -75,7 +68,3 @@ queue = "newsletter-send-staging"
 max_batch_size = 10
 max_batch_timeout = 30
 dead_letter_queue = "newsletter-dlq-staging"
-
-[[env.staging.queues.producers]]
-binding = "NEWSLETTER_DLQ"
-queue = "newsletter-dlq-staging"

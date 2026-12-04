@@ -68,19 +68,25 @@ const panel = "rounded-xl border border-border px-6 sm:px-8";
 
     try {
       const res = await fetch(`${apiBase}/api/newsletter/unsubscribe?token=${encodeURIComponent(token)}`);
-      const data = await res.json();
+      let data = {};
+      try {
+        data = await res.json();
+      } catch {
+        data = {};
+      }
       $loading.hidden = true;
       if (res.ok) {
         $success.hidden = false;
       } else if (res.status === 429) {
         $error.hidden = false;
-        const retryAfter = data.retryAfter || 3600;
+        const retryAfter = Number(data?.retryAfter) || 3600;
         const m = Math.floor(retryAfter / 60);
         const s = retryAfter % 60;
         $msg.textContent = `Too many attempts. Please try again in ${m > 0 ? `${m}m ${s}s` : `${s}s`}.`;
       } else {
         $error.hidden = false;
-        $msg.textContent = data.error || "Something went wrong.";
+        $msg.textContent =
+          data?.error || (res.status >= 500 ? "Server error. Please try again later." : "Something went wrong.");
       }
     } catch {
       $loading.hidden = true;

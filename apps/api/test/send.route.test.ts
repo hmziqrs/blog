@@ -3,7 +3,6 @@ import { describe, expect, it, beforeAll, afterEach } from "vitest";
 import app from "../src/app";
 import type { NewsletterMessage } from "../src/modules/newsletter/queue";
 import type { D1Result, MessageSendRequest } from "@cloudflare/workers-types";
-import { deriveUnsubscribeToken } from "../src/lib/tokens";
 
 const ctx = createExecutionContext();
 type NewsletterQueueMessage = MessageSendRequest<NewsletterMessage>;
@@ -31,9 +30,8 @@ describe("POST /api/newsletter/send", () => {
   afterEach(async () => {
     await env.DB.prepare("DELETE FROM newsletter_sent").run();
     await env.DB.prepare("DELETE FROM newsletter_deliveries").run();
+    await env.DB.prepare("DELETE FROM blacklist").run();
   });
-
-  // ─── Authentication ────────────────────────────────────────────────
 
   it("rejects requests without auth header", async () => {
     const res = await app.fetch(
@@ -71,8 +69,6 @@ describe("POST /api/newsletter/send", () => {
     );
     expect(res.status).toBe(401);
   });
-
-  // ─── Validation ────────────────────────────────────────────────────
 
   it("rejects missing slug", async () => {
     const res = await app.fetch(
@@ -198,7 +194,6 @@ describe("POST /api/newsletter/send", () => {
     expect(res.status).toBe(415);
   });
 
-  // H2b: Slug format validation
   it("rejects invalid slug format", async () => {
     const res = await app.fetch(
       req("/api/newsletter/send", {
@@ -218,7 +213,6 @@ describe("POST /api/newsletter/send", () => {
     expect(body.error).toBe("Invalid slug format");
   });
 
-  // L4: Spoofed Content-Type
   it("rejects spoofed Content-Type like application/json-pretend", async () => {
     const res = await app.fetch(
       req("/api/newsletter/send", {
@@ -236,13 +230,12 @@ describe("POST /api/newsletter/send", () => {
     expect(res.status).toBe(415);
   });
 
-  // H3: Timing-safe secret comparison
   it("rejects wrong secret of equal length (timing-safe)", async () => {
     const res = await app.fetch(
       req("/api/newsletter/send", {
         method: "POST",
         headers: {
-          "x-send-secret": "wrong-dev-secrax", // 16 chars, same length as "local-dev-secret"
+          "x-send-secret": "wrong-dev-secrax",
           "content-type": "application/json",
         },
         body: JSON.stringify({
@@ -256,8 +249,6 @@ describe("POST /api/newsletter/send", () => {
     );
     expect(res.status).toBe(401);
   });
-
-  // ─── Idempotency ───────────────────────────────────────────────────
 
   it("returns 'Already sent' when issue was already sent", async () => {
     await env.DB.prepare("INSERT INTO newsletter_sent (issue_slug) VALUES (?)")
@@ -284,8 +275,6 @@ describe("POST /api/newsletter/send", () => {
     const body = (await res.json()) as { message: string };
     expect(body.message).toBe("Already sent");
   });
-
-  // ─── Happy path ────────────────────────────────────────────────────
 
   it("queues newsletter messages for all active subscribers", async () => {
     const res = await app.fetch(
@@ -349,14 +338,12 @@ describe("POST /api/newsletter/send", () => {
       expect(first.issueSlug).toBe("shape-test-post");
       expect(first.subject).toBe("Shape Test");
       expect(first.htmlBody).toBe("<p>Shape excerpt</p>");
+      expect(first.subscriberId).toBe("send-sub-1");
       expect(first.subscriberEmail).toBe("sendtest-1@example.com");
-      const expectedToken1 = await deriveUnsubscribeToken(env.NEWSLETTER_SEND_SECRET, "send-sub-1");
-      expect(first.unsubscribeToken).toBe(expectedToken1);
 
       const second = batchCalls[0]![1]!.body;
+      expect(second.subscriberId).toBe("send-sub-2");
       expect(second.subscriberEmail).toBe("sendtest-2@example.com");
-      const expectedToken2 = await deriveUnsubscribeToken(env.NEWSLETTER_SEND_SECRET, "send-sub-2");
-      expect(second.unsubscribeToken).toBe(expectedToken2);
     } finally {
       env.NEWSLETTER_QUEUE.sendBatch = originalSendBatch;
     }
@@ -399,9 +386,7 @@ describe("POST /api/newsletter/send", () => {
     }
   });
 
-  // H2a: Concurrent send requests for same slug — only one should enqueue
   it("prevents duplicate enqueue from concurrent send requests", async () => {
-    // Clean slate for this slug
     await env.DB.prepare("DELETE FROM newsletter_sent WHERE issue_slug = ?")
       .bind("concurrent-post")
       .run();
@@ -445,11 +430,9 @@ describe("POST /api/newsletter/send", () => {
         ),
       ]);
 
-      // Both should return 200 (one enqueued, one already sent)
       expect(res1.status).toBe(200);
       expect(res2.status).toBe(200);
 
-      // Exactly one of them should have enqueued
       const bodies = await Promise.all([
         res1.json() as Promise<{ queued?: number; message?: string }>,
         res2.json() as Promise<{ queued?: number; message?: string }>,
@@ -459,7 +442,6 @@ describe("POST /api/newsletter/send", () => {
       expect(enqueued.length).toBe(1);
       expect(alreadySent.length).toBe(1);
 
-      // Exactly one row in newsletter_sent
       const count = await env.DB.prepare(
         "SELECT COUNT(*) as c FROM newsletter_sent WHERE issue_slug = ?",
       )
@@ -471,14 +453,12 @@ describe("POST /api/newsletter/send", () => {
     }
   });
 
-  // M6: Unsubscribed emails are not enqueued
   it("does not enqueue unsubscribed subscribers", async () => {
     await env.DB.prepare("DELETE FROM subscribers").run();
     await env.DB.prepare("DELETE FROM newsletter_sent WHERE issue_slug = ?")
       .bind("unsub-filter-post")
       .run();
 
-    // Insert one active and one unsubscribed subscriber
     await env.DB.prepare(
       "INSERT INTO subscribers (id, email, status, unsubscribe_token_hash) VALUES (?, ?, 'active', ?)",
     )
@@ -521,7 +501,6 @@ describe("POST /api/newsletter/send", () => {
       expect(batchCalls[0]![0]!.body.subscriberEmail).toBe("active@example.com");
     } finally {
       env.NEWSLETTER_QUEUE.sendBatch = originalSendBatch;
-      // Restore default subscribers for other tests
       await env.DB.prepare("DELETE FROM subscribers").run();
       await env.DB.prepare(
         "INSERT OR IGNORE INTO subscribers (id, email, status, unsubscribe_token_hash) VALUES (?, ?, 'active', ?)",
@@ -538,7 +517,6 @@ describe("POST /api/newsletter/send", () => {
 
   describe("sendBatch chunking", () => {
     it("chunks into multiple sendBatch calls when subscribers exceed 100", async () => {
-      // Seed 105 subscribers
       const stmt = env.DB.prepare(
         "INSERT INTO subscribers (id, email, status, unsubscribe_token_hash) VALUES (?, ?, 'active', ?)",
       );
@@ -575,7 +553,7 @@ describe("POST /api/newsletter/send", () => {
         );
         expect(res.status).toBe(200);
         const body = (await res.json()) as { queued: number };
-        expect(body.queued).toBe(107); // 105 + 2 pre-existing
+        expect(body.queued).toBe(107);
 
         expect(batchCalls.length).toBe(2);
         expect(batchCalls[0]!.length).toBe(100);
@@ -587,5 +565,166 @@ describe("POST /api/newsletter/send", () => {
         ).run();
       }
     });
+  });
+
+  it("returns 503 when NEWSLETTER_SEND_SECRET is missing", async () => {
+    const originalSecret = env.NEWSLETTER_SEND_SECRET;
+    env.NEWSLETTER_SEND_SECRET = "";
+
+    try {
+      const res = await app.fetch(
+        req("/api/newsletter/send", {
+          method: "POST",
+          headers: {
+            ...AUTH_HEADER,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({
+            slug: "missing-secret",
+            subject: "Missing Secret",
+            htmlBody: "<p>Body</p>",
+          }),
+        }),
+        env,
+        ctx,
+      );
+      expect(res.status).toBe(503);
+      const body = (await res.json()) as { error: string };
+      expect(body.error).toBe("Newsletter send not configured");
+    } finally {
+      env.NEWSLETTER_SEND_SECRET = originalSecret;
+    }
+  });
+
+  it("returns 400 for malformed JSON body", async () => {
+    const res = await app.fetch(
+      req("/api/newsletter/send", {
+        method: "POST",
+        headers: {
+          ...AUTH_HEADER,
+          "content-type": "application/json",
+        },
+        body: "{not valid json}",
+      }),
+      env,
+      ctx,
+    );
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { error: string };
+    expect(body.error).toBe("Invalid JSON body");
+  });
+
+  it("allows re-sending an already-sent issue when force: true", async () => {
+    await env.DB.prepare("INSERT INTO newsletter_sent (issue_slug) VALUES (?)")
+      .bind("force-post")
+      .run();
+
+    const batchCalls: NewsletterQueueMessage[][] = [];
+    const originalSendBatch = env.NEWSLETTER_QUEUE.sendBatch.bind(env.NEWSLETTER_QUEUE);
+    env.NEWSLETTER_QUEUE.sendBatch = async (...args) => {
+      const [messages] = args;
+      batchCalls.push([...messages]);
+      return { metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } };
+    };
+
+    try {
+      const res = await app.fetch(
+        req("/api/newsletter/send", {
+          method: "POST",
+          headers: {
+            ...AUTH_HEADER,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({
+            slug: "force-post",
+            subject: "Force Re-send",
+            htmlBody: "<p>Forced</p>",
+            force: true,
+          }),
+        }),
+        env,
+        ctx,
+      );
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as { queued: number };
+      expect(body.queued).toBe(2);
+      expect(batchCalls.length).toBe(1);
+    } finally {
+      env.NEWSLETTER_QUEUE.sendBatch = originalSendBatch;
+    }
+  });
+
+  it("excludes blacklisted emails from queued batch", async () => {
+    await env.DB.prepare("INSERT INTO blacklist (email, reason) VALUES (?, ?)")
+      .bind("sendtest-2@example.com", "permanent_delivery_failure")
+      .run();
+
+    const batchCalls: NewsletterQueueMessage[][] = [];
+    const originalSendBatch = env.NEWSLETTER_QUEUE.sendBatch.bind(env.NEWSLETTER_QUEUE);
+    env.NEWSLETTER_QUEUE.sendBatch = async (...args) => {
+      const [messages] = args;
+      batchCalls.push([...messages]);
+      return { metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } };
+    };
+
+    try {
+      const res = await app.fetch(
+        req("/api/newsletter/send", {
+          method: "POST",
+          headers: {
+            ...AUTH_HEADER,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({
+            slug: "blacklist-filter-post",
+            subject: "Blacklist Filter",
+            htmlBody: "<p>Filtered</p>",
+          }),
+        }),
+        env,
+        ctx,
+      );
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as { queued: number };
+      expect(body.queued).toBe(1);
+      expect(batchCalls[0]!.length).toBe(1);
+      expect(batchCalls[0]![0]!.body.subscriberEmail).toBe("sendtest-1@example.com");
+    } finally {
+      env.NEWSLETTER_QUEUE.sendBatch = originalSendBatch;
+    }
+  });
+
+  it("rolls back newsletter_sent row if sendBatch throws", async () => {
+    const originalSendBatch = env.NEWSLETTER_QUEUE.sendBatch.bind(env.NEWSLETTER_QUEUE);
+    env.NEWSLETTER_QUEUE.sendBatch = async () => {
+      throw new Error("Queue unavailable");
+    };
+
+    try {
+      const res = await app.fetch(
+        req("/api/newsletter/send", {
+          method: "POST",
+          headers: {
+            ...AUTH_HEADER,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({
+            slug: "rollback-post",
+            subject: "Rollback",
+            htmlBody: "<p>Will fail</p>",
+          }),
+        }),
+        env,
+        ctx,
+      );
+      expect(res.status).toBe(500);
+
+      const sentRow = await env.DB.prepare("SELECT id FROM newsletter_sent WHERE issue_slug = ?")
+        .bind("rollback-post")
+        .first();
+      expect(sentRow).toBeNull();
+    } finally {
+      env.NEWSLETTER_QUEUE.sendBatch = originalSendBatch;
+    }
   });
 });

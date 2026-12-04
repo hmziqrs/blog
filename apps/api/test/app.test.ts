@@ -50,7 +50,6 @@ describe("App-level", () => {
     }
   });
 
-  // L9: X-Content-Type-Options header
   it("sets X-Content-Type-Options: nosniff on API responses", async () => {
     const res = await app.fetch(req("/api/nonexistent"), env, ctx);
     expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");

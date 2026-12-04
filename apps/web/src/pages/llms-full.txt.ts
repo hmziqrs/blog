@@ -19,7 +19,6 @@ export const GET: APIRoute = async () => {
       lines.push(post.data.description);
       lines.push("");
     }
-    // Include the raw markdown body
     const body = post.body ?? "";
     lines.push(body);
     lines.push("");

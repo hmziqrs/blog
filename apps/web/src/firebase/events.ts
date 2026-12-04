@@ -1,9 +1,7 @@
-import { logEvent } from "@firebase/analytics";
-import { analytics } from "./client";
+import { logAnalyticsEvent } from "./client";
 
 export function trackEvent(name: string, params?: Record<string, unknown>) {
-  if (!analytics) return;
-  logEvent(analytics, name, params);
+  logAnalyticsEvent(name, params);
 }
 
 export function trackPageView(path: string) {

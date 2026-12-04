@@ -2,17 +2,9 @@ import { defineCollection } from "astro:content";
 import { z } from "zod";
 import { glob } from "astro/loaders";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { monorepoRoot, resolveContentRoot } from "./utils/content-dir";
 
-const monorepoRoot = path.resolve(fileURLToPath(import.meta.url), "../../../../");
-
-const defaultContentDir = import.meta.env.DEV ? "content-staging" : "content";
-const envContentDir = process.env.CONTENT_DIR;
-const contentRoot = envContentDir
-  ? path.isAbsolute(envContentDir)
-    ? envContentDir
-    : path.join(monorepoRoot, envContentDir)
-  : path.join(monorepoRoot, defaultContentDir);
+const contentRoot = resolveContentRoot();
 const postsDir = path.join(contentRoot, "posts");
 
 const posts = defineCollection({

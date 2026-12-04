@@ -2,6 +2,7 @@ import { SITE } from "./site";
 import type {
   CategoriesResponse,
   CategoryPostsResponse,
+  CoverImage,
   PageConfigResponse,
   PostDetail,
   PostsResponse,
@@ -13,16 +14,27 @@ const BASE = (process.env.EXPO_PUBLIC_SITE_URL ?? SITE.siteUrl).replace(/\/$/, "
 
 type CoverInput = string | { src: string; width?: number; height?: number } | null | undefined;
 
-function resolveCoverUrl(cover: CoverInput): string | null {
-  if (!cover) return null;
-  const src = typeof cover === "string" ? cover : cover.src;
-  if (!src) return null;
+function resolveAssetUrl(src: string): string {
   if (src.startsWith("http")) return src;
   return `${BASE}${src.startsWith("/") ? src : `/${src}`}`;
 }
 
-function normalizePost<T extends { cover: CoverInput }>(post: T): T & { cover: string | null } {
-  return { ...post, cover: resolveCoverUrl(post.cover) };
+function normalizeCover(cover: CoverInput): CoverImage | null {
+  if (!cover) return null;
+  if (typeof cover === "string") {
+    return cover ? { src: resolveAssetUrl(cover) } : null;
+  }
+  if (!cover.src) return null;
+  const normalized: CoverImage = { src: resolveAssetUrl(cover.src) };
+  if (typeof cover.width === "number" && cover.width > 0) normalized.width = cover.width;
+  if (typeof cover.height === "number" && cover.height > 0) normalized.height = cover.height;
+  return normalized;
+}
+
+function normalizePost<T extends { cover: CoverInput }>(
+  post: T,
+): Omit<T, "cover"> & { cover: CoverImage | null } {
+  return { ...post, cover: normalizeCover(post.cover) };
 }
 
 async function fetchApi<T>(path: string): Promise<T> {

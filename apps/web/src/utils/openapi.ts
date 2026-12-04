@@ -14,16 +14,11 @@ function stripMeta(obj: unknown): unknown {
   return result;
 }
 
-/** Convert a Zod schema to an OpenAPI-compatible JSON Schema */
 export function toOpenApiSchema(zodSchema: z.ZodTypeAny): unknown {
   const jsonSchema = z.toJSONSchema(zodSchema);
   return stripMeta(jsonSchema);
 }
 
-/**
- * Convert Astro file glob path to OpenAPI path.
- * "./category/[category].json.ts" → "/api/category/{category}.json"
- */
 export function globToOpenApiPath(relativePath: string): string {
   return (
     "/api/" +
@@ -35,7 +30,6 @@ export function globToOpenApiPath(relativePath: string): string {
   );
 }
 
-/** Build OpenAPI parameter objects from apiMeta.parameters */
 function buildParameters(meta: ApiMeta): Array<Record<string, unknown>> {
   const params: Array<Record<string, unknown>> = [];
   if (!meta.parameters) return params;
@@ -57,7 +51,6 @@ function buildParameters(meta: ApiMeta): Array<Record<string, unknown>> {
   return params;
 }
 
-/** Assemble the full OpenAPI 3.1 spec from discovered endpoint metadata */
 export function buildOpenApiSpec(
   entries: Array<{ path: string; meta: ApiMeta }>,
 ): Record<string, unknown> {

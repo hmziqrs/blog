@@ -5,8 +5,14 @@
     "suspicious": "warn",
     "pedantic": "off"
   },
-  "ignorePatterns": ["**/dist/**", "**/node_modules/**", "**/.wrangler/**"],
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/node_modules/**",
+    "**/.wrangler/**",
+    "apps/web/public/vespervale/**"
+  ],
   "rules": {
+    "no-nested-ternary": "error",
     "no-underscore-dangle": ["warn", { "allow": ["__dirname", "__initAnalytics"] }]
   }
 }

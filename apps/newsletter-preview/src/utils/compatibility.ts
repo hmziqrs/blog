@@ -77,31 +77,25 @@ export function analyzeCompatibility(html: string, config: ClientConfig): Compat
     }
   }
 
-  html.replace(
-    /<style([^>]*)>([\s\S]*?)<\/style>/gi,
-    (_match, _attrs: string, blockContent: string) => {
-      blockContent.replace(/([a-z-]+)\s*:\s*([^;}\n]+)/gi, (_, property: string, value: string) => {
-        const prop = property.trim().toLowerCase();
-        const val = value.trim();
-        const restriction = config.cssRestrictions.find((r) => isRestricted(prop, val, r));
-        if (restriction) {
-          tracker.add(prop, val, restriction.reason, "style-block");
-        }
-        return "";
-      });
-      return "";
-    },
-  );
+  for (const styleMatch of html.matchAll(/<style([^>]*)>([\s\S]*?)<\/style>/gi)) {
+    const blockContent = styleMatch[2];
+    if (!blockContent) continue;
+    for (const declMatch of blockContent.matchAll(/([a-z-]+)\s*:\s*([^;}\n]+)/gi)) {
+      const prop = declMatch[1]!.trim().toLowerCase();
+      const val = declMatch[2]!.trim();
+      const restriction = config.cssRestrictions.find((r) => isRestricted(prop, val, r));
+      if (restriction) {
+        tracker.add(prop, val, restriction.reason, "style-block");
+      }
+    }
+  }
 
-  html.replace(/style\s*=\s*"([^"]*)"/gi, (_match, styleStr: string) => {
-    scanDeclarations(styleStr, config, tracker, "inline");
-    return "";
-  });
-
-  html.replace(/style\s*=\s*'([^']*)'/gi, (_match, styleStr: string) => {
-    scanDeclarations(styleStr, config, tracker, "inline");
-    return "";
-  });
+  for (const inlineMatch of html.matchAll(/style\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+    const styleStr = inlineMatch[1] ?? inlineMatch[2];
+    if (styleStr) {
+      scanDeclarations(styleStr, config, tracker, "inline");
+    }
+  }
 
   let score = 100;
   if (hasExternalStylesheets) score -= PENALTY_EXTERNAL_STYLESHEET;

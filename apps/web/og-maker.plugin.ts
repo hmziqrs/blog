@@ -1,16 +1,8 @@
 import path from "node:path";
 import type { Plugin, ViteDevServer } from "vite";
 
-/*
- * Dev only: serves /__og-maker.png, a post's link card drawn by the real
- * build-time renderer with the cover's look taken from the query string.
- * The OG card maker page (/og-maker) points its preview here. Static routes
- * can't read query strings, hence a dev-server middleware. Never part of a
- * production build.
- *
- * Astro restarts the dev server only when astro.config.ts changes, so after
- * editing this file, save astro.config.ts too.
- */
+// Dev-only: static routes can't read the query string the OG card maker sends.
+// Astro restarts dev only when astro.config.ts changes, so save it after editing this file.
 
 type Renderer = typeof import("./src/utils/og-card");
 type Template = typeof import("../../vendor/brand/assets/social/source/signed.ts");
@@ -46,7 +38,6 @@ export function ogMaker(): Plugin {
             if (q.has(key) && Number.isFinite(value)) look[key] = value;
           }
           const cover = q.get("cover");
-          // Live posts sit in content/, staging posts in content-staging/, both at the repo root.
           const dir = path.resolve(
             server.config.root,
             "../..",

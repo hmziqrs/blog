@@ -46,7 +46,7 @@ export async function checkSubscribeRateLimit(
   ip: string,
   email: string,
 ): Promise<RateLimitResult> {
-  const ipResult = await checkAndRecord(kv, `rl:ip:${ip}`, 2);
+  const ipResult = await checkAndRecord(kv, `rl:sub:ip:${ip}`, 2);
   if (!ipResult.allowed) return ipResult;
 
   const emailResult = await checkAndRecord(kv, `rl:email:${email}`, 2);
@@ -59,5 +59,5 @@ export async function checkUnsubscribeRateLimit(
   kv: KVNamespace,
   ip: string,
 ): Promise<RateLimitResult> {
-  return checkAndRecord(kv, `rl:ip:${ip}`, 3);
+  return checkAndRecord(kv, `rl:unsub:ip:${ip}`, 3);
 }

@@ -1,3 +1,9 @@
+export interface CoverImage {
+  src: string;
+  width?: number;
+  height?: number;
+}
+
 export interface PostSummary {
   id: string;
   title: string;
@@ -6,7 +12,7 @@ export interface PostSummary {
   updated: string | null;
   category: string;
   tags: string[];
-  cover: string | null;
+  cover: CoverImage | null;
   cover_alt: string | null;
 }
 

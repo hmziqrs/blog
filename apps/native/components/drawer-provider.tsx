@@ -59,7 +59,6 @@ export function DrawerProvider({ children }: { children: React.ReactNode }) {
     <DrawerContext.Provider value={{ openDrawer, closeDrawer }}>
       {children}
 
-      {/* Overlay backdrop */}
       {drawerVisible && (
         <Animated.View
           style={[
@@ -75,7 +74,6 @@ export function DrawerProvider({ children }: { children: React.ReactNode }) {
         </Animated.View>
       )}
 
-      {/* Drawer panel */}
       {drawerVisible && (
         <Animated.View
           style={[

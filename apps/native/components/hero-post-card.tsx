@@ -23,7 +23,7 @@ export function HeroPostCard({ post }: HeroPostCardProps) {
       {post.cover ? (
         <View className="relative h-52 overflow-hidden bg-base-200">
           <Image
-            source={{ uri: post.cover }}
+            source={{ uri: post.cover.src }}
             alt={post.cover_alt ?? post.title}
             className="absolute inset-0 h-full w-full"
             resizeMode="cover"

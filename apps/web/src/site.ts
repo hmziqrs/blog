@@ -5,8 +5,10 @@
  * Props on a piece always win over it. Words and links come from
  * site.config.ts, which the feeds, the JSON API and the tests still use.
  */
+import { twitterHandle } from "@hmziq/brand-core/head";
 import { hmziq } from "@hmziq/brand-core/presets/hmziq";
 import { defineSite } from "@hmziq/brand-core/site";
+import { platformOf, type SocialPlatform } from "@hmziq/brand-core/social";
 import type { Social } from "@hmziq/brand-core/vocabulary";
 import { siteConfig } from "../../../site.config.ts";
 
@@ -17,16 +19,22 @@ const apiBase = import.meta.env?.PUBLIC_API_BASE ?? process.env.PUBLIC_API_BASE 
 export const categoryLabel = (category: string) =>
   category.charAt(0).toUpperCase() + category.slice(1);
 
-const socialHref = (platform: string) =>
-  siteConfig.author.socials?.find((s) => s.platform === platform)?.url ?? "";
+const socialHref = (platform: SocialPlatform) =>
+  siteConfig.author.socials?.find((s) => platformOf(s.platform) === platform)?.url ?? "";
 
-const socials: Social[] = [
-  { platform: "github", href: socialHref("github") },
-  { platform: "x", href: socialHref("x"), handle: "hmziqrs" },
-  { platform: "linkedin", href: socialHref("linkedin") },
-  { platform: "reddit", href: socialHref("reddit"), footer: false },
-  { platform: "rss", href: "/rss.xml", label: "RSS" },
-];
+const xHref = socialHref("x");
+const xHandle = twitterHandle(xHref)?.slice(1);
+
+const authorSocials: Social[] = (
+  [
+    { platform: "github", href: socialHref("github") },
+    { platform: "x", href: xHref, ...(xHandle ? { handle: xHandle } : {}) },
+    { platform: "linkedin", href: socialHref("linkedin") },
+    { platform: "reddit", href: socialHref("reddit"), footer: false },
+  ] satisfies Social[]
+).filter((entry) => Boolean(entry.href));
+
+const socials: Social[] = [...authorSocials, { platform: "rss", href: "/rss.xml", label: "RSS" }];
 
 export default defineSite({
   // hmziq's identity (the "More from hmziq" row, maker line, signature, icon pack).
@@ -91,7 +99,7 @@ export default defineSite({
     name: siteConfig.author.name,
     href: siteConfig.author.url,
     symbol: "Hq",
-    socials: socials.filter((s) => s.platform !== "rss"),
+    socials: authorSocials,
   },
   topics: {
     label: categoryLabel,

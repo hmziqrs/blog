@@ -26,7 +26,7 @@ vendor/brand/      hmziq brand kit (git submodule, never edit here)
 
 ## Brand
 
-- The design system lives in `vendor/brand` (public git submodule). `@hmziq/brand-core` is a workspace dependency; `$brand/*` aliases `vendor/brand/packages/brand-astro/src`.
+- The design system lives in `vendor/brand` (public git submodule). `@hmziq/brand-core` and `@hmziq/brand-astro` are workspace dependencies; `#brand/*` maps to `@hmziq/brand-astro/*` via `apps/web/package.json` `imports`.
 - `bun install` runs brand-core's `prepare` (tsup) and builds `dist/`; it is gitignored upstream, so never copy it in.
 - Read `vendor/brand/BRAND.md` before any UI change. Tokens only: no daisyUI, no `base-*`, no hex, no numbered Tailwind palette.
 - Nothing sits above a page's `h1`: no small label, kicker, facts line or repeat of the page's name. Counts, dates and versions go in the lede or the body under it.
@@ -73,6 +73,5 @@ The `apps/api/` Hono Worker owns `/api/newsletter/*` endpoints. Astro dev proxie
 
 ## Tailwind v4 Rules
 
-- All config in CSS: `@import "tailwindcss"`, `@theme {}`, `@plugin`
+- All config in CSS: `@import "tailwindcss"`, `@theme {}`
 - No `tailwind.config` file. No `@astrojs/tailwind`
-- DaisyUI 5 loaded via `@plugin "daisyui"` in CSS

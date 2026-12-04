@@ -6,7 +6,7 @@ import { type ApiMeta, TagSchema } from "../../../utils/api-schemas";
 export const apiMeta = {
   operationId: "getTags",
   summary: "List tags",
-  description: "Returns all tags with post counts, sorted alphabetically.",
+  description: "Returns all tags with post counts, sorted by post count (descending).",
   tags: ["tags"],
   response: z.object({ tags: z.array(TagSchema) }),
 } satisfies ApiMeta;

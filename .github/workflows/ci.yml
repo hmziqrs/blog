@@ -36,8 +36,11 @@ jobs:
       - run: bun install
       - run: bun run lint
       - run: bun run fmt:check
+      - run: bun run check-types
+      - run: bun run check-types:scripts
       - run: bunx turbo -F web check
       - run: bun run test
+      - run: bun test scripts/__tests__
 
   detect:
     needs: qa
@@ -107,8 +110,8 @@ jobs:
           PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
 
   deploy-web-prod:
-    needs: [detect, deploy-staging]
-    if: always() && (needs.detect.outputs.release == 'true' || needs.detect.outputs.content == 'true' || inputs.deploy-web-prod)
+    needs: [qa, detect, deploy-staging]
+    if: !cancelled() && needs.qa.result == 'success' && (needs.deploy-staging.result == 'success' || needs.deploy-staging.result == 'skipped') && (needs.detect.outputs.release == 'true' || needs.detect.outputs.content == 'true' || inputs.deploy-web-prod)
     runs-on: ubuntu-latest
     environment: prod
     steps:
@@ -150,8 +153,8 @@ jobs:
           PUBLIC_FIREBASE_MEASUREMENT_ID: ${{ vars.PUBLIC_FIREBASE_MEASUREMENT_ID }}
 
   deploy-api-prod:
-    needs: [detect, deploy-staging]
-    if: always() && (needs.detect.outputs.release == 'true' || inputs.deploy-api-prod)
+    needs: [qa, detect, deploy-staging]
+    if: !cancelled() && needs.qa.result == 'success' && (needs.deploy-staging.result == 'success' || needs.deploy-staging.result == 'skipped') && (needs.detect.outputs.release == 'true' || inputs.deploy-api-prod)
     runs-on: ubuntu-latest
     environment: prod
     steps:

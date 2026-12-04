@@ -15,8 +15,7 @@ let originalTurnstile: string;
 beforeEach(() => {
   originalFetch = globalThis.fetch;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-    const url =
-      typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+    const url = input instanceof Request ? input.url : input.toString();
     if (url.includes("challenges.cloudflare.com/turnstile")) {
       return new Response(JSON.stringify({ success: true }), {
         headers: { "content-type": "application/json" },
@@ -52,11 +51,13 @@ describe("Complete end-to-end newsletter flow", () => {
       .bind("e2e-new@example.com")
       .run();
     await env.DB.prepare("DELETE FROM subscribers WHERE email LIKE 'e2e-%@example.com'").run();
-    // Clear KV rate-limit keys from previous test runs
-    const rlKeys = ["99.99.99.99", "100.100.100.100"];
-    for (const ip of rlKeys) {
-      await env.RATE_LIMIT_KV.delete(`rl:ip:${ip}`);
+    const subRlIps = ["99.99.99.99", "100.100.100.100", "192.168.1.1", "88.88.88.88"];
+    for (const ip of subRlIps) {
+      await env.RATE_LIMIT_KV.delete(`rl:sub:ip:${ip}`);
     }
+    await env.RATE_LIMIT_KV.delete("rl:unsub:ip:10.0.0.1");
+    await env.RATE_LIMIT_KV.delete("rl:email:e2e-new@example.com");
+    await env.RATE_LIMIT_KV.delete("rl:email:e2e-allowed@example.com");
     await env.RATE_LIMIT_KV.delete("rl:email:e2e-rl1@example.com");
     await env.RATE_LIMIT_KV.delete("rl:email:e2e-rl2@example.com");
     await env.RATE_LIMIT_KV.delete("rl:email:e2e-rl3@example.com");
@@ -133,7 +134,6 @@ describe("Complete end-to-end newsletter flow", () => {
     expect(msg.htmlBody).toBe("<p>This is the complete flow test</p>");
     expect(msg.subscriberId).toBe(subscriberId);
     expect(msg.subscriberEmail).toBe("e2e-new@example.com");
-    expect(msg.unsubscribeToken).toBe(unsubscribeToken);
 
     const sentEmails: { to: string; from: string; subject: string; html: string }[] = [];
     const originalSend = env.SEND_EMAIL.send;
@@ -209,7 +209,6 @@ describe("Complete end-to-end newsletter flow", () => {
     );
     expect(unsubRes.status).toBe(200);
 
-    // M6: soft-delete — row still exists with status='unsubscribed'
     const row = await env.DB.prepare("SELECT id, status FROM subscribers WHERE id = ?")
       .bind("e2e-unsub")
       .first<{ id: string; status: string }>();

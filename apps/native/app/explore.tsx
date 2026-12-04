@@ -14,7 +14,7 @@ export default function ExploreScreen() {
   const categories = useApi(() => getCategories());
   const insets = useSafeAreaInsets();
 
-  const isLoading = (tags.loading && !tags.data) || (categories.loading && !categories.data);
+  const isLoading = !tags.data && !categories.data && (tags.loading || categories.loading);
   const isRefreshing = tags.refreshing || categories.refreshing;
 
   const handleRefresh = () => {
@@ -31,9 +31,10 @@ export default function ExploreScreen() {
     );
   }
 
-  const hasError = (tags.error && !tags.data) || (categories.error && !categories.data);
+  const allFailed =
+    !tags.data && !categories.data && Boolean(tags.error) && Boolean(categories.error);
 
-  if (hasError) {
+  if (allFailed) {
     return (
       <View className="flex-1 bg-base-100">
         <AppHeader />
@@ -70,8 +71,13 @@ export default function ExploreScreen() {
                   : undefined
               }
             />
+            {tags.loading && !tags.data && (
+              <Text className="text-sm text-muted">Loading tags...</Text>
+            )}
             {tags.error && <Text className="mb-2 text-sm text-red-500">{tags.error}</Text>}
-            {tagCount === 0 && <Text className="text-sm text-muted">No tags yet.</Text>}
+            {!tags.loading && !tags.error && tagCount === 0 && (
+              <Text className="text-sm text-muted">No tags yet.</Text>
+            )}
             <View className="flex-row flex-wrap gap-3">
               {tags.data?.tags.map((t) => (
                 <TagBadge key={t.tag} tag={t.tag} count={t.count} size="lg" />
@@ -88,10 +94,15 @@ export default function ExploreScreen() {
                   : undefined
               }
             />
+            {categories.loading && !categories.data && (
+              <Text className="text-sm text-muted">Loading categories...</Text>
+            )}
             {categories.error && (
               <Text className="mb-2 text-sm text-red-500">{categories.error}</Text>
             )}
-            {categoryCount === 0 && <Text className="text-sm text-muted">No categories yet.</Text>}
+            {!categories.loading && !categories.error && categoryCount === 0 && (
+              <Text className="text-sm text-muted">No categories yet.</Text>
+            )}
             <View className="flex-row flex-wrap gap-3">
               {categories.data?.categories.map((c) => (
                 <CategoryBadge key={c.category} category={c.category} count={c.count} size="lg" />

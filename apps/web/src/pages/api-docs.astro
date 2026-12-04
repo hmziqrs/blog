@@ -5,35 +5,92 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 <BaseLayout rhythm="flush" head={{ title: pageTitle("API Docs"), noindex: true }}>
   <div id="scalar-api-reference"></div>
-  <script is:inline src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
-  <script is:inline>
-    // Scalar draws in the brand's tokens, so it follows the site's light/dark
-    // mode instead of keeping its own dark theme on a light page.
-    Scalar.createApiReference("#scalar-api-reference", {
-      url: "/api/openapi.json",
-      forceDarkModeState: document.documentElement.classList.contains("dark") ? "dark" : "light",
-      hideDarkModeToggle: true,
-      showDeveloperTools: "never",
-      withDefaultFonts: false,
-      proxyUrl: "https://proxy.scalar.com",
-      customCss: `
-        .light-mode, .dark-mode {
-          --scalar-background-1: var(--background);
-          --scalar-background-2: var(--card);
-          --scalar-background-3: var(--muted);
-          --scalar-background-accent: color-mix(in oklab, var(--primary) 12%, transparent);
-          --scalar-color-1: var(--foreground);
-          --scalar-color-2: var(--muted-foreground);
-          --scalar-color-3: var(--muted-foreground);
-          --scalar-color-accent: var(--primary-ink);
-          --scalar-border-color: var(--border);
-          --scalar-font: var(--font-sans);
-          --scalar-font-code: var(--font-mono);
-          --scalar-radius: calc(var(--radius) - 4px);
-          --scalar-radius-lg: var(--radius);
-        }
-      `,
+  <script>
+    const SCALAR_SRC = "https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.28.30";
+
+    type ScalarGlobal = {
+      createApiReference: (selector: string, config: Record<string, unknown>) => void;
+    };
+
+    function getScalar(): ScalarGlobal | undefined {
+      return (window as unknown as { Scalar?: ScalarGlobal }).Scalar;
+    }
+
+    function loadScalarScript(): Promise<void> {
+      if (getScalar()) return Promise.resolve();
+      const existing = document.querySelector<HTMLScriptElement>("script[data-scalar-cdn]");
+      if (existing) {
+        return new Promise((resolve, reject) => {
+          if (getScalar()) return resolve();
+          existing.addEventListener("load", () => resolve(), { once: true });
+          existing.addEventListener("error", () => reject(new Error("Failed to load Scalar")), {
+            once: true,
+          });
+        });
+      }
+
+      return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = SCALAR_SRC;
+        script.dataset.scalarCdn = "true";
+        script.addEventListener("load", () => resolve(), { once: true });
+        script.addEventListener("error", () => reject(new Error("Failed to load Scalar")), {
+          once: true,
+        });
+        document.head.appendChild(script);
+      });
+    }
+
+    async function mountScalar() {
+      const container = document.getElementById("scalar-api-reference");
+      if (!container || container.dataset.scalarMounted === "true") return;
+
+      try {
+        await loadScalarScript();
+      } catch {
+        return;
+      }
+
+      const Scalar = getScalar();
+      const target = document.getElementById("scalar-api-reference");
+      if (!Scalar || !target || target.dataset.scalarMounted === "true") return;
+
+      target.dataset.scalarMounted = "true";
+      // Scalar draws in the brand's tokens, so it follows the site's light/dark
+      // mode instead of keeping its own dark theme on a light page.
+      Scalar.createApiReference("#scalar-api-reference", {
+        url: "/api/openapi.json",
+        forceDarkModeState: document.documentElement.classList.contains("dark") ? "dark" : "light",
+        hideDarkModeToggle: true,
+        showDeveloperTools: "never",
+        withDefaultFonts: false,
+        proxyUrl: "https://proxy.scalar.com",
+        customCss: `
+          .light-mode, .dark-mode {
+            --scalar-background-1: var(--background);
+            --scalar-background-2: var(--card);
+            --scalar-background-3: var(--muted);
+            --scalar-background-accent: color-mix(in oklab, var(--primary) 12%, transparent);
+            --scalar-color-1: var(--foreground);
+            --scalar-color-2: var(--muted-foreground);
+            --scalar-color-3: var(--muted-foreground);
+            --scalar-color-accent: var(--primary-ink);
+            --scalar-border-color: var(--border);
+            --scalar-font: var(--font-sans);
+            --scalar-font-code: var(--font-mono);
+            --scalar-radius: calc(var(--radius) - 4px);
+            --scalar-radius-lg: var(--radius);
+          }
+        `,
+      });
+    }
+
+    document.addEventListener("astro:page-load", () => {
+      void mountScalar();
     });
+    if (document.readyState !== "loading") {
+      void mountScalar();
+    }
   </script>
 </BaseLayout>
 

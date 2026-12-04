@@ -3,14 +3,7 @@ import { siteConfig } from "../config/site";
 import { categoryLabel } from "./brand";
 import { collectSortedValues } from "./posts";
 
-/*
- * The link card text for every inner page: the page's own h1 and the lede
- * under it, the same words the page shows. Each page's card renders at
- * /og/page/<path>.png; PageLayout looks its page up here by path.
- *
- * The listing ledes repeat the sentences their pages build. Change one, change
- * the other.
- */
+// The listing ledes repeat the sentences their pages build. Change one, change the other.
 
 export type PageCard = { path: string; heading: string; lede?: string };
 

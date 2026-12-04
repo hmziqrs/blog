@@ -2,8 +2,6 @@ import type { APIRoute, GetStaticPaths } from "astro";
 import { renderPageCard } from "../../../utils/og-card";
 import { pageCards, type PageCard } from "../../../utils/page-cards";
 
-/* A 1200×630 link card for each inner page: its h1 and lede, with rings. */
-
 export const getStaticPaths = (async () =>
   (await pageCards()).map((card) => ({
     params: { page: card.path.replace(/^\/+/, "") },

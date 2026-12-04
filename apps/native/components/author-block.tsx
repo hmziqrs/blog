@@ -1,4 +1,5 @@
-import { Linking, Pressable, Text, View, Image } from "react-native";
+import { Image, Linking, Pressable, Text, View } from "react-native";
+import { SvgUri } from "react-native-svg";
 
 import { PageKicker } from "./page-kicker";
 import { triggerSelectionHaptic } from "@/lib/haptics";
@@ -19,16 +20,19 @@ export function AuthorBlock() {
   const socials = SITE.author.socials ?? [];
 
   const authorImage = isDark ? absoluteUrl("/author-dark.svg") : absoluteUrl("/author-light.svg");
+  const isSvgAvatar = authorImage.toLowerCase().split("?")[0].endsWith(".svg");
   const foreground = useThemeColor("foreground");
 
   return (
     <View className="flex-row flex-wrap items-center gap-5">
       <View className="flex-row items-center gap-3.5">
-        <Image
-          source={{ uri: authorImage }}
-          className="h-12 w-12 rounded-full ring-1 ring-base-content/10"
-          resizeMode="cover"
-        />
+        <View className="h-12 w-12 overflow-hidden rounded-full ring-1 ring-base-content/10">
+          {isSvgAvatar ? (
+            <SvgUri uri={authorImage} width={48} height={48} />
+          ) : (
+            <Image source={{ uri: authorImage }} className="h-full w-full" resizeMode="cover" />
+          )}
+        </View>
         <View className="min-w-0">
           <PageKicker>Written by</PageKicker>
           <Pressable

@@ -17,33 +17,10 @@ import { pageTitle, routes, siteConfig } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Turnstile from "../components/Turnstile.astro";
 import { newsletterMessages } from "../utils/newsletter";
-
-type OptionalPageEntry =
-  | { page: "about"; config: AboutPageConfig }
-  | { page: "contact"; config: ContactPageConfig }
-  | { page: "privacy"; config: LegalPageConfig }
-  | { page: "terms"; config: LegalPageConfig };
+import { getOptionalPagePaths, type OptionalPageEntry } from "../utils/optional-pages";
 
 export function getStaticPaths() {
-  const optionalPages: OptionalPageEntry[] = [];
-
-  if (siteConfig.pages.about) {
-    optionalPages.push({ page: "about", config: siteConfig.pages.about });
-  }
-  if (siteConfig.pages.contact) {
-    optionalPages.push({ page: "contact", config: siteConfig.pages.contact });
-  }
-  if (siteConfig.pages.privacy) {
-    optionalPages.push({ page: "privacy", config: siteConfig.pages.privacy });
-  }
-  if (siteConfig.pages.terms) {
-    optionalPages.push({ page: "terms", config: siteConfig.pages.terms });
-  }
-
-  return optionalPages.map(({ page, config }) => ({
-    params: { page },
-    props: { page, config },
-  }));
+  return getOptionalPagePaths();
 }
 
 const { page, config } = Astro.props as OptionalPageEntry;

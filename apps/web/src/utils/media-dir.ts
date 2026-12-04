@@ -1,19 +1,10 @@
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolveContentRoot } from "./content-dir";
 
 /**
- * Where post covers live: next to the Markdown files, outside `src`.
- * CONTENT_DIR wins; otherwise production builds read content/ and dev reads
- * content-staging/.
+ * CONTENT_DIR overrides. Otherwise production reads content/ and dev reads
+ * content-staging/, both next to the Markdown files.
  */
 export function mediaDir(): string {
-  const here = path.dirname(fileURLToPath(import.meta.url));
-  const repoRoot = path.resolve(here, "../../../..");
-  const envDir = process.env.CONTENT_DIR;
-  const contentRoot = envDir
-    ? path.isAbsolute(envDir)
-      ? envDir
-      : path.join(repoRoot, envDir)
-    : path.join(repoRoot, process.env.NODE_ENV === "production" ? "content" : "content-staging");
-  return path.join(contentRoot, "posts", "media");
+  return path.join(resolveContentRoot(), "posts", "media");
 }

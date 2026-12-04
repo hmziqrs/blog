@@ -1,6 +1,6 @@
+import type { ImageMetadata } from "astro";
 import { z } from "zod";
-
-// ---- Reusable component schemas ----
+import { normalizeCover } from "./cover-image";
 
 export const CoverSchema = z
   .object({
@@ -67,8 +67,6 @@ export const ReadmeSchema = z.object({
   content: z.string().describe("Raw markdown content"),
 });
 
-// ---- ApiMeta type ----
-
 export interface ApiMeta {
   operationId: string;
   summary: string;
@@ -78,4 +76,33 @@ export interface ApiMeta {
   parameters?: Record<string, z.ZodTypeAny>;
   /** Zod schema for the 200 response body */
   response: z.ZodTypeAny;
+}
+
+export interface SerializablePost {
+  id: string;
+  data: {
+    title: string;
+    description: string;
+    date: Date;
+    updated?: Date;
+    category: string;
+    tags: string[];
+    cover?: ImageMetadata | string;
+    cover_alt?: string;
+  };
+}
+
+export function serializePostSummary(post: SerializablePost): z.infer<typeof PostSummarySchema> {
+  const cover = normalizeCover(post.data.cover);
+  return {
+    id: post.id,
+    title: post.data.title,
+    description: post.data.description,
+    date: post.data.date.toISOString(),
+    updated: post.data.updated?.toISOString() ?? null,
+    category: post.data.category,
+    tags: post.data.tags,
+    cover: cover ? { src: cover.src, width: cover.width, height: cover.height } : null,
+    cover_alt: post.data.cover_alt ?? null,
+  };
 }

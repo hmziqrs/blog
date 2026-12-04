@@ -6,17 +6,9 @@ import { family } from "@hmziq/brand-core/family";
 import themeCss from "@hmziq/brand-core/theme.css?raw";
 import type { Ctx } from "$brand-assets/social/source/parts.ts";
 import { settings, sizes } from "$brand-assets/social/source/settings.ts";
+import { extractMediaSubpath } from "./cover-image";
 import { mediaDir } from "./media-dir";
 import { signedCard, type SignedCard } from "$brand-assets/social/source/signed.ts";
-
-/*
- * Link cards, rendered at build time on the brand's signed card: wordmark
- * top left, date top right, address bottom left, mark bottom right. A post
- * with a cover shows the cover sharp on the right, melting into a frosted
- * copy under the title. Every other page gets the hero rings on the right,
- * seeded by its title (the home card by the site's name, like the home
- * hero). Only words the page already shows.
- */
 
 declare const BRAND_FONTS_DIR: string;
 
@@ -35,14 +27,13 @@ const find = (id: string) => {
 };
 const blog = find("blog");
 const site: SignedCard["site"] = {
-  // The wordmark is set lowercase, as on the site.
   name: blog.name.toLowerCase(),
   byline: `by ${find("hmziq").name}`,
   symbol: blog.symbol,
   host: new URL(blog.href).host,
 };
 
-/** The home card, at og:image size or X's 16:9. */
+/** `kind` picks the card size: og:image or X's 16:9. */
 export function renderSiteCard(
   kind: "og" | "x",
   title: string,
@@ -53,7 +44,6 @@ export function renderSiteCard(
   return signedCard(ctx, page, { width, height, site, title, accent: true, lede, rings: seed });
 }
 
-/** An inner page: its h1 and lede, rings seeded by the h1. */
 export function renderPageCard(
   heading: string,
   lede: string | undefined,
@@ -75,29 +65,36 @@ const coverTypes: Record<string, string> = {
   ".png": "image/png",
 };
 
-/** A post's cover file, when it is one the card can draw (JPEG or PNG). */
+/** Only JPEG and PNG covers can be drawn on the card. */
 export function coverFile(
   cover: unknown,
   dir = mediaDir(),
 ): { data: Uint8Array; mime: string } | undefined {
-  // A cover the content layer imported carries its file as a hidden fsPath;
-  // one written as a plain "./media/…" string lives in the media folder.
+  // An imported cover carries its file as a hidden fsPath; a plain "./media/…"
+  // string lives in the media folder.
   const imported =
     typeof cover === "object" && cover !== null
       ? (cover as { fsPath?: unknown }).fsPath
       : undefined;
-  const file =
-    typeof imported === "string"
-      ? imported
-      : typeof cover === "string" && (cover.startsWith("./") || cover.startsWith("../"))
-        ? path.join(dir, path.basename(cover))
-        : undefined;
+  let file: string | undefined;
+  if (typeof imported === "string") {
+    file = imported;
+  } else if (typeof cover === "string") {
+    const subpath = extractMediaSubpath(cover);
+    if (subpath) {
+      const base = path.resolve(dir);
+      const resolved = path.resolve(base, subpath);
+      const rel = path.relative(base, resolved);
+      if (rel && !rel.startsWith("..") && !path.isAbsolute(rel)) {
+        file = resolved;
+      }
+    }
+  }
   const mime = file ? coverTypes[path.extname(file).toLowerCase()] : undefined;
   if (!file || !mime || !fs.existsSync(file)) return undefined;
   return { data: fs.readFileSync(file), mime };
 }
 
-/** A post: its title and date, on its cover when it has one, on rings otherwise. */
 export function renderPostCard(
   title: string,
   date: string,

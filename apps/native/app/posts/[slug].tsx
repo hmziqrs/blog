@@ -19,6 +19,49 @@ import { extractHeadings } from "@/lib/markdown";
 import { getRelatedPosts } from "@/lib/related-posts";
 import { postUrl, SITE } from "@/lib/site";
 
+function handleMarkdownLink(url: string, appRouter: typeof router) {
+  const resolved =
+    url.startsWith("http://") || url.startsWith("https://")
+      ? url
+      : new URL(url, SITE.url).toString();
+
+  try {
+    const parsed = new URL(resolved);
+    const siteHost = new URL(SITE.url).host;
+    if (parsed.host === siteHost) {
+      const path = parsed.pathname;
+      const postMatch = path.match(/^\/posts\/(.+)$/);
+      if (postMatch) {
+        appRouter.push(`/posts/${postMatch[1]}`);
+        return false;
+      }
+      const tagMatch = path.match(/^\/tags\/(.+)$/);
+      if (tagMatch) {
+        appRouter.push(`/tags/${tagMatch[1]}`);
+        return false;
+      }
+      const catMatch = path.match(/^\/category\/(.+)$/);
+      if (catMatch) {
+        appRouter.push(`/category/${catMatch[1]}`);
+        return false;
+      }
+      if (["/explore", "/about", "/contact", "/privacy", "/terms"].includes(path)) {
+        appRouter.push(path as never);
+        return false;
+      }
+      if (path === "/" || path === "") {
+        appRouter.push("/");
+        return false;
+      }
+    }
+  } catch {
+    /* fall through */
+  }
+
+  Linking.openURL(resolved).catch(() => {});
+  return false;
+}
+
 export default function PostDetailScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const { data: post, loading, error, refetch } = useApi(() => getPost(slug!), [slug]);
@@ -115,56 +158,12 @@ export default function PostDetailScreen() {
     link: { color: link },
   };
 
-  function handleMarkdownLink(url: string) {
-    const resolved =
-      url.startsWith("http://") || url.startsWith("https://")
-        ? url
-        : new URL(url, SITE.url).toString();
-
-    try {
-      const parsed = new URL(resolved);
-      const siteHost = new URL(SITE.url).host;
-      if (parsed.host === siteHost) {
-        const path = parsed.pathname;
-        const postMatch = path.match(/^\/posts\/(.+)$/);
-        if (postMatch) {
-          router.push(`/posts/${postMatch[1]}`);
-          return false;
-        }
-        const tagMatch = path.match(/^\/tags\/(.+)$/);
-        if (tagMatch) {
-          router.push(`/tags/${tagMatch[1]}`);
-          return false;
-        }
-        const catMatch = path.match(/^\/category\/(.+)$/);
-        if (catMatch) {
-          router.push(`/category/${catMatch[1]}`);
-          return false;
-        }
-        if (["/explore", "/about", "/contact", "/privacy", "/terms"].includes(path)) {
-          router.push(path as any);
-          return false;
-        }
-        if (path === "/" || path === "") {
-          router.push("/");
-          return false;
-        }
-      }
-    } catch {
-      /* fall through */
-    }
-
-    Linking.openURL(resolved).catch(() => {});
-    return false;
-  }
-
   return (
     <Container isScrollable={false}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
       >
-        {/* Post header */}
         <View className="px-4 pt-2">
           <View className="flex-row items-center gap-2">
             <CategoryBadge category={post.category} />
@@ -187,28 +186,30 @@ export default function PostDetailScreen() {
           )}
         </View>
 
-        {/* Cover image */}
         {post.cover && (
           <View className="mt-5 mx-4 overflow-hidden rounded-2xl bg-base-200">
             <Image
-              source={{ uri: post.cover }}
+              source={{ uri: post.cover.src }}
               alt={post.cover_alt ?? post.title}
-              className="h-auto w-full"
-              style={{ minHeight: 180 }}
+              className="w-full"
+              style={{
+                aspectRatio:
+                  post.cover.width && post.cover.height
+                    ? post.cover.width / post.cover.height
+                    : 16 / 9,
+              }}
               resizeMode="cover"
             />
           </View>
         )}
 
-        {/* Body */}
         <View className="px-4 pt-6">
           <TableOfContents headings={headings} />
-          <Markdown onLinkPress={handleMarkdownLink} style={markdownStyles}>
+          <Markdown onLinkPress={(url) => handleMarkdownLink(url, router)} style={markdownStyles}>
             {post.body ?? ""}
           </Markdown>
         </View>
 
-        {/* Bottom section */}
         <View className="px-4 pt-6">
           <RelatedPosts posts={related} />
           <View className="mt-8 mb-6 h-px bg-base-content/6" />

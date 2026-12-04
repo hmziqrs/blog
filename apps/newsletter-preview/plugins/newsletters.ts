@@ -35,5 +35,24 @@ export function newslettersPlugin(): Plugin {
         return `export const newsletters = ${JSON.stringify(newsletters)}`;
       }
     },
+    configureServer(server) {
+      server.watcher.add(NEWSLETTERS_DIR);
+
+      const handleChange = (filePath: string) => {
+        const resolved = path.resolve(filePath);
+        if (!resolved.startsWith(`${NEWSLETTERS_DIR}${path.sep}`) || !resolved.endsWith(".md")) {
+          return;
+        }
+        const mod = server.moduleGraph.getModuleById(resolvedVirtualModuleId);
+        if (mod) {
+          server.moduleGraph.invalidateModule(mod);
+        }
+        server.ws.send({ type: "full-reload" });
+      };
+
+      server.watcher.on("add", handleChange);
+      server.watcher.on("change", handleChange);
+      server.watcher.on("unlink", handleChange);
+    },
   };
 }

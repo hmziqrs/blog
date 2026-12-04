@@ -1,4 +1,3 @@
--- Subscribers table
 CREATE TABLE IF NOT EXISTS subscribers (
   id TEXT PRIMARY KEY,
   email TEXT UNIQUE NOT NULL,
@@ -12,7 +11,6 @@ CREATE INDEX IF NOT EXISTS idx_email ON subscribers(email);
 CREATE INDEX IF NOT EXISTS idx_subscribers_status ON subscribers(status);
 CREATE INDEX IF NOT EXISTS idx_subscribers_token_hash ON subscribers(unsubscribe_token_hash);
 
--- Posts table (slug validation for /send)
 CREATE TABLE IF NOT EXISTS posts (
   slug TEXT PRIMARY KEY,
   title TEXT NOT NULL,
@@ -20,7 +18,6 @@ CREATE TABLE IF NOT EXISTS posts (
   published_at TEXT DEFAULT (datetime('now'))
 );
 
--- Newsletter tracking table
 CREATE TABLE IF NOT EXISTS newsletter_sent (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   post_slug TEXT UNIQUE NOT NULL,
@@ -29,7 +26,6 @@ CREATE TABLE IF NOT EXISTS newsletter_sent (
 
 CREATE INDEX IF NOT EXISTS idx_post_slug ON newsletter_sent(post_slug);
 
--- Newsletter deliveries table
 CREATE TABLE IF NOT EXISTS newsletter_deliveries (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   post_slug TEXT NOT NULL,
@@ -43,7 +39,6 @@ CREATE TABLE IF NOT EXISTS newsletter_deliveries (
 CREATE INDEX IF NOT EXISTS idx_deliveries_post_slug ON newsletter_deliveries(post_slug);
 CREATE INDEX IF NOT EXISTS idx_deliveries_subscriber ON newsletter_deliveries(subscriber_id);
 
--- Blacklist table
 CREATE TABLE IF NOT EXISTS blacklist (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   email TEXT UNIQUE NOT NULL,
@@ -53,7 +48,6 @@ CREATE TABLE IF NOT EXISTS blacklist (
 
 CREATE INDEX IF NOT EXISTS idx_blacklist_email ON blacklist(email);
 
--- Media table
 CREATE TABLE IF NOT EXISTS media (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   local_path TEXT NOT NULL UNIQUE,

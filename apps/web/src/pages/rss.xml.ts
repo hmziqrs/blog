@@ -3,6 +3,19 @@ import { getCollection } from "astro:content";
 import type { APIRoute } from "astro";
 import { routes, siteConfig, toAbsoluteUrl } from "../config/site";
 
+function escapeXml(str: string): string {
+  return str
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
+}
+
+function escapeCdata(str: string): string {
+  return str.replaceAll("]]>", "]]]]><![CDATA[>");
+}
+
 export const GET: APIRoute = async (context) => {
   if (!context.site) throw new Error("site must be set in astro.config.ts");
 
@@ -22,9 +35,9 @@ export const GET: APIRoute = async (context) => {
       title: post.data.title,
       description: post.data.description,
       pubDate: post.data.date,
-      link: toAbsoluteUrl(siteConfig.publicSiteUrl, `${routes.post(post.id)}/`),
-      customData: `<dc:creator>${siteConfig.author.name}</dc:creator><content:encoded><![CDATA[${post.data.description ?? ""}]]></content:encoded>`,
+      link: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.post(post.id)),
+      customData: `<dc:creator>${escapeXml(siteConfig.author.name)}</dc:creator><content:encoded><![CDATA[${escapeCdata(post.data.description ?? "")}]]></content:encoded>`,
     })),
-    customData: `<language>en-us</language><atom:link href="${toAbsoluteUrl(siteConfig.publicSiteUrl, routes.rss)}" rel="self" type="application/rss+xml" /><image><url>${toAbsoluteUrl(siteConfig.publicSiteUrl, routes.logo)}</url><title>${siteConfig.name}</title><link>${siteConfig.publicSiteUrl}</link></image>`,
+    customData: `<language>en-us</language><atom:link href="${toAbsoluteUrl(siteConfig.publicSiteUrl, routes.rss)}" rel="self" type="application/rss+xml" /><image><url>${toAbsoluteUrl(siteConfig.publicSiteUrl, routes.logo)}</url><title>${escapeXml(siteConfig.name)}</title><link>${siteConfig.publicSiteUrl}</link></image>`,
   });
 };

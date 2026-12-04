@@ -1,5 +1,4 @@
-import { initializeApp } from "@firebase/app";
-import { getAnalytics } from "@firebase/analytics";
+import type { Analytics } from "@firebase/analytics";
 import { onConsent } from "@hmziq/brand-core/consent";
 
 const firebaseConfig = {
@@ -12,15 +11,41 @@ const firebaseConfig = {
   measurementId: import.meta.env.PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
 
-const app = initializeApp(firebaseConfig);
+export let analytics: Analytics | undefined;
+let logEventFn: typeof import("@firebase/analytics").logEvent | undefined;
+let initPromise: Promise<void> | undefined;
 
-export let analytics: ReturnType<typeof getAnalytics> | undefined;
-
-export function initAnalytics() {
+export async function initAnalytics() {
   if (typeof window === "undefined" || analytics) return;
-  analytics = getAnalytics(app);
+  if (initPromise) return initPromise;
+
+  initPromise = (async () => {
+    const [{ initializeApp }, { getAnalytics, logEvent }] = await Promise.all([
+      import("@firebase/app"),
+      import("@firebase/analytics"),
+    ]);
+    const app = initializeApp(firebaseConfig);
+    analytics = getAnalytics(app);
+    logEventFn = logEvent;
+  })().catch(() => {
+    initPromise = undefined;
+  });
+
+  return initPromise;
+}
+
+export function logAnalyticsEvent(name: string, params?: Record<string, unknown>) {
+  if (analytics && logEventFn) {
+    logEventFn(analytics, name, params);
+    return;
+  }
+  if (initPromise) {
+    void initPromise.then(() => {
+      if (analytics && logEventFn) logEventFn(analytics, name, params);
+    });
+  }
 }
 
 // Analytics starts only once the visitor allows it in the consent banner
 // (now, if they already did, or the moment they choose).
-if (typeof window !== "undefined") onConsent("analytics", initAnalytics);
+if (typeof window !== "undefined") onConsent("analytics", () => void initAnalytics());

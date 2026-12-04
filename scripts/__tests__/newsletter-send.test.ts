@@ -2,7 +2,8 @@ import { describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { parseNewsletterIssue, listNewsletterIssues } from "../newsletter-utils.ts";
+import { escapeAttr, parseNewsletterIssue, listNewsletterIssues } from "../newsletter-utils.ts";
+import { siteConfig } from "../../site.config.ts";
 
 function withTempIssue(filename: string, content: string, fn: (dir: string) => void) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "blog-nl-test-"));
@@ -80,18 +81,58 @@ describe("parseNewsletterIssue", () => {
     );
   });
 
-  test("parses posts list and appends featured posts section", () => {
+  test("parses posts list and appends featured posts section with absolute URLs", () => {
+    const prevSiteUrl = process.env.SITE_URL;
+    delete process.env.SITE_URL;
+    try {
+      withTempIssue(
+        "with-posts.md",
+        `---\ntitle: "Digest"\ndate: "2026-05-02"\nposts:\n  - "my-first-post"\n  - "another-post"\n---\n\nCheck these out.`,
+        (dir) => {
+          const issue = parseNewsletterIssue("with-posts", dir);
+          expect(issue!.posts).toEqual(["my-first-post", "another-post"]);
+          expect(issue!.htmlBody).toContain("Featured Posts");
+          const expectedBase = siteConfig.siteUrl.replace(/\/+$/, "");
+          expect(issue!.htmlBody).toContain(`href="${expectedBase}/posts/my-first-post"`);
+          expect(issue!.htmlBody).toContain(`href="${expectedBase}/posts/another-post"`);
+        },
+      );
+    } finally {
+      if (prevSiteUrl !== undefined) process.env.SITE_URL = prevSiteUrl;
+    }
+  });
+
+  test("uses custom siteUrl and trims trailing slashes for featured posts", () => {
     withTempIssue(
-      "with-posts.md",
-      `---\ntitle: "Digest"\ndate: "2026-05-02"\nposts:\n  - "my-first-post"\n  - "another-post"\n---\n\nCheck these out.`,
+      "custom-site-url.md",
+      `---\ntitle: "Digest"\ndate: "2026-05-02"\nposts:\n  - "hello-world"\n---\n\nBody.`,
       (dir) => {
-        const issue = parseNewsletterIssue("with-posts", dir);
-        expect(issue!.posts).toEqual(["my-first-post", "another-post"]);
-        expect(issue!.htmlBody).toContain("Featured Posts");
-        expect(issue!.htmlBody).toContain("/posts/my-first-post");
-        expect(issue!.htmlBody).toContain("/posts/another-post");
+        const issue = parseNewsletterIssue(
+          "custom-site-url",
+          dir,
+          "https://staging.example.com///",
+        );
+        expect(issue!.htmlBody).toContain('href="https://staging.example.com/posts/hello-world"');
       },
     );
+  });
+
+  test("falls back to process.env.SITE_URL for featured posts", () => {
+    const prevSiteUrl = process.env.SITE_URL;
+    process.env.SITE_URL = "https://env.example.com/";
+    try {
+      withTempIssue(
+        "env-site-url.md",
+        `---\ntitle: "Digest"\ndate: "2026-05-02"\nposts:\n  - "env-post"\n---\n\nBody.`,
+        (dir) => {
+          const issue = parseNewsletterIssue("env-site-url", dir);
+          expect(issue!.htmlBody).toContain('href="https://env.example.com/posts/env-post"');
+        },
+      );
+    } finally {
+      if (prevSiteUrl === undefined) delete process.env.SITE_URL;
+      else process.env.SITE_URL = prevSiteUrl;
+    }
   });
 
   test("defaults posts to empty array when missing", () => {
@@ -147,5 +188,11 @@ describe("listNewsletterIssues", () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("escapeAttr", () => {
+  test("escapes HTML attribute metacharacters including quotes", () => {
+    expect(escapeAttr(`a&b<c>d"e'f`)).toBe("a&amp;b&lt;c&gt;d&quot;e&#39;f");
   });
 });

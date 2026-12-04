@@ -1,0 +1,30 @@
+import type { AboutPageConfig, ContactPageConfig, LegalPageConfig } from "@blog/site";
+import { siteConfig } from "../config/site";
+
+export type OptionalPageEntry =
+  | { page: "about"; config: AboutPageConfig }
+  | { page: "contact"; config: ContactPageConfig }
+  | { page: "privacy"; config: LegalPageConfig }
+  | { page: "terms"; config: LegalPageConfig };
+
+export function getOptionalPagePaths() {
+  const optionalPages: OptionalPageEntry[] = [];
+
+  if (siteConfig.pages.about) {
+    optionalPages.push({ page: "about", config: siteConfig.pages.about });
+  }
+  if (siteConfig.pages.contact) {
+    optionalPages.push({ page: "contact", config: siteConfig.pages.contact });
+  }
+  if (siteConfig.pages.privacy) {
+    optionalPages.push({ page: "privacy", config: siteConfig.pages.privacy });
+  }
+  if (siteConfig.pages.terms) {
+    optionalPages.push({ page: "terms", config: siteConfig.pages.terms });
+  }
+
+  return optionalPages.map(({ page, config }) => ({
+    params: { page },
+    props: { page, config },
+  }));
+}

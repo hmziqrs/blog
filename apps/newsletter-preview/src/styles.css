@@ -20,7 +20,6 @@ body {
   color: var(--color-text-primary);
 }
 
-/* Device frame chrome styles */
 .phone-frame {
   border: 12px solid #1e293b;
   border-radius: 36px;
@@ -65,7 +64,6 @@ body {
   border-radius: 50%;
 }
 
-/* Scrollbar styling */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

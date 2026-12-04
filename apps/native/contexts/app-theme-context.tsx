@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo } from "react";
 import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
 import { Uniwind, useUniwind } from "uniwind";
 
 type ThemeName = "light" | "dark";
@@ -17,6 +18,16 @@ type AppThemeContextType = {
 const AppThemeContext = createContext<AppThemeContextType | undefined>(undefined);
 
 function persistTheme(theme: ThemeName) {
+  if (Platform.OS === "web") {
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem(THEME_STORAGE_KEY, theme);
+      }
+    } catch {
+      /* ignore storage errors on web */
+    }
+    return;
+  }
   SecureStore.setItemAsync(THEME_STORAGE_KEY, theme).catch(() => {});
 }
 
@@ -24,13 +35,33 @@ export const AppThemeProvider = ({ children }: { children: React.ReactNode }) =>
   const { theme } = useUniwind();
 
   useEffect(() => {
-    SecureStore.getItemAsync(THEME_STORAGE_KEY).then((saved) => {
-      if (saved === "light" || saved === "dark") {
-        Uniwind.setTheme(saved);
-      } else {
-        Uniwind.setTheme("dark");
+    if (Platform.OS === "web") {
+      let saved: string | null = null;
+      try {
+        if (typeof localStorage !== "undefined") {
+          saved = localStorage.getItem(THEME_STORAGE_KEY);
+        }
+      } catch {
+        /* ignore storage errors on web */
       }
-    });
+      Uniwind.setTheme(saved === "light" || saved === "dark" ? saved : "dark");
+      return;
+    }
+
+    let active = true;
+    SecureStore.getItemAsync(THEME_STORAGE_KEY)
+      .then((saved) => {
+        if (!active) return;
+        Uniwind.setTheme(saved === "light" || saved === "dark" ? saved : "dark");
+      })
+      .catch(() => {
+        if (!active) return;
+        Uniwind.setTheme("dark");
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const isLight = useMemo(() => theme === "light", [theme]);

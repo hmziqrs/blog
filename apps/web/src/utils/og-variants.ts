@@ -1,4 +1,3 @@
-/* The link card variants the dev-only /og-lab page draws. */
 export const variants = [
   "signed",
   "quiet",
@@ -15,13 +14,7 @@ export const variants = [
 ] as const;
 export type Variant = (typeof variants)[number];
 
-/*
- * The cards the dev-only /og-cards page draws on the signed template. A post
- * card names how the cover joins the card; a page card names the page and
- * its art.
- */
 export const postCards = {
-  // P5 and its family: the cover blurred under frosted glass.
   frosted: { layout: "frosted" },
   "frosted-clear": { layout: "frosted", frost: { fill: "26%", blur: "18px" } },
   "frosted-deep": { layout: "frosted", frost: { fill: "62%", blur: "48px" } },
@@ -31,7 +24,6 @@ export const postCards = {
   "frosted-detail": { layout: "frosted", frost: { zoom: 1.8, focus: "70% 40%" } },
   "frosted-window": { layout: "frosted-window" },
   "frosted-inset": { layout: "frosted-inset" },
-  // Sharp on the right, frosted and fading out on the left.
   fade: { layout: "fade", fade: { from: 38, to: 68, kind: "frost" } },
   "fade-wide": { layout: "fade", fade: { from: 50, to: 80, kind: "frost" } },
   "fade-short": { layout: "fade", fade: { from: 28, to: 55, kind: "frost" } },
@@ -42,7 +34,6 @@ export const postCards = {
     frost: { variant: "smoke", fill: "60%", blur: "36px" },
     fade: { from: 38, to: 70, kind: "frost" },
   },
-  // The earlier ones, kept to compare.
   "inset-right": { layout: "inset-right" },
   "bleed-right": { layout: "bleed-right" },
 } as const;

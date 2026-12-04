@@ -6,7 +6,6 @@ function getKeyMaterial(secret: string): string {
 
 /**
  * Derive a deterministic unsubscribe token from a secret and subscriber ID.
- * Uses HMAC-SHA256 for cryptographically secure derivation.
  */
 export async function deriveUnsubscribeToken(
   secret: string,
@@ -26,9 +25,6 @@ export async function deriveUnsubscribeToken(
     .slice(0, 32);
 }
 
-/**
- * Compute SHA-256 hash of a token for DB storage/lookup.
- */
 export async function hashToken(token: string): Promise<string> {
   const encoder = new TextEncoder();
   const buf = await crypto.subtle.digest("SHA-256", encoder.encode(token));
