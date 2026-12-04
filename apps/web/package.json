@@ -59,7 +59,8 @@
         "src/pages/og-x.png.ts",
         "src/utils/og-card.ts",
         "src/utils/og-variants.ts",
-        "src/utils/page-cards.ts"
+        "src/utils/page-cards.ts",
+        "dist/vespervale/**"
       ]
     }
   }
