@@ -51,9 +51,9 @@ const collectionSchema = {
                   <li>
                     <a
                       href={siteConfig.routes.tag(name)}
-                      class={`group flex items-baseline justify-between gap-4 border-b border-border/70 py-2.5 ${focusRing}`}
+                      class={`group flex items-baseline justify-between gap-4 border-b border-border/70 py-3 ${focusRing}`}
                     >
-                      <span class="flex min-w-0 items-baseline gap-2.5 text-[0.9375rem] text-foreground transition-colors group-hover:text-primary">
+                      <span class="flex min-w-0 items-baseline gap-2 text-base text-foreground transition-colors group-hover:text-primary">
                         <Marker class="text-muted-foreground transition-colors group-hover:text-primary" />
                         <span class="truncate">{site.tagLabel(name)}</span>
                       </span>

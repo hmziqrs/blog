@@ -137,8 +137,8 @@ const sectionTitle = cn(recipes.type.section, "text-foreground");
               <div class="mt-6 divide-y divide-border border-y border-border">
                 {principles.map((principle) => (
                   <div class="grid gap-2 py-6 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:gap-8">
-                    <h3 class={cn("flex items-start gap-3", recipes.type.item)}>
-                      <Marker class="mt-[0.55rem] text-primary" />
+                    <h3 class={cn("flex items-center gap-3", recipes.type.item)}>
+                      <Marker class="text-primary" />
                       {principle.title}
                     </h3>
                     <p class={recipes.type.small}>{principle.body}</p>
