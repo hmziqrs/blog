@@ -32,6 +32,8 @@ vendor/brand/      hmziq brand kit (git submodule, never edit here)
 - Nothing sits above a page's `h1`: no small label, kicker, facts line or repeat of the page's name. Counts, dates and versions go in the lede or the body under it.
 - Dark is the default (`<html class="dark">`); light mode must work. Nothing moves on hover/press/focus; feedback is color only.
 - Containers: one page-level `Container size="wide"` (`max-w-[82rem] px-6`) per section, aligned to the header/footer. Reading text gets `max-w-[46rem]` on the text element, never on the page wrapper. Legal/contents pages use `lg:grid-cols-[12rem_minmax(0,46rem)] lg:gap-x-16`. Never nest containers.
+- Full-page embeds inside `BaseLayout` (e.g. `/api-docs`) must use `min-height` rather than fixed `height: 100vh` so `SiteFooter` never overlaps overflowing content.
+- Visually verify layout, spacing, typography weights, and dark/light modes across desktop and mobile after UI changes.
 - Update the brand with `git submodule update --remote vendor/brand`, then re-run `bun install`. CI checkouts use `submodules: recursive`.
 
 ## Commands
