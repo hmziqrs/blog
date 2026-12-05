@@ -1,0 +1,48 @@
+---
+/*
+ * A centered icon, title, lede and actions for a page-state panel (working,
+ * done, failed). The kit dropped its Astro app layer, so this lives here.
+ */
+import type { HTMLAttributes } from "astro/types";
+import { Inbox } from "@lucide/astro";
+import { cn } from "#brand/utils.ts";
+import IconTile from "#brand/components/icon-tile.astro";
+import type { AstroPiece } from "#brand/utils.ts";
+
+interface Props extends Omit<HTMLAttributes<"div">, "title"> {
+  icon?: AstroPiece;
+  title: string;
+  as?: "h2" | "h3" | "p";
+  lede?: string;
+}
+
+const { icon, title, as: Title = "h2", lede, class: className, ...rest } = Astro.props;
+const Art = icon ?? Inbox;
+---
+
+<div data-slot="status-panel" class={cn("flex w-full min-w-0 flex-col items-center justify-center gap-3 py-10 text-center", className)} {...rest}>
+  <IconTile>
+    <Art class="lucide" />
+  </IconTile>
+  <div class="flex min-w-0 max-w-sm flex-col gap-2">
+    <Title class="text-base font-medium">{title}</Title>
+    {
+      lede ? (
+        <p class="text-sm/relaxed text-muted-foreground">{lede}</p>
+      ) : (
+        Astro.slots.has("lede") && (
+          <p class="text-sm/relaxed text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4">
+            <slot name="lede" />
+          </p>
+        )
+      )
+    }
+    {
+      Astro.slots.has("actions") && (
+        <div class="mt-2 flex flex-wrap justify-center gap-2">
+          <slot name="actions" />
+        </div>
+      )
+    }
+  </div>
+</div>

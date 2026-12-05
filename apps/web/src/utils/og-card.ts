@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import { color, readTheme, svgPaint } from "@hmziq/brand-core/color";
-import { family } from "@hmziq/brand-core/family";
+import { hmziqSites } from "@hmziq/brand-core/presets/hmziq";
 import themeCss from "@hmziq/brand-core/theme.css?raw";
 import type { Ctx } from "$brand-assets/social/source/parts.ts";
 import { settings, sizes } from "$brand-assets/social/source/settings.ts";
@@ -21,7 +21,7 @@ const ctx: Ctx = {
 const page = readTheme(themeCss).dark;
 
 const find = (id: string) => {
-  const entry = family.find((site) => site.id === id);
+  const entry = hmziqSites.find((site) => site.id === id);
   if (!entry) throw new Error(`The brand kit's site list has no ${id} entry`);
   return entry;
 };

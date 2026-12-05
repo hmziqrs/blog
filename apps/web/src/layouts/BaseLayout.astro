@@ -5,6 +5,7 @@
  * small print, and the analytics consent banner when Firebase is set up.
  */
 import { getCollection } from "astro:content";
+import { ClientRouter } from "astro:transitions";
 import SiteLayout, { type Props as SiteLayoutProps } from "#brand/blocks/site/site-layout.astro";
 import ConsentBanner from "#brand/components/consent-banner.astro";
 import { focusRing } from "@hmziq/brand-core/recipes";
@@ -28,7 +29,7 @@ const legalLink = `text-foreground transition-colors hover:text-primary rounded-
 ---
 
 <SiteLayout
-  head={{ clientRouter: true, ...head, ...(image ? { image } : {}) }}
+  head={{ ...head, ...(image ? { image } : {}) }}
   rhythm={rhythm}
   nav={{ sticky: true, ...nav }}
   footer={footer}
@@ -36,6 +37,7 @@ const legalLink = `text-foreground transition-colors hover:text-primary rounded-
   <Fragment slot="head">
     <meta name="generator" content={Astro.generator} />
     <meta name="yandex-verification" content="2c30efbb908a334d" />
+    <ClientRouter />
     {
       hasMeasurementId && (
         <script is:inline>

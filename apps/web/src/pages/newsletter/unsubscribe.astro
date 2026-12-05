@@ -6,7 +6,7 @@
 import { CircleCheck, Mail, OctagonAlert } from "@lucide/astro";
 import SitePage from "#brand/blocks/site/site-page.astro";
 import ButtonLink from "#brand/blocks/site/button-link.astro";
-import EmptyState from "#brand/blocks/app/states/empty-state.astro";
+import StatusPanel from "../../components/StatusPanel.astro";
 import { focusRing } from "@hmziq/brand-core/recipes";
 import { site } from "#brand/site.ts";
 import { pageTitle } from "../../config/site";
@@ -21,31 +21,31 @@ const panel = "rounded-xl border border-border px-6 sm:px-8";
   <SitePage title="Unsubscribe" lede={description}>
     <div class="max-w-lg" aria-live="polite">
       <div id="loading" class={panel}>
-        <EmptyState as="h2" size="section" icon={Mail} title="Unsubscribing…">
+        <StatusPanel icon={Mail} title="Unsubscribing…">
           <Fragment slot="lede">
             Processing your request. This won't take long. You will stop receiving newsletter emails. <a href={site.link("/newsletter")} class={`rounded-sm ${focusRing}`}>Re-subscribe anytime</a>.
           </Fragment>
-        </EmptyState>
+        </StatusPanel>
       </div>
 
       <div id="success" class={panel} hidden>
-        <EmptyState as="h2" size="section" icon={CircleCheck} title="Successfully Unsubscribed" lede="You've been removed from the newsletter. Sorry to see you go.">
+        <StatusPanel icon={CircleCheck} title="Successfully Unsubscribed" lede="You've been removed from the newsletter. Sorry to see you go.">
           <Fragment slot="actions">
             <ButtonLink href={site.link("/")} size="sm">Back to blog</ButtonLink>
             <ButtonLink href={site.link("/contact")} size="sm" variant="outline">Contact us</ButtonLink>
           </Fragment>
-        </EmptyState>
+        </StatusPanel>
       </div>
 
       <div id="error" class={panel} hidden>
-        <EmptyState as="h2" size="section" icon={OctagonAlert} title="Unsubscribe failed">
+        <StatusPanel icon={OctagonAlert} title="Unsubscribe failed">
           <span slot="lede" id="error-msg" class="text-destructive"></span>
           <Fragment slot="actions">
             <ButtonLink href={site.link("/")} size="sm" variant="outline">Back to blog</ButtonLink>
             <ButtonLink href={site.link("/contact")} size="sm" variant="outline">Contact support</ButtonLink>
             <ButtonLink href={site.link("/privacy")} size="sm" variant="ghost">Privacy policy</ButtonLink>
           </Fragment>
-        </EmptyState>
+        </StatusPanel>
       </div>
     </div>
   </SitePage>
