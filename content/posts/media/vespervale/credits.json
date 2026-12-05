@@ -1,0 +1,104 @@
+{
+  "project": "VESPERVALE",
+  "description": "Curated comparison frames for five builds of the same Three.js scene at day, dusk and night. Images are downscaled WebP (cover stays JPEG); originals remain in each project's screenshots directory.",
+  "images": [
+    {
+      "file": "kimi-day.webp",
+      "run": "Kimi",
+      "model": "Kimi K3.1 Pro",
+      "harness": "OpenCode",
+      "time_of_day": "day",
+      "role": "frame",
+      "original": "vespervale-opencode-go/screenshots/final-day-1440.png",
+      "width": 1400,
+      "height": 875,
+      "bytes": 87264
+    },
+    {
+      "file": "sonnet-dusk.webp",
+      "run": "Sonnet",
+      "model": "Claude Sonnet",
+      "harness": "Claude Code",
+      "time_of_day": "dusk",
+      "role": "frame",
+      "original": "vespervale-claude-sonnet/screenshots/final-dusk-1440.png",
+      "width": 1400,
+      "height": 875,
+      "bytes": 97466
+    },
+    {
+      "file": "deepseek-day.webp",
+      "run": "DeepSeek",
+      "model": "DeepSeek V4.1 Flash",
+      "harness": "OpenCode",
+      "time_of_day": "day",
+      "role": "frame",
+      "original": "vespervale-opencode-deepseek/screenshots/final-day-1440.png",
+      "width": 1400,
+      "height": 875,
+      "bytes": 55132
+    },
+    {
+      "file": "haiku-day.webp",
+      "run": "Haiku",
+      "model": "Claude Haiku",
+      "harness": "Claude Code",
+      "time_of_day": "day",
+      "role": "frame",
+      "original": "vespervale-claude-haiku/screenshots/final-day-1440.png",
+      "width": 1400,
+      "height": 875,
+      "bytes": 66542
+    },
+    {
+      "file": "cover.jpg",
+      "run": "Sonnet",
+      "model": "Claude Sonnet",
+      "harness": "Claude Code",
+      "time_of_day": "dusk",
+      "role": "cover",
+      "original": "vespervale-claude-sonnet/screenshots/final-dusk-1440.png",
+      "width": 1600,
+      "height": 1000,
+      "bytes": 210259
+    },
+    {
+      "file": "subq-before.webp",
+      "run": "SubQ",
+      "model": "SubQ",
+      "harness": "Pi",
+      "time_of_day": "dusk",
+      "role": "before",
+      "original": "vespervale-subq/screenshots/pw18-1280.png",
+      "note": "Flat, paper-cutout mountain layers before the heightfield terrain rewrite.",
+      "width": 1280,
+      "height": 800,
+      "bytes": 127670
+    },
+    {
+      "file": "subq-after.webp",
+      "run": "SubQ",
+      "model": "SubQ",
+      "harness": "Pi",
+      "time_of_day": "day",
+      "role": "after",
+      "original": "vespervale-subq/screenshots/pw29-day.png",
+      "note": "Three-dimensional heightfield mountains in the final build.",
+      "width": 1280,
+      "height": 800,
+      "bytes": 72814
+    },
+    {
+      "file": "contact-sheet.webp",
+      "run": "All",
+      "model": "Multiple",
+      "harness": "Multiple",
+      "time_of_day": "mixed",
+      "role": "contact sheet",
+      "original": "Composite of the 15 frame images above",
+      "width": 1800,
+      "height": 1901,
+      "bytes": 218014
+    }
+  ]
+}
