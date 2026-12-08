@@ -246,7 +246,7 @@ describe("POST /api/newsletter/unsubscribe", () => {
 
   it("returns clean 500 JSON when KV throws on GET", async () => {
     env.ENVIRONMENT = "test";
-    const originalGet = Reflect.get<typeof env.RATE_LIMIT_KV.get>(env.RATE_LIMIT_KV, "get");
+    const originalGet = Reflect.get(env.RATE_LIMIT_KV, "get");
     env.RATE_LIMIT_KV.get = () => Promise.reject(new Error("KV failure"));
 
     try {
@@ -266,7 +266,7 @@ describe("POST /api/newsletter/unsubscribe", () => {
   });
 
   it("returns clean 500 JSON when KV throws on POST", async () => {
-    const originalGet = Reflect.get<typeof env.RATE_LIMIT_KV.get>(env.RATE_LIMIT_KV, "get");
+    const originalGet = Reflect.get(env.RATE_LIMIT_KV, "get");
     env.RATE_LIMIT_KV.get = () => Promise.reject(new Error("KV failure"));
 
     try {

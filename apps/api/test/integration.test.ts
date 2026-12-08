@@ -24,10 +24,7 @@ describe("Newsletter end-to-end", () => {
 
   it("send endpoint enqueues and queue consumer records delivery", async () => {
     const capturedBatch: { body: NewsletterMessage }[] = [];
-    const originalSendBatch = Reflect.get<typeof env.NEWSLETTER_QUEUE.sendBatch>(
-      env.NEWSLETTER_QUEUE,
-      "sendBatch",
-    );
+    const originalSendBatch = Reflect.get(env.NEWSLETTER_QUEUE, "sendBatch");
     env.NEWSLETTER_QUEUE.sendBatch = (...args) => {
       const [messages] = args;
       capturedBatch.push(...messages);
@@ -74,7 +71,7 @@ describe("Newsletter end-to-end", () => {
       ]);
 
       const queueCtx = createExecutionContext();
-      await worker.queue(queueBatch, env, queueCtx);
+      await worker.queue(queueBatch, env);
       const result = await getQueueResult(queueBatch, queueCtx);
 
       expect(result.explicitAcks).toStrictEqual(["e2e-msg"]);
@@ -99,10 +96,7 @@ describe("Newsletter end-to-end", () => {
       .run();
 
     const batchCalls: NewsletterQueueMessage[][] = [];
-    const originalSendBatch = Reflect.get<typeof env.NEWSLETTER_QUEUE.sendBatch>(
-      env.NEWSLETTER_QUEUE,
-      "sendBatch",
-    );
+    const originalSendBatch = Reflect.get(env.NEWSLETTER_QUEUE, "sendBatch");
     env.NEWSLETTER_QUEUE.sendBatch = (...args) => {
       const [messages] = args;
       batchCalls.push([...messages]);

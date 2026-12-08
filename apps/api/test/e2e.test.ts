@@ -96,10 +96,7 @@ describe("Complete end-to-end newsletter flow", () => {
     const unsubscribeToken = await deriveUnsubscribeToken(env.NEWSLETTER_SEND_SECRET, subscriberId);
 
     const capturedMessages: NewsletterMessage[] = [];
-    const originalSendBatch = Reflect.get<typeof env.NEWSLETTER_QUEUE.sendBatch>(
-      env.NEWSLETTER_QUEUE,
-      "sendBatch",
-    );
+    const originalSendBatch = Reflect.get(env.NEWSLETTER_QUEUE, "sendBatch");
     env.NEWSLETTER_QUEUE.sendBatch = (...args) => {
       const [messages] = args;
       for (const m of messages) capturedMessages.push(m.body);
@@ -143,7 +140,7 @@ describe("Complete end-to-end newsletter flow", () => {
     expect(msg.subscriberEmail).toBe("e2e-new@example.com");
 
     const sentEmails: { to: string; from: string; subject: string; html: string }[] = [];
-    const originalSend = Reflect.get<typeof env.SEND_EMAIL.send>(env.SEND_EMAIL, "send");
+    const originalSend = Reflect.get(env.SEND_EMAIL, "send");
     env.SEND_EMAIL.send = (...args) => {
       const m = args[0];
       const address = Array.isArray(m.to) ? m.to[0] : m.to;
@@ -168,7 +165,7 @@ describe("Complete end-to-end newsletter flow", () => {
       ]);
 
       const queueCtx = createExecutionContext();
-      await worker.queue(batch, env, queueCtx);
+      await worker.queue(batch, env);
       const result = await getQueueResult(batch, queueCtx);
 
       expect(result.explicitAcks).toStrictEqual(["e2e-msg"]);
@@ -224,10 +221,7 @@ describe("Complete end-to-end newsletter flow", () => {
     expect(row?.status).toBe("unsubscribed");
 
     const capturedMessages: NewsletterMessage[] = [];
-    const originalSendBatch = Reflect.get<typeof env.NEWSLETTER_QUEUE.sendBatch>(
-      env.NEWSLETTER_QUEUE,
-      "sendBatch",
-    );
+    const originalSendBatch = Reflect.get(env.NEWSLETTER_QUEUE, "sendBatch");
     env.NEWSLETTER_QUEUE.sendBatch = (...args) => {
       const [messages] = args;
       for (const m of messages) capturedMessages.push(m.body);

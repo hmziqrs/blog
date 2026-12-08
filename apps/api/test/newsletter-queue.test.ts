@@ -45,7 +45,7 @@ describe("handleQueueBatch", () => {
     ]);
 
     const ctx = createExecutionContext();
-    await worker.queue(batch, env, ctx);
+    await worker.queue(batch, env);
     const result = await getQueueResult(batch, ctx);
 
     expect(result.ackAll).toBe(false);
@@ -79,7 +79,7 @@ describe("handleQueueBatch", () => {
     ]);
 
     const ctx = createExecutionContext();
-    await worker.queue(batch, env, ctx);
+    await worker.queue(batch, env);
     const result = await getQueueResult(batch, ctx);
 
     expect(result.retryBatch).toMatchObject({ retry: false });
@@ -96,7 +96,7 @@ describe("handleQueueBatch", () => {
   });
 
   it("retries message when email send fails", async () => {
-    const originalSend = Reflect.get<typeof env.SEND_EMAIL.send>(env.SEND_EMAIL, "send");
+    const originalSend = Reflect.get(env.SEND_EMAIL, "send");
     env.SEND_EMAIL.send = () => Promise.reject(new Error("Simulated SMTP failure"));
 
     try {
@@ -116,7 +116,7 @@ describe("handleQueueBatch", () => {
       ]);
 
       const ctx = createExecutionContext();
-      await worker.queue(batch, env, ctx);
+      await worker.queue(batch, env);
       const result = await getQueueResult(batch, ctx);
 
       expect(result.retryBatch).toMatchObject({ retry: false });
@@ -136,7 +136,7 @@ describe("handleQueueBatch", () => {
   });
 
   it("handles mixed batch with ack and retry", async () => {
-    const originalSend = Reflect.get<typeof env.SEND_EMAIL.send>(env.SEND_EMAIL, "send");
+    const originalSend = Reflect.get(env.SEND_EMAIL, "send");
     let callCount = 0;
     env.SEND_EMAIL.send = () => {
       callCount++;
@@ -175,7 +175,7 @@ describe("handleQueueBatch", () => {
       ]);
 
       const ctx = createExecutionContext();
-      await worker.queue(batch, env, ctx);
+      await worker.queue(batch, env);
       const result = await getQueueResult(batch, ctx);
 
       expect(result.retryBatch).toMatchObject({ retry: false });
@@ -202,7 +202,7 @@ describe("handleQueueBatch", () => {
 
   it("sends HTML email with raw htmlBody and unsubscribe link", async () => {
     const sentEmails: { to: string; from: string; subject: string; html: string }[] = [];
-    const originalSend = Reflect.get<typeof env.SEND_EMAIL.send>(env.SEND_EMAIL, "send");
+    const originalSend = Reflect.get(env.SEND_EMAIL, "send");
     env.SEND_EMAIL.send = (...args) => {
       const m = args[0];
       const address = Array.isArray(m.to) ? m.to[0] : m.to;
@@ -233,7 +233,7 @@ describe("handleQueueBatch", () => {
       ]);
 
       const ctx = createExecutionContext();
-      await worker.queue(batch, env, ctx);
+      await worker.queue(batch, env);
       await getQueueResult(batch, ctx);
 
       expect(sentEmails.length).toBe(1);
@@ -249,7 +249,7 @@ describe("handleQueueBatch", () => {
   });
 
   it("acks inactive subscriber and retries active one in same batch", async () => {
-    const originalSend = Reflect.get<typeof env.SEND_EMAIL.send>(env.SEND_EMAIL, "send");
+    const originalSend = Reflect.get(env.SEND_EMAIL, "send");
     env.SEND_EMAIL.send = () => Promise.reject(new Error("SMTP down"));
 
     try {
@@ -281,7 +281,7 @@ describe("handleQueueBatch", () => {
       ]);
 
       const ctx = createExecutionContext();
-      await worker.queue(batch, env, ctx);
+      await worker.queue(batch, env);
       const result = await getQueueResult(batch, ctx);
 
       expect(result.explicitAcks).toStrictEqual(["msg-inactive"]);
@@ -292,7 +292,7 @@ describe("handleQueueBatch", () => {
   });
 
   it("blacklists email, unsubscribes subscriber, and acks after max retries exceeded", async () => {
-    const originalSend = Reflect.get<typeof env.SEND_EMAIL.send>(env.SEND_EMAIL, "send");
+    const originalSend = Reflect.get(env.SEND_EMAIL, "send");
     env.SEND_EMAIL.send = () => Promise.reject(new Error("Permanent SMTP failure"));
 
     try {
@@ -312,7 +312,7 @@ describe("handleQueueBatch", () => {
       ]);
 
       const ctx = createExecutionContext();
-      await worker.queue(batch, env, ctx);
+      await worker.queue(batch, env);
       const result = await getQueueResult(batch, ctx);
 
       expect(result.explicitAcks).toStrictEqual(["msg-max-retry"]);
@@ -341,7 +341,7 @@ describe("handleQueueBatch", () => {
       .run();
 
     let sendCalled = false;
-    const originalSend = Reflect.get<typeof env.SEND_EMAIL.send>(env.SEND_EMAIL, "send");
+    const originalSend = Reflect.get(env.SEND_EMAIL, "send");
     env.SEND_EMAIL.send = () => {
       sendCalled = true;
       return Promise.resolve({ messageId: "should-not-send" });
@@ -364,7 +364,7 @@ describe("handleQueueBatch", () => {
       ]);
 
       const ctx = createExecutionContext();
-      await worker.queue(batch, env, ctx);
+      await worker.queue(batch, env);
       const result = await getQueueResult(batch, ctx);
 
       expect(result.explicitAcks).toStrictEqual(["msg-blacklisted"]);
@@ -390,7 +390,7 @@ describe("handleQueueBatch", () => {
       .run();
 
     let sendCalled = false;
-    const originalSend = Reflect.get<typeof env.SEND_EMAIL.send>(env.SEND_EMAIL, "send");
+    const originalSend = Reflect.get(env.SEND_EMAIL, "send");
     env.SEND_EMAIL.send = () => {
       sendCalled = true;
       return Promise.resolve({ messageId: "should-not-send" });
@@ -413,7 +413,7 @@ describe("handleQueueBatch", () => {
       ]);
 
       const ctx = createExecutionContext();
-      await worker.queue(batch, env, ctx);
+      await worker.queue(batch, env);
       const result = await getQueueResult(batch, ctx);
 
       expect(result.explicitAcks).toStrictEqual(["msg-dup-delivery"]);

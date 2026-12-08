@@ -305,10 +305,7 @@ describe("POST /api/newsletter/send", () => {
 
   it("enqueues correct message shape per subscriber", async () => {
     const batchCalls: NewsletterQueueMessage[][] = [];
-    const originalSendBatch = Reflect.get<typeof env.NEWSLETTER_QUEUE.sendBatch>(
-      env.NEWSLETTER_QUEUE,
-      "sendBatch",
-    );
+    const originalSendBatch = Reflect.get(env.NEWSLETTER_QUEUE, "sendBatch");
     env.NEWSLETTER_QUEUE.sendBatch = (...args) => {
       const [messages] = args;
       batchCalls.push([...messages]);
@@ -398,10 +395,7 @@ describe("POST /api/newsletter/send", () => {
       .run();
 
     const batchCalls: NewsletterQueueMessage[][] = [];
-    const originalSendBatch = Reflect.get<typeof env.NEWSLETTER_QUEUE.sendBatch>(
-      env.NEWSLETTER_QUEUE,
-      "sendBatch",
-    );
+    const originalSendBatch = Reflect.get(env.NEWSLETTER_QUEUE, "sendBatch");
     env.NEWSLETTER_QUEUE.sendBatch = (...args) => {
       const [messages] = args;
       batchCalls.push([...messages]);
@@ -477,10 +471,7 @@ describe("POST /api/newsletter/send", () => {
       .run();
 
     const batchCalls: NewsletterQueueMessage[][] = [];
-    const originalSendBatch = Reflect.get<typeof env.NEWSLETTER_QUEUE.sendBatch>(
-      env.NEWSLETTER_QUEUE,
-      "sendBatch",
-    );
+    const originalSendBatch = Reflect.get(env.NEWSLETTER_QUEUE, "sendBatch");
     env.NEWSLETTER_QUEUE.sendBatch = (...args) => {
       const [messages] = args;
       batchCalls.push([...messages]);
@@ -536,10 +527,7 @@ describe("POST /api/newsletter/send", () => {
       await Promise.all(batch);
 
       const batchCalls: NewsletterQueueMessage[][] = [];
-      const originalSendBatch = Reflect.get<typeof env.NEWSLETTER_QUEUE.sendBatch>(
-        env.NEWSLETTER_QUEUE,
-        "sendBatch",
-      );
+      const originalSendBatch = Reflect.get(env.NEWSLETTER_QUEUE, "sendBatch");
       env.NEWSLETTER_QUEUE.sendBatch = (...args) => {
         const [messages] = args;
         batchCalls.push([...messages]);
@@ -632,10 +620,7 @@ describe("POST /api/newsletter/send", () => {
       .run();
 
     const batchCalls: NewsletterQueueMessage[][] = [];
-    const originalSendBatch = Reflect.get<typeof env.NEWSLETTER_QUEUE.sendBatch>(
-      env.NEWSLETTER_QUEUE,
-      "sendBatch",
-    );
+    const originalSendBatch = Reflect.get(env.NEWSLETTER_QUEUE, "sendBatch");
     env.NEWSLETTER_QUEUE.sendBatch = (...args) => {
       const [messages] = args;
       batchCalls.push([...messages]);
@@ -675,10 +660,7 @@ describe("POST /api/newsletter/send", () => {
       .run();
 
     const batchCalls: NewsletterQueueMessage[][] = [];
-    const originalSendBatch = Reflect.get<typeof env.NEWSLETTER_QUEUE.sendBatch>(
-      env.NEWSLETTER_QUEUE,
-      "sendBatch",
-    );
+    const originalSendBatch = Reflect.get(env.NEWSLETTER_QUEUE, "sendBatch");
     env.NEWSLETTER_QUEUE.sendBatch = (...args) => {
       const [messages] = args;
       batchCalls.push([...messages]);
@@ -713,10 +695,7 @@ describe("POST /api/newsletter/send", () => {
   });
 
   it("rolls back newsletter_sent row if sendBatch throws", async () => {
-    const originalSendBatch = Reflect.get<typeof env.NEWSLETTER_QUEUE.sendBatch>(
-      env.NEWSLETTER_QUEUE,
-      "sendBatch",
-    );
+    const originalSendBatch = Reflect.get(env.NEWSLETTER_QUEUE, "sendBatch");
     env.NEWSLETTER_QUEUE.sendBatch = () => Promise.reject(new Error("Queue unavailable"));
 
     try {
