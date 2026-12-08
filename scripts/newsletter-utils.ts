@@ -36,10 +36,15 @@ function parseFrontmatter(text: string): NewsletterFrontmatter {
   };
 }
 
+function defaultSiteUrl(): string {
+  const fromEnv = process.env.SITE_URL?.trim();
+  return fromEnv === undefined || fromEnv === "" ? siteConfig.siteUrl : fromEnv;
+}
+
 export function parseNewsletterIssue(
   slug: string,
   dir = NEWSLETTERS_DIR,
-  siteUrl = process.env.SITE_URL ?? siteConfig.siteUrl,
+  siteUrl = defaultSiteUrl(),
 ): NewsletterIssue | null {
   const filePath = path.join(dir, `${slug}.md`);
   if (!fs.existsSync(filePath)) return null;
@@ -104,7 +109,9 @@ export async function queryD1<T = Record<string, unknown>>(
   };
   if (!data.success) throw new Error(`D1 error: ${data.errors[0]?.message ?? "unknown"}`);
 
-  return data.result[0]?.results ?? [];
+  const result = data.result[0];
+  if (!result) throw new Error("D1 query returned no result set");
+  return result.results;
 }
 
 export function listNewsletterIssues(dir = NEWSLETTERS_DIR, siteUrl?: string): NewsletterIssue[] {
