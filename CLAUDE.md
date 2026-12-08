@@ -9,7 +9,7 @@ Bun monorepo. Astro 7 blog (SSG) + Expo native app. Cloudflare Pages.
 - **Web:** Astro 7, static output, `apps/web/`
 - **Native:** Expo, `apps/native/`
 - **CSS:** Tailwind v4 via `@tailwindcss/vite` — config lives in CSS only, no JS config file
-- **Lint/Fmt:** oxlint (`.oxlintrc.json`) + oxfmt (`.oxfmtrc.json`)
+- **Lint/Fmt:** `hmziq-brand lint` / `hmziq-brand fmt` — oxlint with the `@hmziq/brand-check/oxlint` preset (`oxlint.config.ts`) and oxfmt (`.oxfmtrc.json`)
 - **TS:** Strict, base config at `packages/config/tsconfig.base.json`
 
 ## Structure
@@ -33,6 +33,7 @@ packages/site/     Shared config types, routes, and helpers
 - Full-page embeds inside `BaseLayout` (e.g. `/api-docs`) must use `min-height` rather than fixed `height: 100vh` so `SiteFooter` never overlaps overflowing content.
 - Visually verify layout, spacing, typography weights, and dark/light modes across desktop and mobile after UI changes.
 - Update the brand by bumping `@hmziq/brand-core`, `@hmziq/brand-astro` and `@hmziq/brand-check`, then re-run `bun install`.
+- `brand.config.ts` holds the brand scopes: the web scope (source, built `dist`, stylesheet, `profile: "hmziq"`) and a repo-wide comments/suppressions scope. Comments and suppressions are ratcheted with `since`, so only new ones fail. `bun run brand:check` runs the rules; the Claude Code `PostToolUse` hook runs them on each edited file through `hmziq-brand hook`.
 
 ## Commands
 
@@ -42,8 +43,9 @@ bun run dev:web      # astro only
 bun run dev:api      # worker only
 bun run dev:native   # expo only
 bun run build        # turbo build
-bun run check        # oxlint && oxfmt --write
-bun run qa           # lint + fmt + typecheck + test
+bun run check        # hmziq-brand lint && hmziq-brand fmt
+bun run brand:check  # brand rules on source and built HTML
+bun run qa           # lint + fmt:check + brand check + typecheck + test
 
 # deploy
 bun run deploy:staging  # migrate + api + web

@@ -57,7 +57,8 @@ blog/
 ### Build & Check
 
 - `bun run build` — Build all applications
-- `bun run check` — Run Oxlint and Oxfmt
+- `bun run check` — Run the brand lint and formatter
+- `bun run brand:check` — Check source and built pages against the brand rules
 - `bun run check-types` — Check TypeScript types across all apps
 - `bun run qa` — Run lint, format check, Astro checks, and tests
 
