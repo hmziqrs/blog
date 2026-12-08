@@ -60,8 +60,12 @@ export function ogMaker(): Plugin {
           res.end(String(error instanceof Error ? error.stack : error));
         }
       };
-      server.middlewares.use("/__og-maker.png", (req, res, next) => {
-        render(req, res).catch(next);
+      server.middlewares.use("/__og-maker.png", (req, res) => {
+        render(req, res).catch((error: unknown) => {
+          if (res.headersSent) return;
+          res.statusCode = 500;
+          res.end(String(error instanceof Error ? error.stack : error));
+        });
       });
     },
   };

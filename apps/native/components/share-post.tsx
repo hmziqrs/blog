@@ -72,7 +72,7 @@ export function SharePost({ title, url }: SharePostProps) {
           </Pressable>
         ))}
         <Pressable
-          onPress={handleCopy}
+          onPress={() => void handleCopy()}
           className="p-1.5 active:opacity-60"
           accessibilityLabel="Copy link"
         >

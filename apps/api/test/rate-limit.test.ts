@@ -105,7 +105,7 @@ describe("checkSubscribeRateLimit", () => {
     await checkSubscribeRateLimit(env.RATE_LIMIT_KV, "10.4.4.1", "ttl@example.com");
     const raw = await env.RATE_LIMIT_KV.get("rl:sub:ip:10.4.4.1");
     expect(raw).not.toBeNull();
-    const parsed = JSON.parse(raw!);
+    const parsed = JSON.parse(raw ?? "");
     expect(parsed).toHaveLength(1);
   });
 });

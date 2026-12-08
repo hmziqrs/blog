@@ -47,7 +47,7 @@ export async function pageCards(): Promise<PageCard[]> {
   });
   for (const tag of tags) {
     const n = posts.filter((post) => post.data.tags.includes(tag)).length;
-    const name = siteConfig.tagDisplayNames?.[tag] || tag;
+    const name = siteConfig.tagDisplayNames?.[tag] ?? tag;
     cards.push({
       path: `/tags/${encodeURIComponent(tag)}`,
       heading: name,

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { EmailClient } from "../clients/types";
 
 interface ToolbarProps {
@@ -19,6 +20,78 @@ const clientOptions: { value: EmailClient; label: string }[] = [
   { value: "gmail", label: "Gmail Web" },
   { value: "outlook", label: "Outlook" },
 ];
+
+const deviceOptions: { value: "mobile" | "desktop"; label: string }[] = [
+  { value: "desktop", label: "Desktop" },
+  { value: "mobile", label: "Mobile" },
+];
+
+function Divider() {
+  return <div className="w-px h-6 bg-border" />;
+}
+
+type Option<T extends string> = { value: T; label: string };
+
+function SegmentedControl<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: readonly Option<T>[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <label className="text-sm text-text-secondary font-medium">{label}:</label>
+      <div className="flex bg-bg-tertiary rounded-lg p-1 border border-border">
+        {options.map((option) => (
+          <button
+            key={option.value}
+            onClick={() => onChange(option.value)}
+            className={`px-3 py-1.5 text-sm rounded-md transition-colors ${
+              value === option.value
+                ? "bg-accent text-white"
+                : "text-text-secondary hover:text-text-primary"
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function IconToggle({
+  label,
+  active,
+  activeClass,
+  onClick,
+  children,
+}: {
+  label: string;
+  active: boolean;
+  activeClass: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg border transition-colors ${
+        active
+          ? activeClass
+          : "bg-bg-tertiary border-border text-text-secondary hover:text-text-primary"
+      }`}
+    >
+      {children}
+      {label}
+    </button>
+  );
+}
 
 export function Toolbar({
   client,
@@ -51,64 +124,31 @@ export function Toolbar({
           </select>
         </div>
 
-        <div className="w-px h-6 bg-border" />
+        <Divider />
 
-        <div className="flex items-center gap-2">
-          <label className="text-sm text-text-secondary font-medium">Client:</label>
-          <div className="flex bg-bg-tertiary rounded-lg p-1 border border-border">
-            {clientOptions.map((option) => (
-              <button
-                key={option.value}
-                onClick={() => onClientChange(option.value)}
-                className={`px-3 py-1.5 text-sm rounded-md transition-colors ${
-                  client === option.value
-                    ? "bg-accent text-white"
-                    : "text-text-secondary hover:text-text-primary"
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <SegmentedControl
+          label="Client"
+          value={client}
+          options={clientOptions}
+          onChange={onClientChange}
+        />
 
-        <div className="w-px h-6 bg-border" />
+        <Divider />
 
-        <div className="flex items-center gap-2">
-          <label className="text-sm text-text-secondary font-medium">Device:</label>
-          <div className="flex bg-bg-tertiary rounded-lg p-1 border border-border">
-            <button
-              onClick={() => onDeviceChange("desktop")}
-              className={`px-3 py-1.5 text-sm rounded-md transition-colors ${
-                deviceType === "desktop"
-                  ? "bg-accent text-white"
-                  : "text-text-secondary hover:text-text-primary"
-              }`}
-            >
-              Desktop
-            </button>
-            <button
-              onClick={() => onDeviceChange("mobile")}
-              className={`px-3 py-1.5 text-sm rounded-md transition-colors ${
-                deviceType === "mobile"
-                  ? "bg-accent text-white"
-                  : "text-text-secondary hover:text-text-primary"
-              }`}
-            >
-              Mobile
-            </button>
-          </div>
-        </div>
+        <SegmentedControl
+          label="Device"
+          value={deviceType}
+          options={deviceOptions}
+          onChange={onDeviceChange}
+        />
 
-        <div className="w-px h-6 bg-border" />
+        <Divider />
 
-        <button
+        <IconToggle
+          label={darkMode ? "Light" : "Dark"}
+          active={darkMode}
+          activeClass="bg-accent/20 border-accent text-accent"
           onClick={() => onDarkModeChange(!darkMode)}
-          className={`flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg border transition-colors ${
-            darkMode
-              ? "bg-accent/20 border-accent text-accent"
-              : "bg-bg-tertiary border-border text-text-secondary hover:text-text-primary"
-          }`}
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             {darkMode ? (
@@ -127,18 +167,15 @@ export function Toolbar({
               />
             )}
           </svg>
-          {darkMode ? "Light" : "Dark"}
-        </button>
+        </IconToggle>
 
-        <div className="w-px h-6 bg-border" />
+        <Divider />
 
-        <button
+        <IconToggle
+          label={showFullEmail ? "Full Email" : "Body Only"}
+          active={showFullEmail}
+          activeClass="bg-success/20 border-success text-success"
           onClick={() => onShowFullEmailChange(!showFullEmail)}
-          className={`flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg border transition-colors ${
-            showFullEmail
-              ? "bg-success/20 border-success text-success"
-              : "bg-bg-tertiary border-border text-text-secondary hover:text-text-primary"
-          }`}
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path
@@ -148,8 +185,7 @@ export function Toolbar({
               d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
             />
           </svg>
-          {showFullEmail ? "Full Email" : "Body Only"}
-        </button>
+        </IconToggle>
       </div>
     </div>
   );

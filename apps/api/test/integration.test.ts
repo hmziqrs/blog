@@ -24,11 +24,14 @@ describe("Newsletter end-to-end", () => {
 
   it("send endpoint enqueues and queue consumer records delivery", async () => {
     const capturedBatch: { body: NewsletterMessage }[] = [];
-    const originalSendBatch = env.NEWSLETTER_QUEUE.sendBatch.bind(env.NEWSLETTER_QUEUE);
-    env.NEWSLETTER_QUEUE.sendBatch = async (...args) => {
+    const originalSendBatch = Reflect.get<typeof env.NEWSLETTER_QUEUE.sendBatch>(
+      env.NEWSLETTER_QUEUE,
+      "sendBatch",
+    );
+    env.NEWSLETTER_QUEUE.sendBatch = (...args) => {
       const [messages] = args;
       capturedBatch.push(...messages);
-      return { metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } };
+      return Promise.resolve({ metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } });
     };
 
     try {
@@ -49,11 +52,12 @@ describe("Newsletter end-to-end", () => {
         ctx,
       );
       expect(sendRes.status).toBe(200);
-      const sendBody = (await sendRes.json()) as { queued: number };
+      const sendBody = await sendRes.json<{ queued: number }>();
       expect(sendBody.queued).toBe(1);
 
       expect(capturedBatch.length).toBe(1);
-      const msg = capturedBatch[0]!.body;
+      const msg = capturedBatch[0]?.body;
+      if (!msg) throw new Error("No captured message");
       expect(msg.issueSlug).toBe("e2e-post");
       expect(msg.subject).toBe("E2E Test Post");
       expect(msg.htmlBody).toBe("<p>End-to-end newsletter flow</p>");
@@ -95,11 +99,14 @@ describe("Newsletter end-to-end", () => {
       .run();
 
     const batchCalls: NewsletterQueueMessage[][] = [];
-    const originalSendBatch = env.NEWSLETTER_QUEUE.sendBatch.bind(env.NEWSLETTER_QUEUE);
-    env.NEWSLETTER_QUEUE.sendBatch = async (...args) => {
+    const originalSendBatch = Reflect.get<typeof env.NEWSLETTER_QUEUE.sendBatch>(
+      env.NEWSLETTER_QUEUE,
+      "sendBatch",
+    );
+    env.NEWSLETTER_QUEUE.sendBatch = (...args) => {
       const [messages] = args;
       batchCalls.push([...messages]);
-      return { metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } };
+      return Promise.resolve({ metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } });
     };
 
     try {
@@ -120,7 +127,7 @@ describe("Newsletter end-to-end", () => {
         ctx,
       );
       expect(sendRes.status).toBe(200);
-      const body = (await sendRes.json()) as { message?: string; queued?: number };
+      const body = await sendRes.json<{ message?: string; queued?: number }>();
       expect(body.message).toBe("Already sent");
 
       expect(batchCalls.length).toBe(0);

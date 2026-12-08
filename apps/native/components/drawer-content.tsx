@@ -44,7 +44,7 @@ export function DrawerContent({ onClose }: DrawerContentProps) {
     triggerSelectionHaptic();
     onClose();
     // Small delay so the drawer close animation plays before navigation
-    setTimeout(() => router.push(href as any), 180);
+    setTimeout(() => router.push(href), 180);
   }
 
   return (

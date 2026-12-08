@@ -10,6 +10,56 @@ import { ErrorState, LoadingState } from "@/components/screen-state";
 import { getCategories, getCategoryPosts } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
 
+function sortedCategoryNames(
+  data: Awaited<ReturnType<typeof getCategories>> | undefined,
+): string[] {
+  return (data?.categories.map((c) => c.category) ?? []).toSorted((a, b) => a.localeCompare(b));
+}
+
+type CategoryHeaderProps = {
+  category: string;
+  categoryNames: string[];
+  categoriesError?: string;
+  hasCategories: boolean;
+};
+
+function CategoryHeader({
+  category,
+  categoryNames,
+  categoriesError,
+  hasCategories,
+}: CategoryHeaderProps) {
+  return (
+    <View className="gap-4 pb-2 pt-4">
+      <PageHeader title={category} description={`Posts in "${category}" category`} />
+      {categoryNames.length > 0 && <CategoryNav categories={categoryNames} active={category} />}
+      {categoriesError !== undefined && !hasCategories && (
+        <Text className="text-xs text-muted">Could not load category list.</Text>
+      )}
+    </View>
+  );
+}
+
+type EmptyPostsProps = {
+  category: string;
+  loading: boolean;
+  error?: string;
+  hasData: boolean;
+  onRetry: () => void;
+};
+
+function EmptyPosts({ category, loading, error, hasData, onRetry }: EmptyPostsProps) {
+  if (loading && !hasData) return <LoadingState />;
+  if (error !== undefined && !hasData) {
+    return <ErrorState message={error} onRetry={onRetry} />;
+  }
+  return (
+    <View>
+      <Text className="text-sm text-muted">No posts found in category "{category}".</Text>
+    </View>
+  );
+}
+
 export default function CategoryPostsScreen() {
   const { category } = useLocalSearchParams<{ category: string }>();
   const decodedCategory = decodeURIComponent(category ?? "");
@@ -21,8 +71,8 @@ export default function CategoryPostsScreen() {
   const insets = useSafeAreaInsets();
 
   const handleRefresh = () => {
-    refetch();
-    categories.refetch();
+    void refetch();
+    void categories.refetch();
   };
 
   if (loading && !data && !categories.data) {
@@ -42,20 +92,8 @@ export default function CategoryPostsScreen() {
   }
 
   const posts = data?.posts ?? [];
-  const categoryNames = (categories.data?.categories.map((c) => c.category) ?? []).toSorted(
-    (a, b) => a.localeCompare(b),
-  );
-
-  let emptyContent = (
-    <View>
-      <Text className="text-sm text-muted">No posts found in category "{decodedCategory}".</Text>
-    </View>
-  );
-  if (loading && !data) {
-    emptyContent = <LoadingState />;
-  } else if (error && !data) {
-    emptyContent = <ErrorState message={error} onRetry={refetch} />;
-  }
+  const categoryNames = sortedCategoryNames(categories.data);
+  const categoriesError = categories.error ?? undefined;
 
   return (
     <Container isScrollable={false}>
@@ -70,20 +108,22 @@ export default function CategoryPostsScreen() {
           />
         }
         ListHeaderComponent={
-          <View className="gap-4 pb-2 pt-4">
-            <PageHeader
-              title={decodedCategory}
-              description={`Posts in "${decodedCategory}" category`}
-            />
-            {categoryNames.length > 0 && (
-              <CategoryNav categories={categoryNames} active={decodedCategory} />
-            )}
-            {categories.error && !categories.data && (
-              <Text className="text-xs text-muted">Could not load category list.</Text>
-            )}
-          </View>
+          <CategoryHeader
+            category={decodedCategory}
+            categoryNames={categoryNames}
+            categoriesError={categoriesError}
+            hasCategories={Boolean(categories.data)}
+          />
         }
-        ListEmptyComponent={emptyContent}
+        ListEmptyComponent={
+          <EmptyPosts
+            category={decodedCategory}
+            loading={loading}
+            error={error ?? undefined}
+            hasData={Boolean(data)}
+            onRetry={() => void refetch()}
+          />
+        }
         contentContainerStyle={{
           paddingHorizontal: 16,
           paddingBottom: insets.bottom + 24,

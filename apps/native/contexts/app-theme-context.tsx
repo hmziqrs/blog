@@ -28,7 +28,7 @@ function persistTheme(theme: ThemeName) {
     }
     return;
   }
-  SecureStore.setItemAsync(THEME_STORAGE_KEY, theme).catch(() => {});
+  void SecureStore.setItemAsync(THEME_STORAGE_KEY, theme).catch(() => {});
 }
 
 export const AppThemeProvider = ({ children }: { children: React.ReactNode }) => {
@@ -45,7 +45,7 @@ export const AppThemeProvider = ({ children }: { children: React.ReactNode }) =>
         /* ignore storage errors on web */
       }
       Uniwind.setTheme(saved === "light" || saved === "dark" ? saved : "dark");
-      return;
+      return () => {};
     }
 
     let active = true;

@@ -27,7 +27,7 @@ export default function AboutScreen() {
     return (
       <View className="flex-1 bg-base-100">
         <AppHeader />
-        <ErrorState message={error ?? "Failed to load page"} onRetry={refetch} />
+        <ErrorState message={error ?? "Failed to load page"} onRetry={() => void refetch()} />
       </View>
     );
   }

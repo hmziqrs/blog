@@ -63,7 +63,7 @@ export function parseNewsletterIssue(slug: string, content: string): NewsletterI
     if (subjectMatch?.[1]) subject = subjectMatch[1];
     if (dateMatch?.[1]) date = dateMatch[1].trim();
     if (postsMatch?.[1]) {
-      posts = [...postsMatch[1].matchAll(/-\s+"?([^"\n]+)"?/g)].map((m) => m[1]!.trim());
+      posts = [...postsMatch[1].matchAll(/-\s+"?([^"\n]+)"?/g)].map((m) => m[1]?.trim() ?? "");
     }
   }
 

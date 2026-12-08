@@ -23,7 +23,7 @@ export default function ContactScreen() {
   if (error || !data) {
     return (
       <Container isScrollable={false}>
-        <ErrorState message={error ?? "Failed to load page"} onRetry={refetch} />
+        <ErrorState message={error ?? "Failed to load page"} onRetry={() => void refetch()} />
       </Container>
     );
   }

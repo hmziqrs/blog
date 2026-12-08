@@ -21,43 +21,39 @@ export function useApi<T>(fetcher: () => Promise<T>, deps: readonly unknown[] = 
 
   const mountedRef = useRef(true);
 
-  const execute = useCallback(
-    async (options?: ExecuteOptions) => {
-      setState((prev) => {
-        const isRefresh = options?.refresh === true && prev.data !== null;
-        return {
-          ...prev,
-          loading: !isRefresh,
-          refreshing: isRefresh,
-          error: null,
-        };
-      });
+  const execute = useCallback(async (options?: ExecuteOptions) => {
+    setState((prev) => {
+      const isRefresh = options?.refresh === true && prev.data !== null;
+      return {
+        ...prev,
+        loading: !isRefresh,
+        refreshing: isRefresh,
+        error: null,
+      };
+    });
 
-      try {
-        const data = await fetcher();
-        if (mountedRef.current) {
-          setState({ data, loading: false, refreshing: false, error: null });
-        }
-      } catch (err) {
-        if (mountedRef.current) {
-          setState((prev) => ({
-            data: prev.data,
-            loading: false,
-            refreshing: false,
-            error: err instanceof Error ? err.message : "Unknown error",
-          }));
-        }
+    try {
+      const data = await fetcher();
+      if (mountedRef.current) {
+        setState({ data, loading: false, refreshing: false, error: null });
       }
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    deps,
-  );
+    } catch (err) {
+      if (mountedRef.current) {
+        setState((prev) => ({
+          data: prev.data,
+          loading: false,
+          refreshing: false,
+          error: err instanceof Error ? err.message : "Unknown error",
+        }));
+      }
+    }
+  }, deps);
 
   const refetch = useCallback(() => execute({ refresh: true }), [execute]);
 
   useEffect(() => {
     mountedRef.current = true;
-    execute();
+    void execute();
     return () => {
       mountedRef.current = false;
     };

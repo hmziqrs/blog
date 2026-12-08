@@ -9,49 +9,104 @@ import { TagBadge } from "@/components/tag-badge";
 import { getCategories, getTags } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
 
+type QueryState = { data: unknown; loading: boolean; refreshing: boolean; error: string | null };
+
+function isInitialLoading(tags: QueryState, categories: QueryState): boolean {
+  return !tags.data && !categories.data && (tags.loading || categories.loading);
+}
+
+function allFailed(tags: QueryState, categories: QueryState): boolean {
+  return !tags.data && !categories.data && Boolean(tags.error) && Boolean(categories.error);
+}
+
+function failureMessage(tags: QueryState, categories: QueryState): string {
+  return tags.error ?? categories.error ?? "Failed to load explore data";
+}
+
+function countLabel(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
+function ScreenBody({ children }: { children: React.ReactNode }) {
+  return (
+    <View className="flex-1 bg-base-100">
+      <AppHeader />
+      {children}
+    </View>
+  );
+}
+
+type ExploreSectionProps<T> = {
+  title: string;
+  items: T[];
+  tail: string;
+  nounOne: string;
+  nounMany: string;
+  loading: boolean;
+  error?: string;
+  loadingLabel: string;
+  emptyLabel: string;
+  renderItem: (item: T) => React.ReactNode;
+};
+
+function ExploreSection<T>({
+  title,
+  items,
+  tail,
+  nounOne,
+  nounMany,
+  loading,
+  error,
+  loadingLabel,
+  emptyLabel,
+  renderItem,
+}: ExploreSectionProps<T>) {
+  const description =
+    items.length > 0 ? `${countLabel(items.length, nounOne, nounMany)} ${tail}` : undefined;
+  return (
+    <View>
+      <PageHeader title={title} description={description} />
+      {loading && <Text className="text-sm text-muted">{loadingLabel}</Text>}
+      {error !== undefined && <Text className="mb-2 text-sm text-red-500">{error}</Text>}
+      {!loading && error === undefined && items.length === 0 && (
+        <Text className="text-sm text-muted">{emptyLabel}</Text>
+      )}
+      <View className="flex-row flex-wrap gap-3">{items.map(renderItem)}</View>
+    </View>
+  );
+}
+
 export default function ExploreScreen() {
   const tags = useApi(() => getTags());
   const categories = useApi(() => getCategories());
   const insets = useSafeAreaInsets();
 
-  const isLoading = !tags.data && !categories.data && (tags.loading || categories.loading);
+  const isLoading = isInitialLoading(tags, categories);
   const isRefreshing = tags.refreshing || categories.refreshing;
 
   const handleRefresh = () => {
-    tags.refetch();
-    categories.refetch();
+    void tags.refetch();
+    void categories.refetch();
   };
 
   if (isLoading) {
     return (
-      <View className="flex-1 bg-base-100">
-        <AppHeader />
+      <ScreenBody>
         <LoadingState />
-      </View>
+      </ScreenBody>
     );
   }
 
-  const allFailed =
-    !tags.data && !categories.data && Boolean(tags.error) && Boolean(categories.error);
-
-  if (allFailed) {
+  if (allFailed(tags, categories)) {
     return (
-      <View className="flex-1 bg-base-100">
-        <AppHeader />
-        <ErrorState
-          message={tags.error ?? categories.error ?? "Failed to load explore data"}
-          onRetry={handleRefresh}
-        />
-      </View>
+      <ScreenBody>
+        <ErrorState message={failureMessage(tags, categories)} onRetry={handleRefresh} />
+      </ScreenBody>
     );
   }
-
-  const tagCount = tags.data?.tags.length ?? 0;
-  const categoryCount = categories.data?.categories.length ?? 0;
 
   return (
-    <View className="flex-1 bg-base-100">
-      <AppHeader />
+    <ScreenBody>
       <ScrollView
         contentContainerStyle={{
           paddingHorizontal: 16,
@@ -62,57 +117,37 @@ export default function ExploreScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View className="gap-10 pt-4">
-          <View>
-            <PageHeader
-              title="Tags"
-              description={
-                tagCount > 0
-                  ? `${tagCount} tag${tagCount === 1 ? "" : "s"} across published posts`
-                  : undefined
-              }
-            />
-            {tags.loading && !tags.data && (
-              <Text className="text-sm text-muted">Loading tags...</Text>
-            )}
-            {tags.error && <Text className="mb-2 text-sm text-red-500">{tags.error}</Text>}
-            {!tags.loading && !tags.error && tagCount === 0 && (
-              <Text className="text-sm text-muted">No tags yet.</Text>
-            )}
-            <View className="flex-row flex-wrap gap-3">
-              {tags.data?.tags.map((t) => (
-                <TagBadge key={t.tag} tag={t.tag} count={t.count} size="lg" />
-              ))}
-            </View>
-          </View>
+          <ExploreSection
+            title="Tags"
+            items={tags.data?.tags ?? []}
+            tail="across published posts"
+            nounOne="tag"
+            nounMany="tags"
+            loading={tags.loading}
+            error={tags.error ?? undefined}
+            loadingLabel="Loading tags..."
+            emptyLabel="No tags yet."
+            renderItem={(t) => <TagBadge key={t.tag} tag={t.tag} count={t.count} size="lg" />}
+          />
 
-          <View>
-            <PageHeader
-              title="Categories"
-              description={
-                categoryCount > 0
-                  ? `${categoryCount} categor${categoryCount === 1 ? "y" : "ies"} in the archive`
-                  : undefined
-              }
-            />
-            {categories.loading && !categories.data && (
-              <Text className="text-sm text-muted">Loading categories...</Text>
+          <ExploreSection
+            title="Categories"
+            items={categories.data?.categories ?? []}
+            tail="in the archive"
+            nounOne="category"
+            nounMany="categories"
+            loading={categories.loading}
+            error={categories.error ?? undefined}
+            loadingLabel="Loading categories..."
+            emptyLabel="No categories yet."
+            renderItem={(c) => (
+              <CategoryBadge key={c.category} category={c.category} count={c.count} size="lg" />
             )}
-            {categories.error && (
-              <Text className="mb-2 text-sm text-red-500">{categories.error}</Text>
-            )}
-            {!categories.loading && !categories.error && categoryCount === 0 && (
-              <Text className="text-sm text-muted">No categories yet.</Text>
-            )}
-            <View className="flex-row flex-wrap gap-3">
-              {categories.data?.categories.map((c) => (
-                <CategoryBadge key={c.category} category={c.category} count={c.count} size="lg" />
-              ))}
-            </View>
-          </View>
+          />
 
           <View style={{ height: 40 }} />
         </View>
       </ScrollView>
-    </View>
+    </ScreenBody>
   );
 }

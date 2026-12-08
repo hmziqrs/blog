@@ -55,9 +55,6 @@ export async function checkSubscribeRateLimit(
   return { allowed: true };
 }
 
-export async function checkUnsubscribeRateLimit(
-  kv: KVNamespace,
-  ip: string,
-): Promise<RateLimitResult> {
+export function checkUnsubscribeRateLimit(kv: KVNamespace, ip: string): Promise<RateLimitResult> {
   return checkAndRecord(kv, `rl:unsub:ip:${ip}`, 3);
 }

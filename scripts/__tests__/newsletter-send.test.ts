@@ -2,8 +2,15 @@ import { describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import type { NewsletterIssue } from "../newsletter-utils.ts";
 import { escapeAttr, parseNewsletterIssue, listNewsletterIssues } from "../newsletter-utils.ts";
 import { siteConfig } from "../../site.config.ts";
+
+function parsed(slug: string, dir: string): NewsletterIssue {
+  const issue = parseNewsletterIssue(slug, dir);
+  if (!issue) throw new Error(`Could not parse ${slug}`);
+  return issue;
+}
 
 function withTempIssue(filename: string, content: string, fn: (dir: string) => void) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "blog-nl-test-"));
@@ -21,12 +28,12 @@ describe("parseNewsletterIssue", () => {
       "test-issue.md",
       `---\ntitle: "Test Issue"\ndate: "2026-05-02"\n---\n\nHello world.`,
       (dir) => {
-        const issue = parseNewsletterIssue("test-issue", dir);
+        const issue = parsed("test-issue", dir);
         expect(issue).not.toBeNull();
-        expect(issue!.slug).toBe("test-issue");
-        expect(issue!.title).toBe("Test Issue");
-        expect(issue!.subject).toBe("Test Issue");
-        expect(issue!.date.getUTCFullYear()).toBe(2026);
+        expect(issue.slug).toBe("test-issue");
+        expect(issue.title).toBe("Test Issue");
+        expect(issue.subject).toBe("Test Issue");
+        expect(issue.date.getUTCFullYear()).toBe(2026);
       },
     );
   });
@@ -36,9 +43,9 @@ describe("parseNewsletterIssue", () => {
       "custom-subject.md",
       `---\ntitle: "Internal Title"\nsubject: "Email Subject Line"\ndate: "2026-05-02"\n---\n\nBody.`,
       (dir) => {
-        const issue = parseNewsletterIssue("custom-subject", dir);
-        expect(issue!.subject).toBe("Email Subject Line");
-        expect(issue!.title).toBe("Internal Title");
+        const issue = parsed("custom-subject", dir);
+        expect(issue.subject).toBe("Email Subject Line");
+        expect(issue.title).toBe("Internal Title");
       },
     );
   });
@@ -48,8 +55,8 @@ describe("parseNewsletterIssue", () => {
       "no-subject.md",
       `---\ntitle: "My Issue"\ndate: "2026-05-02"\n---\n\nBody.`,
       (dir) => {
-        const issue = parseNewsletterIssue("no-subject", dir);
-        expect(issue!.subject).toBe("My Issue");
+        const issue = parsed("no-subject", dir);
+        expect(issue.subject).toBe("My Issue");
       },
     );
   });
@@ -74,9 +81,9 @@ describe("parseNewsletterIssue", () => {
       "md-body.md",
       `---\ntitle: "Test"\ndate: "2026-05-02"\n---\n\n**Bold** and *italic*.`,
       (dir) => {
-        const issue = parseNewsletterIssue("md-body", dir);
-        expect(issue!.htmlBody).toContain("<strong>Bold</strong>");
-        expect(issue!.htmlBody).toContain("<em>italic</em>");
+        const issue = parsed("md-body", dir);
+        expect(issue.htmlBody).toContain("<strong>Bold</strong>");
+        expect(issue.htmlBody).toContain("<em>italic</em>");
       },
     );
   });
@@ -89,12 +96,12 @@ describe("parseNewsletterIssue", () => {
         "with-posts.md",
         `---\ntitle: "Digest"\ndate: "2026-05-02"\nposts:\n  - "my-first-post"\n  - "another-post"\n---\n\nCheck these out.`,
         (dir) => {
-          const issue = parseNewsletterIssue("with-posts", dir);
-          expect(issue!.posts).toEqual(["my-first-post", "another-post"]);
-          expect(issue!.htmlBody).toContain("Featured Posts");
+          const issue = parsed("with-posts", dir);
+          expect(issue.posts).toEqual(["my-first-post", "another-post"]);
+          expect(issue.htmlBody).toContain("Featured Posts");
           const expectedBase = siteConfig.siteUrl.replace(/\/+$/, "");
-          expect(issue!.htmlBody).toContain(`href="${expectedBase}/posts/my-first-post"`);
-          expect(issue!.htmlBody).toContain(`href="${expectedBase}/posts/another-post"`);
+          expect(issue.htmlBody).toContain(`href="${expectedBase}/posts/my-first-post"`);
+          expect(issue.htmlBody).toContain(`href="${expectedBase}/posts/another-post"`);
         },
       );
     } finally {
@@ -112,7 +119,7 @@ describe("parseNewsletterIssue", () => {
           dir,
           "https://staging.example.com///",
         );
-        expect(issue!.htmlBody).toContain('href="https://staging.example.com/posts/hello-world"');
+        expect(issue?.htmlBody).toContain('href="https://staging.example.com/posts/hello-world"');
       },
     );
   });
@@ -125,8 +132,8 @@ describe("parseNewsletterIssue", () => {
         "env-site-url.md",
         `---\ntitle: "Digest"\ndate: "2026-05-02"\nposts:\n  - "env-post"\n---\n\nBody.`,
         (dir) => {
-          const issue = parseNewsletterIssue("env-site-url", dir);
-          expect(issue!.htmlBody).toContain('href="https://env.example.com/posts/env-post"');
+          const issue = parsed("env-site-url", dir);
+          expect(issue.htmlBody).toContain('href="https://env.example.com/posts/env-post"');
         },
       );
     } finally {
@@ -140,9 +147,9 @@ describe("parseNewsletterIssue", () => {
       "no-posts.md",
       `---\ntitle: "Test"\ndate: "2026-05-02"\n---\n\nJust text.`,
       (dir) => {
-        const issue = parseNewsletterIssue("no-posts", dir);
-        expect(issue!.posts).toEqual([]);
-        expect(issue!.htmlBody).not.toContain("Featured Posts");
+        const issue = parsed("no-posts", dir);
+        expect(issue.posts).toEqual([]);
+        expect(issue.htmlBody).not.toContain("Featured Posts");
       },
     );
   });
@@ -167,8 +174,8 @@ describe("listNewsletterIssues", () => {
     try {
       const issues = listNewsletterIssues(dir);
       expect(issues).toHaveLength(2);
-      expect(issues[0]!.slug).toBe("earlier");
-      expect(issues[1]!.slug).toBe("later");
+      expect(issues[0]?.slug).toBe("earlier");
+      expect(issues[1]?.slug).toBe("later");
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -184,7 +191,7 @@ describe("listNewsletterIssues", () => {
     try {
       const issues = listNewsletterIssues(dir);
       expect(issues).toHaveLength(1);
-      expect(issues[0]!.slug).toBe("good");
+      expect(issues[0]?.slug).toBe("good");
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

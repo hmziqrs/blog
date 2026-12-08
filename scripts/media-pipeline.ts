@@ -5,8 +5,7 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
-import fs from "node:fs";
+import fs, { existsSync } from "node:fs";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { imageSize } from "image-size";
@@ -64,150 +63,132 @@ export function reverseR2Key(r2Key: string, contentDir = MEDIA_CONTENT_DIR): str
   const withoutExt = r2Key.slice(0, r2Key.length - ext.length);
   const m = withoutExt.match(/^(.*)-([0-9a-f]{8})$/);
   if (!m) return null;
-  const [_, prefix] = m;
-  const parts = prefix!.split("/");
+  const prefix = m[1] ?? "";
+  const parts = prefix.split("/");
   if (parts.length < 2) return null;
   const [collection, ...rest] = parts;
   const cleanDir = contentDir.replace(/\/+$/, "");
   return `${cleanDir}/${collection}/media/${rest.join("/")}${ext}`;
 }
 
+async function indexObjects(objects: Array<{ Key?: string }>): Promise<number> {
+  let indexed = 0;
+  for (const obj of objects) {
+    const key = obj.Key;
+    if (!key) continue;
+    const localPath = reverseR2Key(key);
+    if (!localPath) continue;
+    const r2Url = `${R2_PUBLIC_URL.replace(/\/$/, "")}/${key}`;
+    await queryD1(
+      `INSERT OR IGNORE INTO media (local_path, r2_key, r2_url, content_hash) VALUES (?, ?, ?, '')`,
+      [localPath, key, r2Url],
+    );
+    indexed++;
+  }
+  return indexed;
+}
+
+async function indexPrefix(client: S3Client, prefix: string): Promise<number> {
+  let indexed = 0;
+  let token: string | undefined;
+  do {
+    const res = await client.send(
+      new ListObjectsV2Command({
+        Bucket: R2_BUCKET_NAME,
+        Prefix: prefix,
+        ContinuationToken: token,
+      }),
+    );
+    indexed += await indexObjects(res.Contents ?? []);
+    token = res.NextContinuationToken;
+  } while (token);
+  return indexed;
+}
+
 async function syncD1FromR2(client: S3Client): Promise<void> {
-  const [row] = await queryD1<{ n: number }>("SELECT COUNT(*) as n FROM media");
-  if (row!.n > 0) return;
+  const rows = await queryD1<{ n: number }>("SELECT COUNT(*) as n FROM media");
+  if ((rows[0]?.n ?? 0) > 0) return;
 
   console.log("  media table is empty — rebuilding from R2 listing...");
 
   let total = 0;
-
-  for (const prefix of ["posts/", "newsletters/"]) {
-    let token: string | undefined;
-    do {
-      const res = await client.send(
-        new ListObjectsV2Command({
-          Bucket: R2_BUCKET_NAME,
-          Prefix: prefix,
-          ContinuationToken: token,
-        }),
-      );
-
-      for (const obj of res.Contents ?? []) {
-        const key = obj.Key;
-        if (!key) continue;
-        const localPath = reverseR2Key(key);
-        if (!localPath) continue;
-        const r2Url = `${R2_PUBLIC_URL.replace(/\/$/, "")}/${key}`;
-        await queryD1(
-          `INSERT OR IGNORE INTO media (local_path, r2_key, r2_url, content_hash) VALUES (?, ?, ?, '')`,
-          [localPath, key, r2Url],
-        );
-        total++;
-      }
-
-      token = res.NextContinuationToken;
-    } while (token);
-  }
+  for (const prefix of ["posts/", "newsletters/"]) total += await indexPrefix(client, prefix);
 
   console.log(`  rebuilt ${total} entr${total === 1 ? "y" : "ies"} from R2`);
 }
 
-async function upload() {
+type UploadResult = "uploaded" | "skipped" | "oversized";
+
+function requireUploadEnv(): void {
   if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_NAME) {
     console.error(
       "Missing R2 credentials. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME.",
     );
     process.exit(1);
   }
-
   if (!R2_PUBLIC_URL) {
     console.error("Missing R2_PUBLIC_URL.");
     process.exit(1);
   }
-
   if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN || !D1_DATABASE_ID) {
     console.error(
       "Missing D1 credentials. Set CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, D1_DATABASE_ID.",
     );
     process.exit(1);
   }
+}
 
-  if (MEDIA_DIRS.every((d) => !existsSync(d))) {
-    console.log("No media directories found. Nothing to upload.");
-    return;
+async function uploadFile(client: S3Client, filePath: string): Promise<UploadResult> {
+  const localPath = path.relative(REPO_ROOT, filePath);
+  const stats = fs.statSync(filePath);
+  if (stats.size > MAX_FILE_BYTES) {
+    console.warn(`  skipped (${(stats.size / 1024 / 1024).toFixed(1)} MB > 10 MB): ${localPath}`);
+    return "oversized";
   }
 
-  const client = createR2Client();
+  const hash = hashFile(filePath);
+  const rows = await queryD1<{ content_hash: string; r2_key: string }>(
+    "SELECT content_hash, r2_key FROM media WHERE local_path = ?",
+    [localPath],
+  );
+  const existing = rows[0];
+  if (existing?.content_hash === hash) return "skipped";
 
-  await syncD1FromR2(client);
+  const r2Key = buildR2Key(filePath, hash);
+  const r2Url = `${R2_PUBLIC_URL.replace(/\/$/, "")}/${r2Key}`;
 
-  const files = MEDIA_DIRS.flatMap((d) => (existsSync(d) ? scanDir(d) : []));
-  let uploaded = 0;
-  let skipped = 0;
-  let oversized = 0;
+  if (existing?.r2_key === r2Key) {
+    await queryD1("UPDATE media SET content_hash = ? WHERE local_path = ?", [hash, localPath]);
+    return "skipped";
+  }
 
-  for (const filePath of files) {
-    const localPath = path.relative(REPO_ROOT, filePath);
-
-    const stats = fs.statSync(filePath);
-    if (stats.size > MAX_FILE_BYTES) {
-      console.warn(`  skipped (${(stats.size / 1024 / 1024).toFixed(1)} MB > 10 MB): ${localPath}`);
-      oversized++;
-      continue;
-    }
-
-    const hash = hashFile(filePath);
-    const [existing] = await queryD1<{ content_hash: string; r2_key: string }>(
-      "SELECT content_hash, r2_key FROM media WHERE local_path = ?",
-      [localPath],
-    );
-
-    if (existing && existing.content_hash === hash) {
-      skipped++;
-      continue;
-    }
-
-    const r2Key = buildR2Key(filePath, hash);
-    const r2Url = `${R2_PUBLIC_URL.replace(/\/$/, "")}/${r2Key}`;
-
-    // R2 already has this exact version (recovered from listing, hash was empty)
-    if (existing && existing.r2_key === r2Key) {
-      await queryD1("UPDATE media SET content_hash = ? WHERE local_path = ?", [hash, localPath]);
-      skipped++;
-      continue;
-    }
-
-    if (existing) {
-      try {
-        await client.send(
-          new DeleteObjectCommand({ Bucket: R2_BUCKET_NAME, Key: existing.r2_key }),
-        );
-      } catch {
-        // best-effort; old key may already be gone
-      }
-    }
-
-    const body = fs.readFileSync(filePath);
-    const ext = path.extname(filePath);
-    let width: number | null = null;
-    let height: number | null = null;
+  if (existing) {
     try {
-      const dims = imageSize(new Uint8Array(body));
-      width = dims.width ?? null;
-      height = dims.height ?? null;
-    } catch {
-      // SVG or unsupported format
-    }
-    await client.send(
-      new PutObjectCommand({
-        Bucket: R2_BUCKET_NAME,
-        Key: r2Key,
-        Body: body,
-        ContentType: contentTypeFor(ext),
-      }),
-    );
+      await client.send(new DeleteObjectCommand({ Bucket: R2_BUCKET_NAME, Key: existing.r2_key }));
+    } catch {}
+  }
 
-    await queryD1(
-      `INSERT INTO media (local_path, r2_key, r2_url, content_hash, width, height)
+  const body = fs.readFileSync(filePath);
+  const ext = path.extname(filePath);
+  let width: number | null = null;
+  let height: number | null = null;
+  try {
+    const dims = imageSize(new Uint8Array(body));
+    width = dims.width ?? null;
+    height = dims.height ?? null;
+  } catch {}
+
+  await client.send(
+    new PutObjectCommand({
+      Bucket: R2_BUCKET_NAME,
+      Key: r2Key,
+      Body: body,
+      ContentType: contentTypeFor(ext),
+    }),
+  );
+
+  await queryD1(
+    `INSERT INTO media (local_path, r2_key, r2_url, content_hash, width, height)
        VALUES (?, ?, ?, ?, ?, ?)
        ON CONFLICT(local_path) DO UPDATE SET
          r2_key = excluded.r2_key,
@@ -216,17 +197,32 @@ async function upload() {
          width = excluded.width,
          height = excluded.height,
          uploaded_at = datetime('now')`,
-      [localPath, r2Key, r2Url, hash, width, height],
-    );
+    [localPath, r2Key, r2Url, hash, width, height],
+  );
 
-    console.log(`  uploaded: ${localPath} → ${r2Url}`);
-    uploaded++;
+  console.log(`  uploaded: ${localPath} → ${r2Url}`);
+  return "uploaded";
+}
+
+async function upload() {
+  requireUploadEnv();
+
+  if (MEDIA_DIRS.every((d) => !existsSync(d))) {
+    console.log("No media directories found. Nothing to upload.");
+    return;
   }
+
+  const client = createR2Client();
+  await syncD1FromR2(client);
+
+  const files = MEDIA_DIRS.flatMap((d) => (existsSync(d) ? scanDir(d) : []));
+  const counts: Record<UploadResult, number> = { uploaded: 0, skipped: 0, oversized: 0 };
+  for (const filePath of files) counts[await uploadFile(client, filePath)]++;
 
   const deleted = await cleanup(client);
 
-  const parts = [`${uploaded} uploaded`, `${skipped} skipped`];
-  if (oversized > 0) parts.push(`${oversized} oversized`);
+  const parts = [`${counts.uploaded} uploaded`, `${counts.skipped} skipped`];
+  if (counts.oversized > 0) parts.push(`${counts.oversized} oversized`);
   if (deleted > 0) parts.push(`${deleted} cleaned up`);
   console.log(`\nDone. ${parts.join(", ")}.`);
 }
@@ -253,26 +249,14 @@ async function cleanup(client: S3Client): Promise<number> {
   return deleted;
 }
 
-async function rewrite(outDir?: string) {
-  if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN || !D1_DATABASE_ID) {
-    console.error(
-      "Missing D1 credentials. Set CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, D1_DATABASE_ID.",
-    );
-    process.exit(1);
-  }
+type MediaRow = {
+  local_path: string;
+  r2_url: string;
+  width: number | null;
+  height: number | null;
+};
 
-  const rows = await queryD1<{
-    local_path: string;
-    r2_url: string;
-    width: number | null;
-    height: number | null;
-  }>("SELECT local_path, r2_url, width, height FROM media");
-
-  if (rows.length === 0) {
-    console.error("No media entries in D1. Run `bun run media:upload` first.");
-    process.exit(1);
-  }
-
+function buildReplacements(rows: MediaRow[]): Map<string, string> {
   const replacements = new Map<string, string>();
   const basenameCounts = new Map<string, number>();
   const byBasename = new Map<string, string>();
@@ -303,6 +287,26 @@ async function rewrite(outDir?: string) {
       replacements.set(bn, url);
     }
   }
+
+  return replacements;
+}
+
+async function rewrite(outDir?: string) {
+  if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN || !D1_DATABASE_ID) {
+    console.error(
+      "Missing D1 credentials. Set CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, D1_DATABASE_ID.",
+    );
+    process.exit(1);
+  }
+
+  const rows = await queryD1<MediaRow>("SELECT local_path, r2_url, width, height FROM media");
+
+  if (rows.length === 0) {
+    console.error("No media entries in D1. Run `bun run media:upload` first.");
+    process.exit(1);
+  }
+
+  const replacements = buildReplacements(rows);
 
   const targetDir = outDir ?? fs.mkdtempSync(path.join(tmpdir(), "blog-content-"));
   const postsDir = path.join(CONTENT_DIR, "posts");
@@ -344,7 +348,7 @@ export function rewriteImageRefs(content: string, replacements: Map<string, stri
   const fmMatch = content.match(/^---\n([\s\S]*?)\n---/);
   if (!fmMatch) return content;
 
-  const frontmatter = fmMatch[1]!;
+  const frontmatter = fmMatch[1] ?? "";
   const body = content.slice(fmMatch[0].length);
 
   const newFm = frontmatter.replace(
@@ -404,6 +408,7 @@ if (import.meta.main) {
     case "rewrite":
       await rewrite(outDir);
       break;
+    case undefined:
     default:
       console.log("Usage: media-pipeline.ts <upload|rewrite> [--out-dir <path>]");
       process.exit(1);

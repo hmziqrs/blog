@@ -15,7 +15,7 @@ export let analytics: Analytics | undefined;
 let logEventFn: typeof import("@firebase/analytics").logEvent | undefined;
 let initPromise: Promise<void> | undefined;
 
-export async function initAnalytics() {
+export async function initAnalytics(): Promise<void> {
   if (typeof window === "undefined" || analytics) return;
   if (initPromise) return initPromise;
 
@@ -31,7 +31,7 @@ export async function initAnalytics() {
     initPromise = undefined;
   });
 
-  return initPromise;
+  await initPromise;
 }
 
 export function logAnalyticsEvent(name: string, params?: Record<string, unknown>) {

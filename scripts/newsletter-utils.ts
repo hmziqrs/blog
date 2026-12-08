@@ -17,10 +17,29 @@ export interface NewsletterIssue {
   htmlBody: string;
 }
 
+type NewsletterFrontmatter = { title: string; subject: string; date: Date; posts: string[] };
+
+function parseFrontmatter(text: string): NewsletterFrontmatter {
+  const titleMatch = text.match(/title:\s*["'](.+?)["']/);
+  const subjectMatch = text.match(/subject:\s*["'](.+?)["']/);
+  const dateMatch = text.match(/date:\s*["']?(.+?)["']?(?:\n|$)/);
+  const postsMatch = text.match(/posts:\s*\n((?:\s+-\s+.+\n?)+)/);
+  const title = titleMatch?.[1] ?? "Newsletter";
+  const posts = postsMatch?.[1]
+    ? [...postsMatch[1].matchAll(/-\s+"?([^"\n]+)"?/g)].map((m) => m[1]?.trim() ?? "")
+    : [];
+  return {
+    title,
+    subject: subjectMatch?.[1] ?? title,
+    date: dateMatch?.[1] ? new Date(dateMatch[1].trim()) : new Date(),
+    posts,
+  };
+}
+
 export function parseNewsletterIssue(
   slug: string,
   dir = NEWSLETTERS_DIR,
-  siteUrl = process.env.SITE_URL || siteConfig.siteUrl,
+  siteUrl = process.env.SITE_URL ?? siteConfig.siteUrl,
 ): NewsletterIssue | null {
   const filePath = path.join(dir, `${slug}.md`);
   if (!fs.existsSync(filePath)) return null;
@@ -29,24 +48,14 @@ export function parseNewsletterIssue(
   const fmMatch = content.match(/^---\n([\s\S]*?)\n---/);
   if (!fmMatch) return null;
 
-  const fm = fmMatch[1]!;
-  const titleMatch = fm.match(/title:\s*["'](.+?)["']/);
-  const subjectMatch = fm.match(/subject:\s*["'](.+?)["']/);
-  const dateMatch = fm.match(/date:\s*["']?(.+?)["']?(?:\n|$)/);
-  const postsMatch = fm.match(/posts:\s*\n((?:\s+-\s+.+\n?)+)/);
-
-  const title = titleMatch?.[1] ?? "Newsletter";
-  const date = dateMatch ? new Date(dateMatch[1]!.trim()) : new Date();
-  const posts = postsMatch
-    ? [...postsMatch[1]!.matchAll(/-\s+"?([^"\n]+)"?/g)].map((m) => m[1]!.trim())
-    : [];
+  const fm = parseFrontmatter(fmMatch[1] ?? "");
 
   const body = content.slice(fmMatch[0].length).trim();
   let htmlBody = marked.parse(body) as string;
 
-  if (posts.length > 0) {
+  if (fm.posts.length > 0) {
     const baseUrl = siteUrl.replace(/\/+$/, "");
-    const links = posts
+    const links = fm.posts
       .map((p) => `<li><a href="${escapeAttr(`${baseUrl}/posts/${p}`)}">${escapeHTML(p)}</a></li>`)
       .join("");
     htmlBody += `\n<h3>Featured Posts</h3>\n<ul>${links}</ul>`;
@@ -54,10 +63,7 @@ export function parseNewsletterIssue(
 
   return {
     slug,
-    title,
-    subject: subjectMatch?.[1] ?? title,
-    date,
-    posts,
+    ...fm,
     htmlBody,
   };
 }
@@ -96,9 +102,9 @@ export async function queryD1<T = Record<string, unknown>>(
     errors: Array<{ message: string }>;
     result: Array<{ results: T[] }>;
   };
-  if (!data.success) throw new Error(`D1 error: ${data.errors[0]!.message}`);
+  if (!data.success) throw new Error(`D1 error: ${data.errors[0]?.message ?? "unknown"}`);
 
-  return data.result[0]!.results;
+  return data.result[0]?.results ?? [];
 }
 
 export function listNewsletterIssues(dir = NEWSLETTERS_DIR, siteUrl?: string): NewsletterIssue[] {

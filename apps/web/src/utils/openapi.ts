@@ -35,16 +35,13 @@ function buildParameters(meta: ApiMeta): Array<Record<string, unknown>> {
   if (!meta.parameters) return params;
 
   for (const [name, zodSchema] of Object.entries(meta.parameters)) {
-    const jsonSchema = stripMeta(z.toJSONSchema(zodSchema as z.ZodTypeAny)) as Record<
-      string,
-      unknown
-    >;
+    const jsonSchema = stripMeta(z.toJSONSchema(zodSchema)) as Record<string, unknown>;
     params.push({
       name,
       in: "path",
       required: true,
       schema: jsonSchema,
-      description: (jsonSchema.description as string) ?? "",
+      description: typeof jsonSchema.description === "string" ? jsonSchema.description : "",
     });
   }
 

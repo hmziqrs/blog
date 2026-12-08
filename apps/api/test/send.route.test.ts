@@ -209,7 +209,7 @@ describe("POST /api/newsletter/send", () => {
       ctx,
     );
     expect(res.status).toBe(400);
-    const body = (await res.json()) as { error: string };
+    const body = await res.json<{ error: string }>();
     expect(body.error).toBe("Invalid slug format");
   });
 
@@ -272,7 +272,7 @@ describe("POST /api/newsletter/send", () => {
       ctx,
     );
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { message: string };
+    const body = await res.json<{ message: string }>();
     expect(body.message).toBe("Already sent");
   });
 
@@ -294,7 +294,7 @@ describe("POST /api/newsletter/send", () => {
       ctx,
     );
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { queued: number };
+    const body = await res.json<{ queued: number }>();
     expect(body.queued).toBe(2);
 
     const sentRow = await env.DB.prepare("SELECT id FROM newsletter_sent WHERE issue_slug = ?")
@@ -305,11 +305,14 @@ describe("POST /api/newsletter/send", () => {
 
   it("enqueues correct message shape per subscriber", async () => {
     const batchCalls: NewsletterQueueMessage[][] = [];
-    const originalSendBatch = env.NEWSLETTER_QUEUE.sendBatch.bind(env.NEWSLETTER_QUEUE);
-    env.NEWSLETTER_QUEUE.sendBatch = async (...args) => {
+    const originalSendBatch = Reflect.get<typeof env.NEWSLETTER_QUEUE.sendBatch>(
+      env.NEWSLETTER_QUEUE,
+      "sendBatch",
+    );
+    env.NEWSLETTER_QUEUE.sendBatch = (...args) => {
       const [messages] = args;
       batchCalls.push([...messages]);
-      return { metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } };
+      return Promise.resolve({ metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } });
     };
 
     try {
@@ -332,18 +335,18 @@ describe("POST /api/newsletter/send", () => {
       expect(res.status).toBe(200);
 
       expect(batchCalls.length).toBe(1);
-      expect(batchCalls[0]!.length).toBe(2);
+      expect(batchCalls[0]?.length).toBe(2);
 
-      const first = batchCalls[0]![0]!.body;
-      expect(first.issueSlug).toBe("shape-test-post");
-      expect(first.subject).toBe("Shape Test");
-      expect(first.htmlBody).toBe("<p>Shape excerpt</p>");
-      expect(first.subscriberId).toBe("send-sub-1");
-      expect(first.subscriberEmail).toBe("sendtest-1@example.com");
+      const first = batchCalls[0]?.[0]?.body;
+      expect(first?.issueSlug).toBe("shape-test-post");
+      expect(first?.subject).toBe("Shape Test");
+      expect(first?.htmlBody).toBe("<p>Shape excerpt</p>");
+      expect(first?.subscriberId).toBe("send-sub-1");
+      expect(first?.subscriberEmail).toBe("sendtest-1@example.com");
 
-      const second = batchCalls[0]![1]!.body;
-      expect(second.subscriberId).toBe("send-sub-2");
-      expect(second.subscriberEmail).toBe("sendtest-2@example.com");
+      const second = batchCalls[0]?.[1]?.body;
+      expect(second?.subscriberId).toBe("send-sub-2");
+      expect(second?.subscriberEmail).toBe("sendtest-2@example.com");
     } finally {
       env.NEWSLETTER_QUEUE.sendBatch = originalSendBatch;
     }
@@ -370,7 +373,7 @@ describe("POST /api/newsletter/send", () => {
         ctx,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { queued: number };
+      const body = await res.json<{ queued: number }>();
       expect(body.queued).toBe(0);
     } finally {
       await env.DB.prepare(
@@ -395,11 +398,14 @@ describe("POST /api/newsletter/send", () => {
       .run();
 
     const batchCalls: NewsletterQueueMessage[][] = [];
-    const originalSendBatch = env.NEWSLETTER_QUEUE.sendBatch.bind(env.NEWSLETTER_QUEUE);
-    env.NEWSLETTER_QUEUE.sendBatch = async (...args) => {
+    const originalSendBatch = Reflect.get<typeof env.NEWSLETTER_QUEUE.sendBatch>(
+      env.NEWSLETTER_QUEUE,
+      "sendBatch",
+    );
+    env.NEWSLETTER_QUEUE.sendBatch = (...args) => {
       const [messages] = args;
       batchCalls.push([...messages]);
-      return { metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } };
+      return Promise.resolve({ metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } });
     };
 
     try {
@@ -434,8 +440,8 @@ describe("POST /api/newsletter/send", () => {
       expect(res2.status).toBe(200);
 
       const bodies = await Promise.all([
-        res1.json() as Promise<{ queued?: number; message?: string }>,
-        res2.json() as Promise<{ queued?: number; message?: string }>,
+        res1.json<{ queued?: number; message?: string }>(),
+        res2.json<{ queued?: number; message?: string }>(),
       ]);
       const enqueued = bodies.filter((b) => b.queued !== undefined);
       const alreadySent = bodies.filter((b) => b.message === "Already sent");
@@ -471,11 +477,14 @@ describe("POST /api/newsletter/send", () => {
       .run();
 
     const batchCalls: NewsletterQueueMessage[][] = [];
-    const originalSendBatch = env.NEWSLETTER_QUEUE.sendBatch.bind(env.NEWSLETTER_QUEUE);
-    env.NEWSLETTER_QUEUE.sendBatch = async (...args) => {
+    const originalSendBatch = Reflect.get<typeof env.NEWSLETTER_QUEUE.sendBatch>(
+      env.NEWSLETTER_QUEUE,
+      "sendBatch",
+    );
+    env.NEWSLETTER_QUEUE.sendBatch = (...args) => {
       const [messages] = args;
       batchCalls.push([...messages]);
-      return { metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } };
+      return Promise.resolve({ metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } });
     };
 
     try {
@@ -493,12 +502,12 @@ describe("POST /api/newsletter/send", () => {
         ctx,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { queued: number };
+      const body = await res.json<{ queued: number }>();
       expect(body.queued).toBe(1);
 
       expect(batchCalls.length).toBe(1);
-      expect(batchCalls[0]!.length).toBe(1);
-      expect(batchCalls[0]![0]!.body.subscriberEmail).toBe("active@example.com");
+      expect(batchCalls[0]?.length).toBe(1);
+      expect(batchCalls[0]?.[0]?.body.subscriberEmail).toBe("active@example.com");
     } finally {
       env.NEWSLETTER_QUEUE.sendBatch = originalSendBatch;
       await env.DB.prepare("DELETE FROM subscribers").run();
@@ -527,11 +536,14 @@ describe("POST /api/newsletter/send", () => {
       await Promise.all(batch);
 
       const batchCalls: NewsletterQueueMessage[][] = [];
-      const originalSendBatch = env.NEWSLETTER_QUEUE.sendBatch.bind(env.NEWSLETTER_QUEUE);
-      env.NEWSLETTER_QUEUE.sendBatch = async (...args) => {
+      const originalSendBatch = Reflect.get<typeof env.NEWSLETTER_QUEUE.sendBatch>(
+        env.NEWSLETTER_QUEUE,
+        "sendBatch",
+      );
+      env.NEWSLETTER_QUEUE.sendBatch = (...args) => {
         const [messages] = args;
         batchCalls.push([...messages]);
-        return { metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } };
+        return Promise.resolve({ metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } });
       };
 
       try {
@@ -552,12 +564,12 @@ describe("POST /api/newsletter/send", () => {
           ctx,
         );
         expect(res.status).toBe(200);
-        const body = (await res.json()) as { queued: number };
+        const body = await res.json<{ queued: number }>();
         expect(body.queued).toBe(107);
 
         expect(batchCalls.length).toBe(2);
-        expect(batchCalls[0]!.length).toBe(100);
-        expect(batchCalls[1]!.length).toBe(7);
+        expect(batchCalls[0]?.length).toBe(100);
+        expect(batchCalls[1]?.length).toBe(7);
       } finally {
         env.NEWSLETTER_QUEUE.sendBatch = originalSendBatch;
         await env.DB.prepare(
@@ -589,7 +601,7 @@ describe("POST /api/newsletter/send", () => {
         ctx,
       );
       expect(res.status).toBe(503);
-      const body = (await res.json()) as { error: string };
+      const body = await res.json<{ error: string }>();
       expect(body.error).toBe("Newsletter send not configured");
     } finally {
       env.NEWSLETTER_SEND_SECRET = originalSecret;
@@ -610,7 +622,7 @@ describe("POST /api/newsletter/send", () => {
       ctx,
     );
     expect(res.status).toBe(400);
-    const body = (await res.json()) as { error: string };
+    const body = await res.json<{ error: string }>();
     expect(body.error).toBe("Invalid JSON body");
   });
 
@@ -620,11 +632,14 @@ describe("POST /api/newsletter/send", () => {
       .run();
 
     const batchCalls: NewsletterQueueMessage[][] = [];
-    const originalSendBatch = env.NEWSLETTER_QUEUE.sendBatch.bind(env.NEWSLETTER_QUEUE);
-    env.NEWSLETTER_QUEUE.sendBatch = async (...args) => {
+    const originalSendBatch = Reflect.get<typeof env.NEWSLETTER_QUEUE.sendBatch>(
+      env.NEWSLETTER_QUEUE,
+      "sendBatch",
+    );
+    env.NEWSLETTER_QUEUE.sendBatch = (...args) => {
       const [messages] = args;
       batchCalls.push([...messages]);
-      return { metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } };
+      return Promise.resolve({ metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } });
     };
 
     try {
@@ -646,7 +661,7 @@ describe("POST /api/newsletter/send", () => {
         ctx,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { queued: number };
+      const body = await res.json<{ queued: number }>();
       expect(body.queued).toBe(2);
       expect(batchCalls.length).toBe(1);
     } finally {
@@ -660,11 +675,14 @@ describe("POST /api/newsletter/send", () => {
       .run();
 
     const batchCalls: NewsletterQueueMessage[][] = [];
-    const originalSendBatch = env.NEWSLETTER_QUEUE.sendBatch.bind(env.NEWSLETTER_QUEUE);
-    env.NEWSLETTER_QUEUE.sendBatch = async (...args) => {
+    const originalSendBatch = Reflect.get<typeof env.NEWSLETTER_QUEUE.sendBatch>(
+      env.NEWSLETTER_QUEUE,
+      "sendBatch",
+    );
+    env.NEWSLETTER_QUEUE.sendBatch = (...args) => {
       const [messages] = args;
       batchCalls.push([...messages]);
-      return { metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } };
+      return Promise.resolve({ metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } });
     };
 
     try {
@@ -685,20 +703,21 @@ describe("POST /api/newsletter/send", () => {
         ctx,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { queued: number };
+      const body = await res.json<{ queued: number }>();
       expect(body.queued).toBe(1);
-      expect(batchCalls[0]!.length).toBe(1);
-      expect(batchCalls[0]![0]!.body.subscriberEmail).toBe("sendtest-1@example.com");
+      expect(batchCalls[0]?.length).toBe(1);
+      expect(batchCalls[0]?.[0]?.body.subscriberEmail).toBe("sendtest-1@example.com");
     } finally {
       env.NEWSLETTER_QUEUE.sendBatch = originalSendBatch;
     }
   });
 
   it("rolls back newsletter_sent row if sendBatch throws", async () => {
-    const originalSendBatch = env.NEWSLETTER_QUEUE.sendBatch.bind(env.NEWSLETTER_QUEUE);
-    env.NEWSLETTER_QUEUE.sendBatch = async () => {
-      throw new Error("Queue unavailable");
-    };
+    const originalSendBatch = Reflect.get<typeof env.NEWSLETTER_QUEUE.sendBatch>(
+      env.NEWSLETTER_QUEUE,
+      "sendBatch",
+    );
+    env.NEWSLETTER_QUEUE.sendBatch = () => Promise.reject(new Error("Queue unavailable"));
 
     try {
       const res = await app.fetch(

@@ -48,7 +48,7 @@ async function main() {
   }
 
   const args = process.argv.slice(2).filter((a) => a !== "--force");
-  const explicitSlug = args[0] || process.env.ISSUE_SLUG;
+  const explicitSlug = args[0] ?? process.env.ISSUE_SLUG;
   if (explicitSlug) {
     await sendIssue(explicitSlug);
     return;
@@ -63,7 +63,8 @@ async function main() {
   }
 
   if (force) {
-    const latest = issues[issues.length - 1]!;
+    const latest = issues.at(-1);
+    if (!latest) return;
     console.log(`Force-sending latest issue: "${latest.subject}" (${latest.slug})`);
     await sendIssue(latest.slug);
     return;
@@ -78,7 +79,8 @@ async function main() {
     process.exit(0);
   }
 
-  const next = unsent[0]!;
+  const next = unsent[0];
+  if (!next) return;
   console.log(
     `Found unsent issue: "${next.subject}" (${next.slug}) from ${next.date.toISOString().slice(0, 10)}`,
   );

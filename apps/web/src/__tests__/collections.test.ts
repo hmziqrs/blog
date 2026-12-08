@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import type { ImageMetadata } from "astro";
 import { z } from "zod";
 import { normalizeCover } from "../utils/cover-image";
 
@@ -104,7 +105,11 @@ describe("normalizeCover", () => {
   });
 
   test("normalizes ImageMetadata-like input", () => {
-    const result = normalizeCover({ src: "/img.jpg", width: 100, height: 200 } as any);
+    const result = normalizeCover({
+      src: "/img.jpg",
+      width: 100,
+      height: 200,
+    } as unknown as ImageMetadata);
     expect(result).toEqual({ src: "/img.jpg", width: 100, height: 200 });
   });
 

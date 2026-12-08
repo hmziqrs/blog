@@ -15,7 +15,7 @@ export function normalizeEmail(raw: string): string {
   if (atIndex === -1) return raw.toLowerCase().trim();
 
   let local = raw.slice(0, atIndex).toLowerCase().trim();
-  let domain = raw
+  const domain = raw
     .slice(atIndex + 1)
     .toLowerCase()
     .trim();

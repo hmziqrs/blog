@@ -58,44 +58,54 @@ class IssueTracker {
   }
 }
 
+const STYLE_BLOCK = /<style([^>]*)>([\s\S]*?)<\/style>/gi;
+const INLINE_STYLE = /style\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+
+function findRestriction(
+  config: ClientConfig,
+  property: string,
+  value: string,
+): CssRestriction | undefined {
+  return config.cssRestrictions.find((restriction) => isRestricted(property, value, restriction));
+}
+
+function hasAtImportRule(html: string): boolean {
+  for (const match of html.matchAll(STYLE_BLOCK)) {
+    if (match[2] && /@import\s+[^;]+;/i.test(match[2])) return true;
+  }
+  return false;
+}
+
+function scanStyleBlocks(html: string, config: ClientConfig, tracker: IssueTracker): void {
+  for (const match of html.matchAll(STYLE_BLOCK)) {
+    const block = match[2];
+    if (!block) continue;
+    for (const declaration of block.matchAll(/([a-z-]+)\s*:\s*([^;}\n]+)/gi)) {
+      const property = (declaration[1] ?? "").trim().toLowerCase();
+      const value = (declaration[2] ?? "").trim();
+      const restriction = findRestriction(config, property, value);
+      if (restriction) tracker.add(property, value, restriction.reason, "style-block");
+    }
+  }
+}
+
+function scanInlineStyles(html: string, config: ClientConfig, tracker: IssueTracker): void {
+  for (const match of html.matchAll(INLINE_STYLE)) {
+    const style = match[1] ?? match[2];
+    if (style) scanDeclarations(style, config, tracker, "inline");
+  }
+}
+
 export function analyzeCompatibility(html: string, config: ClientConfig): CompatibilityReport {
   const tracker = new IssueTracker();
 
   const hasExternalStylesheets =
     config.stripExternalStylesheets === true &&
-    /<link[^>]+rel\s*=\s*["']stylesheet["'][^>]*\/?>/gi.test(html);
+    /<link[^>]+rel\s*=\s*["']stylesheet["'][^>]*\/?>/i.test(html);
+  const hasAtImport = config.stripAtImport === true && hasAtImportRule(html);
 
-  let hasAtImport = false;
-  if (config.stripAtImport) {
-    const styleBlockRegex = /<style([^>]*)>([\s\S]*?)<\/style>/gi;
-    let match;
-    while ((match = styleBlockRegex.exec(html)) !== null) {
-      if (match[2] && /@import\s+[^;]+;/gi.test(match[2])) {
-        hasAtImport = true;
-        break;
-      }
-    }
-  }
-
-  for (const styleMatch of html.matchAll(/<style([^>]*)>([\s\S]*?)<\/style>/gi)) {
-    const blockContent = styleMatch[2];
-    if (!blockContent) continue;
-    for (const declMatch of blockContent.matchAll(/([a-z-]+)\s*:\s*([^;}\n]+)/gi)) {
-      const prop = declMatch[1]!.trim().toLowerCase();
-      const val = declMatch[2]!.trim();
-      const restriction = config.cssRestrictions.find((r) => isRestricted(prop, val, r));
-      if (restriction) {
-        tracker.add(prop, val, restriction.reason, "style-block");
-      }
-    }
-  }
-
-  for (const inlineMatch of html.matchAll(/style\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
-    const styleStr = inlineMatch[1] ?? inlineMatch[2];
-    if (styleStr) {
-      scanDeclarations(styleStr, config, tracker, "inline");
-    }
-  }
+  scanStyleBlocks(html, config, tracker);
+  scanInlineStyles(html, config, tracker);
 
   let score = 100;
   if (hasExternalStylesheets) score -= PENALTY_EXTERNAL_STYLESHEET;
