@@ -7,12 +7,14 @@ import { hmziqSites } from "@hmziq/brand-core/presets/hmziq";
 import type { Ctx } from "@hmziq/brand-core/social/parts";
 import { settings, sizes } from "@hmziq/brand-core/social/settings";
 import { signedCard, type SignedCard } from "@hmziq/brand-core/social/signed";
-import themeCss from "@hmziq/brand-core/theme.css?raw";
+import paletteCss from "@hmziq/brand-core/palette.css?raw";
 import { extractMediaSubpath } from "./cover-image";
 import { mediaDir } from "./media-dir";
 
 const require = createRequire(import.meta.url);
-const fontsDir = path.dirname(require.resolve("@hmziq/brand-core/assets/fonts/onest-latin-400-normal.ttf"));
+const fontsDir = path.dirname(
+  require.resolve("@hmziq/brand-core/assets/fonts/onest-latin-400-normal.ttf"),
+);
 
 const ctx: Ctx = {
   Resvg: Resvg as unknown as Ctx["Resvg"],
@@ -20,7 +22,7 @@ const ctx: Ctx = {
   color,
   svgPaint,
 };
-const page = readTheme(themeCss).dark;
+const page = readTheme(paletteCss).dark;
 
 const find = (id: string) => {
   const entry = hmziqSites.find((site) => site.id === id);
