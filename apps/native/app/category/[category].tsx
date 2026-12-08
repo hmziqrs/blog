@@ -11,7 +11,7 @@ import { getCategories, getCategoryPosts } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
 
 function sortedCategoryNames(
-  data: Awaited<ReturnType<typeof getCategories>> | undefined,
+  data: Awaited<ReturnType<typeof getCategories>> | null | undefined,
 ): string[] {
   return (data?.categories.map((c) => c.category) ?? []).toSorted((a, b) => a.localeCompare(b));
 }

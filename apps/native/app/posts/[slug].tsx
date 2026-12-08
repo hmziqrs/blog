@@ -47,9 +47,14 @@ function handleMarkdownLink(url: string, appRouter: typeof router) {
         appRouter.push(`/category/${catMatch[1]}`);
         return false;
       }
-      if (["/explore", "/about", "/contact", "/privacy", "/terms"].includes(path)) {
-        appRouter.push(path);
-        return false;
+      switch (path) {
+        case "/explore":
+        case "/about":
+        case "/contact":
+        case "/privacy":
+        case "/terms":
+          appRouter.push(path);
+          return false;
       }
       if (path === "/" || path === "") {
         appRouter.push("/");
