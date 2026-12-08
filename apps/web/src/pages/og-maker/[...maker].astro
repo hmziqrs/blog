@@ -229,7 +229,9 @@ const presets: { name: string; look: Partial<Record<keyof typeof defaults, numbe
         try {
           return JSON.parse(body);
         } catch {
-          return Object.fromEntries([...body.matchAll(/"?(w+)"?s*[:=]s*(-?[d.]+)/g)].map((m) => [m[1] ?? "", Number(m[2])]));
+          return Object.fromEntries(
+            [...body.matchAll(/"?(\w+)"?\s*[:=]\s*(-?[\d.]+)/g)].map((m) => [m[1] ?? "", Number(m[2])]),
+          );
         }
       }
 
