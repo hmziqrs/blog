@@ -23,14 +23,14 @@ const sectionTitle = cn(recipes.type.section, "text-foreground");
 <BaseLayout head={{ title: pageTitle("Newsletter"), description: "Subscribe to the Hmziq blog newsletter", noindex: true }}>
   <SitePage title="Newsletter" lede="New posts in your inbox when they go up. No spam, unsubscribe anytime.">
     <div class="flex flex-col gap-16 md:gap-24">
-      <section aria-labelledby="newsletter-signup" class={cn("rounded-xl border border-border p-6 sm:p-8", recipes.measure)}>
+      <section aria-labelledby="newsletter-signup" class={cn("rounded-card border border-border p-6 sm:p-8", recipes.measure)}>
         <h2 id="newsletter-signup" class={sectionTitle}>Subscribe</h2>
         <p class={cn("mt-3", recipes.type.small)}>One email per new post, plus the odd update. That's it.</p>
         <NewsletterForm variant="stacked" uid="newsletter-page" note={false} prefill messages={newsletterMessages} class="mt-6">
           <Turnstile slot="captcha" />
         </NewsletterForm>
-        <p class={cn("mt-5", recipes.type.small)}>
-          By subscribing, you agree to the <a href="/privacy" class={cn("rounded-sm text-primary underline decoration-primary/40 underline-offset-3 hover:decoration-primary", recipes.focusRing)}>privacy policy</a>.
+        <p class={cn("mt-6", recipes.type.small)}>
+          By subscribing, you agree to the <a href="/privacy" class={cn("rounded-control text-primary underline decoration-primary/40 underline-offset-3 hover:decoration-primary", recipes.focusRing)}>privacy policy</a>.
         </p>
       </section>
 

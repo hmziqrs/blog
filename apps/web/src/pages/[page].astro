@@ -78,7 +78,7 @@ const sectionTitle = cn(recipes.type.section, "text-foreground");
   {
     aboutPage && (
       <SitePage title={config.title} lede={lede}>
-        <div class="flex flex-col gap-10 md:gap-14">
+        <div class="flex flex-col gap-12 md:gap-16">
           {aboutPage.paragraphs.length > 0 && (
             <Prose size="page" class={recipes.measure}>
               {aboutPage.paragraphs.map((paragraph) => (
@@ -94,11 +94,11 @@ const sectionTitle = cn(recipes.type.section, "text-foreground");
                 {focusAreas.map((area, index) => {
                   const Icon = focusIcons[index % focusIcons.length] ?? PenLine;
                   return (
-                    <li class="rounded-xl border border-border p-6">
+                    <li class="rounded-card border border-border p-6">
                       <IconTile>
                         <Icon />
                       </IconTile>
-                      <h3 class={cn("mt-5", recipes.type.item)}>{area.title}</h3>
+                      <h3 class={cn("mt-6", recipes.type.item)}>{area.title}</h3>
                       <p class={cn("mt-2", recipes.type.small)}>{area.body}</p>
                     </li>
                   );
@@ -124,7 +124,7 @@ const sectionTitle = cn(recipes.type.section, "text-foreground");
             </section>
           )}
 
-          <section aria-labelledby="about-newsletter-title" class={cn("rounded-xl border border-border p-6 sm:p-8", recipes.measure)}>
+          <section aria-labelledby="about-newsletter-title" class={cn("rounded-card border border-border p-6 sm:p-8", recipes.measure)}>
             <h2 id="about-newsletter-title" class={sectionTitle}>
               Subscribe to the newsletter
             </h2>

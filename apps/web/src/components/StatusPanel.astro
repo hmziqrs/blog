@@ -20,7 +20,7 @@ const { icon, title, as: Title = "h2", lede, class: className, ...rest } = Astro
 const Art = icon ?? Inbox;
 ---
 
-<div data-slot="status-panel" class={cn("flex w-full min-w-0 flex-col items-center justify-center gap-3 py-10 text-center", className)} {...rest}>
+<div data-slot="status-panel" class={cn("flex w-full min-w-0 flex-col items-center justify-center gap-3 py-12 text-center", className)} {...rest}>
   <IconTile>
     <Art class="lucide" />
   </IconTile>
@@ -28,10 +28,10 @@ const Art = icon ?? Inbox;
     <Title class="text-base font-medium">{title}</Title>
     {
       lede ? (
-        <p class="text-sm/relaxed text-muted-foreground">{lede}</p>
+        <p class="text-sm text-muted-foreground">{lede}</p>
       ) : (
         Astro.slots.has("lede") && (
-          <p class="text-sm/relaxed text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4">
+          <p class="text-sm text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4">
             <slot name="lede" />
           </p>
         )

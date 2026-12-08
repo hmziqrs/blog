@@ -14,7 +14,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 
 const apiBase = import.meta.env.PUBLIC_API_BASE ?? "";
 const description = "Stop receiving newsletter emails. You can resubscribe anytime.";
-const panel = "rounded-xl border border-border px-6 sm:px-8";
+const panel = "rounded-card border border-border px-6 sm:px-8";
 ---
 
 <BaseLayout head={{ title: pageTitle("Unsubscribe"), description, noindex: true }}>
@@ -23,7 +23,7 @@ const panel = "rounded-xl border border-border px-6 sm:px-8";
       <div id="loading" class={panel}>
         <StatusPanel icon={Mail} title="Unsubscribing…">
           <Fragment slot="lede">
-            Processing your request. This won't take long. You will stop receiving newsletter emails. <a href={site.link("/newsletter")} class={`rounded-sm ${focusRing}`}>Re-subscribe anytime</a>.
+            Processing your request. This won't take long. You will stop receiving newsletter emails. <a href={site.link("/newsletter")} class={`rounded-control ${focusRing}`}>Re-subscribe anytime</a>.
           </Fragment>
         </StatusPanel>
       </div>
