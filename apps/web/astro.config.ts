@@ -51,20 +51,10 @@ export default defineConfig({
   vite: {
     envDir: "../../",
     plugins: [ogMaker()],
-    // Post link cards render at build time with the kit's static fonts. The
-    // folder is fixed here because a bundled chunk can't find it relatively.
-    define: {
-      BRAND_FONTS_DIR: JSON.stringify(path.resolve(__dirname, "../../vendor/brand/assets/fonts")),
-    },
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "."),
         "@root": path.resolve(__dirname, "../../"),
-        // The link-card renderer reads the kit's social card sources (site-owned OG cards).
-        "$brand-assets": path.resolve(__dirname, "../../vendor/brand/assets"),
-        // Only the OG experiment files (components/og, pages/og-lab) still import
-        // kit files as $brand/...; everything else uses #brand/*.
-        $brand: path.resolve(__dirname, "../../vendor/brand/packages/brand-astro/src"),
       },
     },
     server: {

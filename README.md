@@ -9,7 +9,7 @@ Reusable blog monorepo with an Astro web app, a Cloudflare Worker API, and an Ex
 - **Cloudflare Workers** — Hono API with D1, KV, Queues, and Email Sending
 - **React Native + Expo** — Mobile app sharing the same site contract
 - **TailwindCSS v4** — Config-in-CSS, no JS config file
-- **hmziq brand kit** — The theme and components come from `vendor/brand` (git submodule); oxide orange, Onest, dark by default
+- **hmziq brand kit** — The theme and components come from the `@hmziq/brand-*` npm packages; oxide orange, Onest, dark by default
 - **Turborepo** — Optimized monorepo build system
 - **Oxlint + Oxfmt** — Fast linting and formatting
 - **Shared Site Contract** — Typed routes and config helpers in `packages/site`
@@ -17,8 +17,8 @@ Reusable blog monorepo with an Astro web app, a Cloudflare Worker API, and an Ex
 ## Getting Started
 
 ```bash
-git clone --recurse-submodules <repo>   # or: git submodule update --init
-bun install                            # also builds @hmziq/brand-core (prepare)
+git clone <repo>
+bun install
 bun run dev
 ```
 
@@ -40,8 +40,6 @@ blog/
 ├── packages/
 │   ├── config/      # Shared TypeScript config
 │   └── site/        # Shared config types, routes, and helpers
-├── vendor/
-│   └── brand/       # hmziq brand (git submodule): theme, Astro kit, docs
 ├── scripts/         # Operational scripts (newsletter, media pipeline)
 ├── docs/            # Setup and audit documentation
 └── site.config.ts   # Concrete site identity, nav, and pages
