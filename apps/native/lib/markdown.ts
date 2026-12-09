@@ -17,11 +17,11 @@ export function extractHeadings(markdown: string): MarkdownHeading[] {
   const lines = markdown.split("\n");
 
   for (const line of lines) {
-    const match = /^(#{2,3})\s+(.+)$/.exec(line.trim());
-    if (!match) continue;
+    const [, hashes, title] = /^(#{2,3})\s+(.+)$/.exec(line.trim()) ?? [];
+    if (hashes === undefined || title === undefined) continue;
 
-    const depth = match[1].length;
-    const text = match[2].replace(/\s+#+\s*$/, "").trim();
+    const depth = hashes.length;
+    const text = title.replace(/\s+#+\s*$/, "").trim();
     headings.push({ depth, slug: slugify(text), text });
   }
 

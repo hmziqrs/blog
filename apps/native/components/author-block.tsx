@@ -20,7 +20,7 @@ export function AuthorBlock() {
   const socials = SITE.author.socials ?? [];
 
   const authorImage = isDark ? absoluteUrl("/author-dark.svg") : absoluteUrl("/author-light.svg");
-  const isSvgAvatar = authorImage.toLowerCase().split("?")[0].endsWith(".svg");
+  const isSvgAvatar = /^[^?]*\.svg(?:\?|$)/i.test(authorImage);
   const foreground = useThemeColor("foreground");
 
   return (
