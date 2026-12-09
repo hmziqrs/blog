@@ -5,7 +5,7 @@ date: 2026-12-09
 category: "Engineering"
 tags: ["gemini", "opus", "deepseek", "rust", "nsh", "performance", "ai-agents", "benchmarks"]
 draft: false
-cover: "./media/gemini-neon-rust-optimization-native-shell.png"
+cover: "./media/gemini-neon-rust-optimization-native-shell.jpg"
 cover_alt: "Ethereal monochrome line art of a person working late at a laptop in a minimalist dark scene"
 cover_line_art: true
 ---
