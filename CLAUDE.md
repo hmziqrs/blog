@@ -4,13 +4,13 @@ Bun monorepo. Astro 7 blog (SSG) + Expo native app. Cloudflare Pages.
 
 ## Stack
 
-- **Runtime:** Bun, Node 22.12+
+- **Runtime:** Bun, Node 22.23.4+ (`.nvmrc`): Astro 7's engine floor, which also covers the type stripping (22.18+) that `brand.config.ts` and `oxlint.config.ts` need
 - **Monorepo:** Turborepo
 - **Web:** Astro 7, static output, `apps/web/`
 - **Native:** Expo, `apps/native/`
 - **CSS:** Tailwind v4 via `@tailwindcss/vite` — config lives in CSS only, no JS config file
-- **Lint/Fmt:** `hmziq-brand lint` / `hmziq-brand fmt` — oxlint with the `@hmziq/brand-check/oxlint` preset (`oxlint.config.ts`) and oxfmt (`.oxfmtrc.json`)
-- **TS:** Strict, base config at `packages/config/tsconfig.base.json`
+- **Lint/Fmt:** `hmziq-brand lint` / `hmziq-brand fmt` — oxlint with the `@hmziq/brand-check/oxlint` and `oxlint/type-aware` presets (`oxlint.config.ts`), and oxfmt with `.oxfmtrc.json`: the kit's `@hmziq/brand-check/oxfmt.json` (print width 120) plus the blog's ignore patterns. A local `.oxfmtrc.json` replaces the shared preset instead of extending it, so keep its options equal to the kit's
+- **TS:** Strict. `packages/config/tsconfig.base.json` (root, `scripts`, `apps/api`, `apps/newsletter-preview`), `apps/web` and `apps/native` extend `@hmziq/brand-check/tsconfig.strict.json` after their own base
 
 ## Structure
 
