@@ -4,11 +4,11 @@ import { Resvg } from "@resvg/resvg-js";
 import { color, readTheme, svgPaint } from "@hmziq/brand-core/color";
 import { hmziqSites } from "@hmziq/brand-core/presets/hmziq";
 import themeCss from "@hmziq/brand-core/theme.css?raw";
-import type { Ctx } from "$brand-assets/social/source/parts.ts";
-import { settings, sizes } from "$brand-assets/social/source/settings.ts";
+import type { Ctx } from "@hmziq/brand-core/social-cards/parts";
+import { settings, sizes } from "@hmziq/brand-core/social-cards/settings";
 import { extractMediaSubpath } from "./cover-image";
 import { mediaDir } from "./media-dir";
-import { signedCard, type SignedCard } from "$brand-assets/social/source/signed.ts";
+import { signedCard, type SignedCard } from "@hmziq/brand-core/social-cards/signed";
 
 declare const BRAND_FONTS_DIR: string;
 

@@ -1,12 +1,16 @@
 import sitemap, { ChangeFreqEnum } from "@astrojs/sitemap";
 import brand from "@hmziq/brand-astro/integration";
 import { defineConfig } from "astro/config";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { siteConfig } from "../../site.config.ts";
 import { ogMaker } from "./og-maker.plugin.ts";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
+const brandFontsDir = path.dirname(
+  createRequire(import.meta.url).resolve("@hmziq/brand-core/fonts/onest-latin-400-normal.ttf"),
+);
 const normalizeUrl = (url: string) => url.replace(/\/+$/, "");
 
 export default defineConfig({
@@ -54,17 +58,12 @@ export default defineConfig({
     // Post link cards render at build time with the kit's static fonts. The
     // folder is fixed here because a bundled chunk can't find it relatively.
     define: {
-      BRAND_FONTS_DIR: JSON.stringify(path.resolve(__dirname, "../../vendor/brand/assets/fonts")),
+      BRAND_FONTS_DIR: JSON.stringify(brandFontsDir),
     },
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "."),
         "@root": path.resolve(__dirname, "../../"),
-        // The link-card renderer reads the kit's social card sources (site-owned OG cards).
-        "$brand-assets": path.resolve(__dirname, "../../vendor/brand/assets"),
-        // Only the OG experiment files (components/og, pages/og-lab) still import
-        // kit files as $brand/...; everything else uses #brand/*.
-        $brand: path.resolve(__dirname, "../../vendor/brand/packages/brand-astro/src"),
       },
     },
     server: {

@@ -21,7 +21,8 @@
     "check-types": "astro check",
     "test": "bun test",
     "test:coverage": "bun test --coverage",
-    "astro": "astro"
+    "astro": "astro",
+    "brand:check": "hmziq-brand check"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
@@ -30,15 +31,15 @@
     "@blog/site": "workspace:*",
     "@firebase/analytics": "^0.10.26",
     "@firebase/app": "^0.16.7",
-    "@hmziq/brand-astro": "workspace:*",
-    "@hmziq/brand-core": "workspace:*",
+    "@hmziq/brand-astro": "^0.1.0",
+    "@hmziq/brand-core": "^0.1.0",
     "@lucide/astro": "^1.48.0",
     "astro": "^7.4.13",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@blog/config": "workspace:*",
-    "@hmziq/brand-check": "workspace:*",
+    "@hmziq/brand-check": "^0.1.0",
     "@resvg/resvg-js": "2.6.2",
     "@tailwindcss/vite": "^4.3.5",
     "bun-types": "^1.4.5",

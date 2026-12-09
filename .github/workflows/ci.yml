@@ -27,8 +27,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -39,6 +37,7 @@ jobs:
       - run: bun run check-types
       - run: bun run check-types:scripts
       - run: bunx turbo -F web check
+      - run: bun run brand:check
       - run: bun run test
       - run: bun test scripts/__tests__
 
@@ -51,8 +50,6 @@ jobs:
       content: ${{ steps.f.outputs.content }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - uses: dorny/paths-filter@v3
         id: f
         with:
@@ -69,8 +66,6 @@ jobs:
     environment: stage
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -116,8 +111,6 @@ jobs:
     environment: prod
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -159,8 +152,6 @@ jobs:
     environment: prod
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - uses: actions/setup-node@v4
         with:
           node-version: 22
