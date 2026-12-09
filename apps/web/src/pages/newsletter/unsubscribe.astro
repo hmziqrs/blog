@@ -51,47 +51,59 @@ const panel = "rounded-card border border-border px-6 sm:px-8";
   </SitePage>
 </BaseLayout>
 
-<script is:inline define:vars={{ apiBase }}>
-  (async () => {
-    const token = new URLSearchParams(location.search).get("token");
-    const $loading = document.getElementById("loading");
-    const $success = document.getElementById("success");
-    const $error = document.getElementById("error");
-    const $msg = document.getElementById("error-msg");
+<div id="unsubscribe-api" data-api-base={apiBase} hidden></div>
 
+<script>
+  import { onPage } from "@hmziqrs/brand-core/page";
+
+  function show(panel: HTMLElement | null) {
+    for (const id of ["loading", "success", "error"]) {
+      const el = document.getElementById(id);
+      if (el) el.hidden = el !== panel;
+    }
+  }
+
+  function fail(message: string) {
+    show(document.getElementById("error"));
+    const msg = document.getElementById("error-msg");
+    if (msg) msg.textContent = message;
+  }
+
+  async function unsubscribe(apiBase: string, token: string, signal: AbortSignal) {
+    const res = await fetch(`${apiBase}/api/newsletter/unsubscribe?token=${encodeURIComponent(token)}`, { signal });
+    let data: { error?: string; retryAfter?: unknown } = {};
+    try {
+      data = (await res.json()) as typeof data;
+    } catch {
+      data = {};
+    }
+    if (signal.aborted) return;
+    if (res.ok) {
+      show(document.getElementById("success"));
+    } else if (res.status === 429) {
+      const retryAfter = Number(data.retryAfter) || 3600;
+      const m = Math.floor(retryAfter / 60);
+      const s = retryAfter % 60;
+      fail(`Too many attempts. Please try again in ${m > 0 ? `${m}m ${s}s` : `${s}s`}.`);
+    } else {
+      fail(data.error || (res.status >= 500 ? "Server error. Please try again later." : "Something went wrong."));
+    }
+  }
+
+  onPage(() => {
+    const config = document.getElementById("unsubscribe-api");
+    if (!config) return;
+
+    const token = new URLSearchParams(location.search).get("token");
     if (!token) {
-      $loading.hidden = true;
-      $error.hidden = false;
-      $msg.textContent = "No unsubscribe token provided.";
+      fail("No unsubscribe token provided.");
       return;
     }
 
-    try {
-      const res = await fetch(`${apiBase}/api/newsletter/unsubscribe?token=${encodeURIComponent(token)}`);
-      let data = {};
-      try {
-        data = await res.json();
-      } catch {
-        data = {};
-      }
-      $loading.hidden = true;
-      if (res.ok) {
-        $success.hidden = false;
-      } else if (res.status === 429) {
-        $error.hidden = false;
-        const retryAfter = Number(data?.retryAfter) || 3600;
-        const m = Math.floor(retryAfter / 60);
-        const s = retryAfter % 60;
-        $msg.textContent = `Too many attempts. Please try again in ${m > 0 ? `${m}m ${s}s` : `${s}s`}.`;
-      } else {
-        $error.hidden = false;
-        $msg.textContent =
-          data?.error || (res.status >= 500 ? "Server error. Please try again later." : "Something went wrong.");
-      }
-    } catch {
-      $loading.hidden = true;
-      $error.hidden = false;
-      $msg.textContent = "Network error. Please try again.";
-    }
-  })();
+    const controller = new AbortController();
+    unsubscribe(config.dataset.apiBase ?? "", token, controller.signal).catch(() => {
+      if (!controller.signal.aborted) fail("Network error. Please try again.");
+    });
+    return () => controller.abort();
+  });
 </script>

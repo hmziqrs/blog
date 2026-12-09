@@ -35,7 +35,7 @@ const tagSchema = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   name: `${displayName} Articles`,
-  description: `Browse all posts tagged with ${displayName} on Hmziq Blog`,
+  description: `Browse all posts tagged with ${displayName} on ${siteConfig.name}`,
   url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.tag(tag)),
   isPartOf: {
     "@type": "CollectionPage",

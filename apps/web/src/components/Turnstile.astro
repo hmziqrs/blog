@@ -16,12 +16,13 @@ const { siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "" } = Astro.prop
 
 <script>
   import { mountEach } from "@hmziqrs/brand-core/page";
+  import { getTheme } from "@hmziqrs/brand-core/theme";
 
   type TurnstileWindow = Window & { turnstile?: { render: (el: HTMLElement) => void } };
 
   mountEach<HTMLElement>(".cf-turnstile", (widget) => {
     // Turnstile's "auto" theme follows the OS, not the site's toggle.
-    widget.dataset.theme = document.documentElement.classList.contains("dark") ? "dark" : "light";
+    widget.dataset.theme = getTheme().resolved;
     const api = (window as TurnstileWindow).turnstile;
     // Loaded already (a later page in the same visit): render this widget by hand.
     if (api) {

@@ -38,7 +38,7 @@
     "lint:fix": "bun run --cwd apps/web astro sync >/dev/null && hmziq-brand lint --fix apps packages scripts site.config.ts",
     "fmt": "hmziq-brand fmt apps packages scripts site.config.ts",
     "fmt:check": "hmziq-brand fmt --check apps packages scripts site.config.ts",
-    "check": "bun run lint && hmziq-brand fmt apps packages scripts site.config.ts",
+    "check": "bun run lint && bun run fmt:check",
     "dev:api": "turbo -F api dev",
     "dev:newsletter-preview": "turbo -F newsletter-preview dev",
     "test": "turbo test && bun test scripts/__tests__",

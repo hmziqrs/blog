@@ -2,7 +2,7 @@
 import { getCollection } from "astro:content";
 import SignedCard from "../../components/og/SignedCard.astro";
 import { siteConfig } from "../../config/site";
-import { formatDate } from "../../utils/brand";
+import { site } from "#brand/site.ts";
 import { normalizeCover } from "../../utils/cover-image";
 import { cardIds, pageCards, postCards } from "../../utils/og-variants";
 import "../../styles/global.css";
@@ -50,7 +50,7 @@ const cards: Card[] = [
             id: `post-${id}`,
             props: {
               title: post.data.title,
-              date: formatDate(post.data.date),
+              date: site.date(post.data.date),
               image: { src: cover.src, alt: post.data.cover_alt ?? post.data.title },
               ...(look as Partial<Card["props"]>),
             },

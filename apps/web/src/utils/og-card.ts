@@ -9,6 +9,7 @@ import { settings, sizes } from "@hmziqrs/brand-core/social/settings";
 import { signedCard, type SignedCard } from "@hmziqrs/brand-core/social/signed";
 import paletteCss from "@hmziqrs/brand-core/palette.css?raw";
 import systemCss from "@hmziqrs/brand-core/system.css?raw";
+import { siteConfig } from "../config/site";
 import { extractMediaSubpath } from "./cover-image";
 import { mediaDir } from "./media-dir";
 
@@ -33,7 +34,7 @@ const site: SignedCard["site"] = {
   name: blog.name.toLowerCase(),
   byline: `by ${find("hmziq").name}`,
   symbol: blog.symbol,
-  host: new URL(blog.href).host,
+  host: new URL(siteConfig.publicSiteUrl).host,
 };
 
 /** `kind` picks the card size: og:image or X's 16:9. */

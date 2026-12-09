@@ -46,7 +46,6 @@
     "uniwind": "^1.3.0"
   },
   "devDependencies": {
-    "@blog/config": "workspace:*",
     "@types/node": "^24.10.0",
     "@types/react": "~19.2.14",
     "typescript": "catalog:"
