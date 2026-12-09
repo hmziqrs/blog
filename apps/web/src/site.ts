@@ -88,7 +88,7 @@ export default defineSite({
     mode: "json",
     page: "/newsletter",
     rss: "/rss.xml",
-    note: "Get notified when new posts are published. No spam, unsubscribe anytime.",
+    note: "",
     // Turnstile writes its answer to cf-turnstile-response; the API reads it as token.
     rename: { "cf-turnstile-response": "token" },
     /* The old form waited an hour when a 429 named no wait. */

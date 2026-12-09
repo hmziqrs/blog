@@ -24,3 +24,38 @@
     background: color-mix(in oklab, var(--primary) 28%, transparent);
   }
 }
+
+@layer components {
+  [data-slot="prose"] blockquote:not([data-slot]) {
+    padding: 0.875rem 1.125rem;
+    border-left: 2px solid var(--primary);
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    background: color-mix(in oklab, var(--muted) 45%, transparent);
+    font-weight: var(--font-weight-normal);
+    color: var(--foreground);
+  }
+
+  [data-slot="prose"] blockquote:not([data-slot])::before {
+    content: none;
+  }
+}
+
+[data-slot="prose"] [data-slot="alert"]:has(.lucide-info) {
+  border-color: color-mix(in oklab, var(--primary) 40%, transparent);
+}
+
+[data-slot="prose"] [data-slot="alert"]:has(.lucide-info) > svg {
+  color: var(--primary);
+}
+
+[data-slot="post-list"][data-variant="pictures"] [data-slot="picture-card"] [data-picture] {
+  width: 100%;
+  aspect-ratio: auto;
+  height: clamp(11rem, 20vw, 13rem);
+}
+
+[data-slot="post-list"][data-variant="pictures"] [data-slot="picture-card"][data-size="xl"] [data-picture] {
+  width: 100%;
+  aspect-ratio: auto;
+  height: clamp(12rem, 22vw, 16rem);
+}
