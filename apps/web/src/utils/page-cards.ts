@@ -1,5 +1,6 @@
 import { getCollection } from "astro:content";
 import { siteConfig } from "../config/site";
+import { release } from "./release";
 import { categoryLabel } from "./brand";
 import { collectSortedValues } from "./posts";
 
@@ -55,22 +56,13 @@ export async function pageCards(): Promise<PageCard[]> {
     });
   }
 
-  const releases = await getCollection("changelogs");
-  const changes = releases.reduce(
-    (total, entry) =>
-      total +
-      (["added", "changed", "deprecated", "removed", "fixed", "security"] as const).reduce(
-        (n, key) => n + (entry.data[key]?.length ?? 0),
-        0,
-      ),
-    0,
-  );
+  const { releases, changes } = release;
   cards.push({
     path: "/changelog",
     heading: "Changelog",
     lede:
-      releases.length > 0
-        ? `Every release of ${siteConfig.name}, newest first: ${count(releases.length, "release")} and ${count(changes, "change")} so far.`
+      releases > 0
+        ? `Every release of ${siteConfig.name}, newest first: ${count(releases, "release")} and ${count(changes, "change")} so far.`
         : `Release history for ${siteConfig.name}.`,
   });
 

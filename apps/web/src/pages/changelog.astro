@@ -1,75 +1,31 @@
 ---
-import { getCollection } from "astro:content";
 import SitePage from "#brand/blocks/site/site-page.astro";
 import EmptyNote from "#brand/blocks/site/empty-note.astro";
 import ReleaseTimelinePage from "#brand/blocks/content/release-timeline-page.astro";
-import type { Release } from "#brand/blocks/content/types.ts";
+import { changelogPage } from "@hmziq/brand-core/changelog";
 import { pageTitle, siteConfig } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { changelog, release } from "../utils/release";
 
 /*
- * The changelog on the brand's release timeline (the rail variant): thin
- * rings joined by a line that fills as you read, the latest ring filled.
- * Only the latest release is open; every older one folds to its head, title
- * and first change, with a button to show the rest. The filters add a
- * search over every change, kind chips and "Open all". The kit's
- * ReleaseTimelinePage, bare, under SitePage's title.
+ * The changelog: CHANGELOG.md at the repo root on the kit's release timeline
+ * (the rail variant). changelogPage opens the latest release, folds the rest
+ * and adds the search, kind chips and counts once there are two releases.
  */
 
-/** How many releases stay open; the rest fold. */
-const OPEN = 1;
-
-const entries = (await getCollection("changelogs")).toSorted(
-  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
-);
-
-const kinds = [
-  ["added", "Added"],
-  ["changed", "Changed"],
-  ["deprecated", "Deprecated"],
-  ["removed", "Removed"],
-  ["fixed", "Fixed"],
-  ["security", "Security"],
-] as const;
-
-const releases: Release[] = entries.map((entry) => ({
-  v: entry.data.version ?? entry.id.replace(/^v/, ""),
-  date: entry.data.date.toISOString().slice(0, 10),
-  title: entry.data.title,
-  groups: kinds.flatMap(([key, label]) => {
-    const items = entry.data[key] ?? [];
-    return items.length > 0 ? [[label, items] as const] : [];
-  }),
-}));
-
-const changeCount = releases.reduce(
-  (total, release) => total + release.groups.reduce((n, [, items]) => n + items.length, 0),
-  0,
-);
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-const numbers: [string, string][] = [
-  [String(releases.length), releases.length === 1 ? "Release" : "Releases"],
-  [String(changeCount), changeCount === 1 ? "Change" : "Changes"],
-];
-
 const lede =
-  releases.length > 0
-    ? `Every release of ${siteConfig.name}, newest first: ${plural(releases.length, "release")} and ${plural(changeCount, "change")} so far.`
+  release.releases > 0
+    ? `Every release of ${siteConfig.name}, newest first: ${plural(release.releases, "release")} and ${plural(release.changes, "change")} so far.`
     : `Release history for ${siteConfig.name}.`;
 ---
 
 <BaseLayout head={{ title: pageTitle("Changelog"), description: `Release history for ${siteConfig.name}.` }}>
   <SitePage title="Changelog" lede={lede}>
     {
-      releases.length > 0 ? (
-        <ReleaseTimelinePage
-          releases={releases}
-          bare
-          open={OPEN}
-          numbers={releases.length >= 2 ? numbers : undefined}
-          filters={releases.length >= 2}
-        />
+      release.releases > 0 ? (
+        <ReleaseTimelinePage {...changelogPage(changelog)} bare />
       ) : (
         <EmptyNote>No releases yet.</EmptyNote>
       )

@@ -4,7 +4,6 @@
  * with the blog's own extras: the Yandex tag, ClientRouter, the footer's
  * small print, and the analytics consent banner when Firebase is set up.
  */
-import { getCollection } from "astro:content";
 import { ClientRouter } from "astro:transitions";
 import SiteLayout, { type Props as SiteLayoutProps } from "#brand/blocks/site/site-layout.astro";
 import ConsentBanner from "#brand/components/consent-banner.astro";
@@ -12,6 +11,7 @@ import { focusRing } from "@hmziq/brand-core/recipes";
 import { site } from "#brand/site.ts";
 import { routes, siteConfig } from "../config/site";
 import { pageCards } from "../utils/page-cards";
+import { release } from "../utils/release";
 import "../styles/global.css";
 
 type Props = Pick<SiteLayoutProps, "head" | "rhythm" | "nav" | "footer">;
@@ -19,8 +19,7 @@ type Props = Pick<SiteLayoutProps, "head" | "rhythm" | "nav" | "footer">;
 const { head, rhythm = "page", nav, footer } = Astro.props;
 
 const hasMeasurementId = Boolean(import.meta.env.PUBLIC_FIREBASE_MEASUREMENT_ID);
-const changelogs = (await getCollection("changelogs")).toSorted((a, b) => b.data.date.getTime() - a.data.date.getTime());
-const latestVersion = changelogs[0]?.data.version;
+const latestVersion = release.latest?.v;
 // An inner page's own link card when it has one (see utils/page-cards), else the site's.
 const path = Astro.url.pathname.replace(/\/+$/, "");
 const card = head?.image ? undefined : (await pageCards()).find((entry) => entry.path === path);

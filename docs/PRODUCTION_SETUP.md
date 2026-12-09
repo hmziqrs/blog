@@ -248,7 +248,7 @@ bun run db:migrate:prod
 bun run deploy:prod
 ```
 
-Push to `master` — CI deploys staging unconditionally, then deploys production web when `content/**` changes, and production API when a new `changelog/v*.md` is added. See [CI/CD Plan](./CICD_PLAN.md) for the full gating logic.
+Push to `master` — CI deploys staging unconditionally, then deploys production web when `content/**` changes, and production web and API when `CHANGELOG.md` gains a new version. See [CI/CD Plan](./CICD_PLAN.md) for the full gating logic.
 
 ---
 

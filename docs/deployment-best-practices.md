@@ -255,7 +255,7 @@ Runs on every push and PR. Steps in order:
 
 Runs only on master push. Uses `dorny/paths-filter@v3` to detect:
 
-- **Release**: New `changelog/v*.md` files added
+- **Release**: a new newest version in `CHANGELOG.md`
 - **Content**: Any changes under `content/**`
 
 These outputs gate production deployments.

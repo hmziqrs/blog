@@ -2,7 +2,7 @@ import { defineCollection } from "astro:content";
 import { z } from "zod";
 import { glob } from "astro/loaders";
 import path from "node:path";
-import { monorepoRoot, resolveContentRoot } from "./utils/content-dir";
+import { resolveContentRoot } from "./utils/content-dir";
 
 const contentRoot = resolveContentRoot();
 const postsDir = path.join(contentRoot, "posts");
@@ -25,24 +25,6 @@ const posts = defineCollection({
     }),
 });
 
-const changelogsDir = path.join(monorepoRoot, "changelog");
-
-const changelogs = defineCollection({
-  loader: glob({ pattern: "v*.md", base: changelogsDir }),
-  schema: () =>
-    z.object({
-      title: z.string(),
-      date: z.coerce.date(),
-      version: z.string().optional(),
-      added: z.array(z.string()).optional(),
-      changed: z.array(z.string()).optional(),
-      deprecated: z.array(z.string()).optional(),
-      removed: z.array(z.string()).optional(),
-      fixed: z.array(z.string()).optional(),
-      security: z.array(z.string()).optional(),
-    }),
-});
-
 const newslettersDir = path.join(contentRoot, "newsletters");
 
 const newsletters = defineCollection({
@@ -55,4 +37,4 @@ const newsletters = defineCollection({
     }),
 });
 
-export const collections = { posts, changelogs, newsletters };
+export const collections = { posts, newsletters };

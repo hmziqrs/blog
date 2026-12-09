@@ -9,9 +9,9 @@ Single `master` branch. File-based deploy gates. Push anytime: staging always de
 Every push to master deploys staging (full stack: web + api + migrations). Prod deploys only when specific files change in that push:
 
 - `content/**` changed → web prod
-- New `changelog/v*.md` added → web prod + api prod (release)
+- New newest version in `CHANGELOG.md` → web prod + api prod (release)
 
-API code, migrations, and shared packages do **not** deploy to prod on path changes alone. They land on staging on every push and ship to prod only when a `changelog/v*.md` is added. The changelog is the guard: it forces every API/code release through staging first.
+API code, migrations, and shared packages do **not** deploy to prod on path changes alone. They land on staging on every push and ship to prod only when `CHANGELOG.md` gains a new version. The changelog is the guard: it forces every API/code release through staging first.
 
 PRs run QA only. No deploys from PRs. `workflow_dispatch` is the manual override.
 
@@ -39,15 +39,9 @@ The Astro loader (`apps/web/src/content.config.ts`) currently reads `CONTENT_DIR
 
 ## Changelog
 
-```
-changelog/
-├── v0.0.1.md
-└── v0.0.2.md
-```
+`CHANGELOG.md` at the repo root, in the brand kit's format: a `## version` heading, a `YYYY-MM-DD · Title` line, then `### Added` / `### Changed` / `### Fixed` lists, newest first. `/changelog` renders it with `changelogPage` from `@hmziq/brand-core/changelog`; the footer shows the newest version.
 
-One file per release, immutable once committed. Fix typos in the next version, not in place. Filename pattern: `v\d+\.\d+\.\d+\.md`. Rendered at `/changelog`.
-
-Adding a new version file is the release event: it deploys both web and API to prod.
+A new newest version is the release event: it deploys both web and API to prod. Fixing a typo in a past release does not.
 
 ## Deploy gates
 
@@ -55,7 +49,7 @@ Uses [dorny/paths-filter](https://github.com/dorny/paths-filter), which handles 
 
 | Gate         | Trigger                       | Deploys             |
 | ------------ | ----------------------------- | ------------------- |
-| `release`    | Added `changelog/v*.md`       | web prod + api prod |
+| `release`    | New newest version in `CHANGELOG.md` | web prod + api prod |
 | `content`    | Any change under `content/**` | web prod            |
 | _(implicit)_ | Every push to master          | staging always      |
 
@@ -71,8 +65,8 @@ A newsletter file in `content/newsletters/` becomes a public archive page on the
 
 ## Rollback
 
-- **Web or API code:** revert the offending commit, then add a new `changelog/vX.Y.Z.md` describing the rollback. The changelog file is what triggers the redeploy. Versions only move forward.
-- **Migrations:** forward-only. Write a new migration that reverses the change, then ship it via a `changelog/v*.md`.
+- **Web or API code:** revert the offending commit, then add a new version to `CHANGELOG.md` describing the rollback. The new version is what triggers the redeploy. Versions only move forward.
+- **Migrations:** forward-only. Write a new migration that reverses the change, then ship it via a new version in `CHANGELOG.md`.
 - **Posts:** delete the file under `content/posts/`. The `content` gate redeploys without it.
 - **Newsletter:** cannot unsend. To remove the public archive page, delete the file under `content/newsletters/`.
 
@@ -115,17 +109,20 @@ jobs:
   detect:
     needs: qa
     outputs:
-      release: ${{ steps.f.outputs.release }}
+      release: ${{ steps.release.outputs.release == 'true' }}
       content: ${{ steps.f.outputs.content }}
     steps:
       - uses: dorny/paths-filter@v3
         id: f
         with:
           filters: |
-            release:
-              - added: 'changelog/v*.md'
+            changelog:
+              - 'CHANGELOG.md'
             content:
               - 'content/**'
+      # release=true when the newest ## version in CHANGELOG.md differs from the push's base
+      - id: release
+        if: steps.f.outputs.changelog == 'true'
 
   deploy-staging:
     needs: qa
@@ -150,7 +147,7 @@ jobs:
 
 ## FAQ
 
-**Q: Why not tags?** Versioned changelog files give the same effect inline with the change, no extra command.
+**Q: Why not tags?** A new version in `CHANGELOG.md` gives the same effect inline with the change, no extra command.
 
 **Q: Deploy prod without a changelog or content change?** `workflow_dispatch` with an explicit env target. The gates are a safety net, not a cage.
 

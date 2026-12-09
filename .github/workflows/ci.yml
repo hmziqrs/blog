@@ -46,18 +46,30 @@ jobs:
     if: github.ref == 'refs/heads/master' && github.event_name == 'push'
     runs-on: ubuntu-latest
     outputs:
-      release: ${{ steps.f.outputs.release }}
+      release: ${{ steps.release.outputs.release == 'true' }}
       content: ${{ steps.f.outputs.content }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: dorny/paths-filter@v3
         id: f
         with:
           filters: |
-            release:
-              - added: 'changelog/v*.md'
+            changelog:
+              - 'CHANGELOG.md'
             content:
               - 'content/**'
+      # A release is a new newest version in CHANGELOG.md, not any edit to it.
+      - id: release
+        if: steps.f.outputs.changelog == 'true'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          newest() { grep -m1 -E '^## [0-9]' | sed 's/^## //'; }
+          now=$(newest < CHANGELOG.md || true)
+          was=$(git show "$BEFORE:CHANGELOG.md" 2>/dev/null | newest || true)
+          if [ "$now" != "$was" ]; then echo "release=true" >> "$GITHUB_OUTPUT"; fi
 
   deploy-staging:
     needs: qa
