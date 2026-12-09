@@ -25,7 +25,7 @@ const latestVersion = changelogs[0]?.data.version;
 const path = Astro.url.pathname.replace(/\/+$/, "");
 const card = head?.image ? undefined : (await pageCards()).find((entry) => entry.path === path);
 const image = head?.image ?? (card ? { src: routes.pageOg(card.path), width: 1200, height: 630, alt: card.heading } : undefined);
-const legalLink = `text-foreground transition-colors hover:text-primary rounded-sm ${focusRing}`;
+const legalLink = `text-foreground transition-colors hover:text-primary rounded-control ${focusRing}`;
 ---
 
 <SiteLayout

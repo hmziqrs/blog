@@ -24,29 +24,3 @@
     background: color-mix(in oklab, var(--primary) 28%, transparent);
   }
 }
-
-@layer components {
-  /* Match prose heading weight to the theme's light-mode weight step (600) and dark-mode (500). */
-  [data-slot="prose"]
-    :is(h2, h3, h4):where(
-      :not(
-        [data-slot="prose"]
-          [data-slot]:not(
-            [data-slot="prose"],
-            [data-slot="code-block"],
-            [data-slot="data-table"],
-            [data-slot^="table"],
-            [data-slot^="alert"]
-          )
-          *,
-        [data-slot]:not([data-slot^="table"], [data-slot^="alert"])
-      )
-    ) {
-    font-weight: var(--font-weight-medium, 500);
-  }
-
-  /* Keep code text clear of the floating copy button on narrow viewports when no title bar is present. */
-  [data-slot="prose"] .relative:has(> pre):not(:has(> .border-b)) > pre {
-    padding-inline-end: 3rem;
-  }
-}
