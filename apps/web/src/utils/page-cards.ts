@@ -1,7 +1,7 @@
 import { getCollection } from "astro:content";
 import { siteConfig } from "../config/site";
 import { release } from "./release";
-import { categoryLabel } from "./brand";
+import { site } from "#brand/site.ts";
 import { collectSortedValues } from "./posts";
 
 // The listing ledes repeat the sentences their pages build. Change one, change the other.
@@ -32,7 +32,7 @@ export async function pageCards(): Promise<PageCard[]> {
   });
   for (const category of categories) {
     const n = posts.filter((post) => post.data.category === category).length;
-    const name = categoryLabel(category);
+    const name = site.topicLabel(category);
     cards.push({
       path: `/category/${encodeURIComponent(category.toLowerCase())}`,
       heading: name,

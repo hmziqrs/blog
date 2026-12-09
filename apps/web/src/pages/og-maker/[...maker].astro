@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { formatDate } from "../../utils/brand";
+import { site } from "#brand/site.ts";
 import { signed, coverLook } from "@hmziqrs/brand-core/social/signed";
 import "../../styles/global.css";
 
@@ -25,7 +25,7 @@ function postsIn(source: MakerPost["source"]): MakerPost[] {
       const field = (key: string) => new RegExp(`^${key}:\\s*"?(.*?)"?\\s*$`, "m").exec(head)?.[1];
       const [title, date, cover] = [field("title"), field("date"), field("cover")];
       if (!title || !date || !cover || field("draft") === "true") return [];
-      return [{ key: `${source}:${name}`, source, title, date: formatDate(new Date(date)), cover: cover.split("/").pop() ?? "" }];
+      return [{ key: `${source}:${name}`, source, title, date: site.date(new Date(date)), cover: cover.split("/").pop() ?? "" }];
     });
 }
 const posts = [...postsIn("live"), ...postsIn("staging")];
