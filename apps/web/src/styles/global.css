@@ -59,3 +59,15 @@
   aspect-ratio: auto;
   height: clamp(12rem, 22vw, 16rem);
 }
+
+@media (min-width: 1024px) {
+  [data-slot="post-article"] aside {
+    position: sticky;
+    top: calc(var(--nav-h, 0px) + var(--post-pin, 0px) + 2rem);
+    align-self: start;
+  }
+
+  [data-slot="post-article"] aside > [data-slot="post-contents"] {
+    position: static;
+  }
+}

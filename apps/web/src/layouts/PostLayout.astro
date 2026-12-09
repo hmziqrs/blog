@@ -7,7 +7,9 @@
  * /og/<slug>.png.
  */
 import type { CollectionEntry } from "astro:content";
+import { ArrowUpRight } from "@lucide/astro";
 import PostArticle from "#brand/blocks/content/post-article.astro";
+import * as recipes from "@hmziqrs/brand-core/recipes";
 import { tocFrom, type HeadingInfo } from "@hmziqrs/brand-core/scroll-spy";
 import { blogPosting, breadcrumbList } from "@hmziqrs/brand-core/structured-data";
 import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../config/site";
@@ -89,6 +91,35 @@ const related = relatedPosts(allPosts, { id: post.id, tags: data.tags, category:
     <slot />
     <Fragment slot="after">
       <div data-analytics-post data-slug={post.id} data-title={data.title} aria-hidden="true" hidden></div>
+      <a
+        data-rail-promo
+        href="https://nutter.tools?ref=blog.hmziq.rs"
+        target="_blank"
+        rel="noopener noreferrer"
+        hidden
+        class={`group mt-8 block rounded-card border border-border p-4 text-sm transition-colors hover:border-primary/40 ${recipes.focusRing}`}
+      >
+        <span class={`flex items-center justify-between gap-2 ${recipes.type.label}`}>
+          <span>nutter.tools</span>
+          <ArrowUpRight class="lucide size-4 text-brand-ink" />
+        </span>
+        <span class="mt-2 block font-medium text-foreground">Nutter Tools</span>
+        <span class="mt-1 block text-xs text-muted-foreground">
+          Free browser toolbox for images, files, text, JSON, and networking. Files never leave your device.
+        </span>
+      </a>
+      <script>
+        import { onPage } from "@hmziqrs/brand-core/page";
+
+        onPage(() => {
+          const promo = document.querySelector<HTMLElement>("[data-rail-promo]");
+          const aside = document.querySelector<HTMLElement>("[data-slot='post-article'] aside");
+          if (promo && aside) {
+            promo.hidden = false;
+            aside.append(promo);
+          }
+        });
+      </script>
       {
         import.meta.env.PUBLIC_FIREBASE_MEASUREMENT_ID && (
           <script>
