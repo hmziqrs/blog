@@ -1,6 +1,5 @@
 ---
 import { getCollection } from "astro:content";
-import Hero from "#brand/blocks/site/hero.astro";
 import Section from "#brand/blocks/site/section.astro";
 import EmptyNote from "#brand/blocks/site/empty-note.astro";
 import PostList from "#brand/blocks/content/post-list.astro";
@@ -49,8 +48,6 @@ const structuredData = [
   rhythm="landing"
   head={{ title: siteConfig.blog.homeTitle, description: siteConfig.blog.homeDescription, structuredData }}
 >
-  <Hero title="Hmziq blog" accent="blog" lede={siteConfig.blog.homeDescription} rings={siteConfig.name} />
-
   {
     lead && (
       <Section>

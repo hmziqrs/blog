@@ -6,7 +6,7 @@ category: "Engineering"
 tags: ["threejs", "agents", "claude-code", "opencode", "pi", "webgl"]
 cover: "./media/vespervale/cover.jpg"
 cover_alt: "Sonnet's VESPERVALE at dusk: a glowing hollow tree with lanterns beside a winding river, pine forest and mountains under a purple and orange sky"
-draft: false
+draft: true
 ---
 
 The brief was 22 KB. It described a place called VESPERVALE: a valley with a hollow tree, a winding river, five mountain layers, birds, grass, lanterns, fireflies, a sun and a moon, a day/night blend, an orbit camera, a small HUD, and a debug API. It also required a screenshot loop. Each agent had to build the site, serve it, take its own screenshots, critique them, write a next-round prompt, and repeat for at least three rounds.
@@ -178,8 +178,6 @@ Each run has a readable `transcript.md`, a gzipped `events.redacted.jsonl`, a `m
 The extraction and redaction report is in the README. If you find a leaked identifier, tell me and I will remove it.
 
 After the drafts, I ran this post through `humanizer`, `antislop-copy` and `anti-pangram`. The mechanical pass found no em dashes, curly quotes, prose semicolons or AI vocabulary clusters. The audit still found factual slips, which I fixed.
-
-A self-contained HTML version of this post is at [/vespervale/](/vespervale/).
 
 ## Reproducing it
 

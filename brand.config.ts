@@ -23,7 +23,6 @@ export default defineConfig({
           "apps/web/src/utils/og-variants.ts",
           "apps/web/src/utils/page-cards.ts",
         ],
-        "above-h1": ["apps/web/dist/vespervale/**"],
         scale: ["apps/web/src/components/og/**", "apps/web/src/pages/og-cards/**", "apps/web/src/pages/og-lab/**"],
         "scale-names": [
           "apps/web/src/components/og/**",

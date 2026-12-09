@@ -6,7 +6,7 @@ category: "Engineering"
 tags: ["astro", "agents", "claude-code", "opencode", "codex", "pi", "design-systems"]
 cover: "./media/brand-bench/cover.jpg"
 cover_alt: "Claude Fable 5.2 hero on dark mode: No more lost jobs over warm copper MaterialWash with a TerminalWindow on the right"
-draft: false
+draft: true
 ---
 
 Neon wrote this post and visually tested all nine pages at 1440x900 and 390x844 in Chrome. The live pages, raw `.astro` files, and screenshots are hosted separately at [brand-bench.hmziq.xyz](https://brand-bench.hmziq.xyz/) ([github.com/hmziqlabs/brand-bench](https://github.com/hmziqlabs/brand-bench)).
