@@ -15,7 +15,7 @@ import NewsletterForm from "#brand/components/newsletter-form.astro";
 import { cn } from "#brand/utils.ts";
 import { pageTitle, routes, siteConfig } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Turnstile from "../components/Turnstile.astro";
+import Turnstile from "#brand/components/turnstile.astro";
 import { newsletterMessages } from "../utils/newsletter";
 import { getOptionalPagePaths, type OptionalPageEntry } from "../utils/optional-pages";
 
@@ -130,7 +130,7 @@ const sectionTitle = cn(recipes.type.section, "text-foreground");
             </h2>
             <p class={cn("mt-3", recipes.type.small)}>I will probably will never send one.</p>
             <NewsletterForm variant="stacked" uid="about-newsletter" note={false} messages={newsletterMessages} class="mt-6">
-              <Turnstile slot="captcha" />
+              <Turnstile slot="captcha" sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || ""} size="flexible" />
             </NewsletterForm>
           </section>
         </div>

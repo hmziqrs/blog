@@ -6,7 +6,7 @@ import { color, readTheme, svgPaint } from "@hmziqrs/brand-core/color";
 import { hmziqSites } from "@hmziqrs/brand-core/presets/hmziq";
 import type { Ctx } from "@hmziqrs/brand-core/social/parts";
 import { settings, sizes } from "@hmziqrs/brand-core/social/settings";
-import { signedCard, type SignedCard } from "@hmziqrs/brand-core/social/signed";
+import { signedCard, signedSite, type SignedCard } from "@hmziqrs/brand-core/social/signed";
 import paletteCss from "@hmziqrs/brand-core/palette.css?raw";
 import systemCss from "@hmziqrs/brand-core/system.css?raw";
 import { siteConfig } from "../config/site";
@@ -17,7 +17,7 @@ const require = createRequire(import.meta.url);
 const fontsDir = path.dirname(require.resolve("@hmziqrs/brand-core/assets/fonts/onest-latin-400-normal.ttf"));
 
 const ctx: Ctx = {
-  Resvg: Resvg as unknown as Ctx["Resvg"],
+  Resvg,
   fontFiles: settings.fonts.map((file) => path.join(fontsDir, file)),
   color,
   svgPaint,
@@ -30,12 +30,10 @@ const find = (id: string) => {
   return entry;
 };
 const blog = find("blog");
-const site: SignedCard["site"] = {
-  name: blog.name.toLowerCase(),
-  byline: `by ${find("hmziq").name}`,
-  symbol: blog.symbol,
-  host: new URL(siteConfig.publicSiteUrl).host,
-};
+const site = signedSite(
+  { url: siteConfig.publicSiteUrl, name: blog.name.toLowerCase(), maker: `by ${find("hmziq").name}` },
+  blog.symbol,
+);
 
 /** `kind` picks the card size: og:image or X's 16:9. */
 export function renderSiteCard(kind: "og" | "x", title: string, lede: string, seed: string): Buffer {

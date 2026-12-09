@@ -1,7 +1,7 @@
+import { renderEmailShell } from "@hmziqrs/brand-core/email";
 import type { Bindings } from "../../env";
 import type { NewsletterMessage } from "./queue";
 import { sendMail } from "../../lib/mailer";
-import { escapeHTML } from "../../lib/email";
 import { deriveUnsubscribeToken } from "../../lib/tokens";
 
 const MAX_RETRIES = 5;
@@ -9,22 +9,13 @@ const MAX_RETRIES = 5;
 function generateHTML(message: NewsletterMessage, unsubscribeToken: string, siteUrl: string): string {
   const unsubscribeUrl = `${siteUrl}/newsletter/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
 
-  return `<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <title>${escapeHTML(message.subject)}</title>
-</head>
-<body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-  <div style="background: #f5f5f5; padding: 20px; border-radius: 8px;">
-    ${message.htmlBody}
-  </div>
-  <p style="color: #999; font-size: 12px; margin-top: 30px;">
-    You're receiving this because you subscribed to Hmziq's blog newsletter.
-    <a href="${unsubscribeUrl}" style="color: #999;">Unsubscribe</a>
-  </p>
-</body>
-</html>`;
+  return renderEmailShell({
+    subject: message.subject,
+    siteName: "blog",
+    siteUrl,
+    unsubscribeUrl,
+    bodyHtml: message.htmlBody,
+  });
 }
 
 export async function handleQueueBatch(batch: MessageBatch<NewsletterMessage>, env: Bindings): Promise<void> {

@@ -8,7 +8,7 @@ import { cn } from "#brand/utils.ts";
 import { site } from "#brand/site.ts";
 import { pageTitle } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Turnstile from "../components/Turnstile.astro";
+import Turnstile from "#brand/components/turnstile.astro";
 import { newsletterMessages } from "../utils/newsletter";
 
 /*
@@ -28,7 +28,7 @@ const sectionTitle = cn(recipes.type.section, "text-foreground");
         <h2 id="newsletter-signup" class={sectionTitle}>Subscribe</h2>
         <p class={cn("mt-3", recipes.type.small)}>One email per new post, plus the odd update. That's it.</p>
         <NewsletterForm variant="stacked" uid="newsletter-page" note={false} prefill messages={newsletterMessages} class="mt-6">
-          <Turnstile slot="captcha" />
+          <Turnstile slot="captcha" sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || ""} size="flexible" />
         </NewsletterForm>
         <p class={cn("mt-6", recipes.type.small)}>
           By subscribing, you agree to the <a href={site.link("/privacy")} class={cn("rounded-control text-primary underline decoration-primary/40 underline-offset-3 hover:decoration-primary", recipes.focusRing)}>privacy policy</a>.

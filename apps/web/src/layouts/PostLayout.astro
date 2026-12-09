@@ -37,23 +37,21 @@ const shareImage = { src: routes.postOg(post.id), width: 1200, height: 630, alt:
 const coverSrc = typeof cover?.src === "string" ? cover.src : cover?.src.src;
 
 const structuredData = [
-  {
-    ...blogPosting({
-      headline: data.title,
-      url,
-      description: data.description,
-      image: absolute(coverSrc ?? shareImage.src),
-      datePublished: data.date,
-      dateModified: data.updated,
-      author: { name: siteConfig.author.name, url: siteConfig.author.url },
-      publisher: { name: siteConfig.name, url: siteConfig.publicSiteUrl },
-      publisherType: "organization",
-      keywords: data.tags,
-      articleSection: data.category,
-      inLanguage: "en-US",
-    }),
-    isPartOf: { "@type": "Blog", name: siteConfig.name, url: siteConfig.publicSiteUrl },
-  },
+  blogPosting({
+    headline: data.title,
+    url,
+    description: data.description,
+    image: absolute(coverSrc ?? shareImage.src),
+    datePublished: data.date,
+    dateModified: data.updated,
+    author: { name: siteConfig.author.name, url: siteConfig.author.url },
+    publisher: { name: siteConfig.name, url: siteConfig.publicSiteUrl },
+    publisherType: "organization",
+    keywords: data.tags,
+    articleSection: data.category,
+    inLanguage: "en-US",
+    isPartOf: { name: siteConfig.name, url: siteConfig.publicSiteUrl },
+  }),
   breadcrumbList([
     { name: "Home", url: siteConfig.publicSiteUrl },
     { name: data.category, url: absolute(routes.category(data.category.toLowerCase())) },
@@ -89,37 +87,24 @@ const related = relatedPosts(allPosts, { id: post.id, tags: data.tags, category:
     newsletter={{ title: "Subscribe to the Newsletter", rss: { label: "RSS feed", href: routes.rss } }}
   >
     <slot />
+    <a
+      slot="rail"
+      href="https://nutter.tools?ref=blog.hmziq.rs"
+      target="_blank"
+      rel="noopener noreferrer"
+      class={`group block rounded-card border border-border p-4 text-sm transition-colors hover:border-primary/40 ${recipes.focusRing}`}
+    >
+      <span class={`flex items-center justify-between gap-2 ${recipes.type.label}`}>
+        <span>nutter.tools</span>
+        <ArrowUpRight class="lucide size-4 text-brand-ink" />
+      </span>
+      <span class="mt-2 block font-medium text-foreground">Nutter Tools</span>
+      <span class="mt-1 block text-xs text-muted-foreground">
+        Free browser toolbox for images, files, text, JSON, and networking. Files never leave your device.
+      </span>
+    </a>
     <Fragment slot="after">
       <div data-analytics-post data-slug={post.id} data-title={data.title} aria-hidden="true" hidden></div>
-      <a
-        data-rail-promo
-        href="https://nutter.tools?ref=blog.hmziq.rs"
-        target="_blank"
-        rel="noopener noreferrer"
-        hidden
-        class={`group mt-8 block rounded-card border border-border p-4 text-sm transition-colors hover:border-primary/40 ${recipes.focusRing}`}
-      >
-        <span class={`flex items-center justify-between gap-2 ${recipes.type.label}`}>
-          <span>nutter.tools</span>
-          <ArrowUpRight class="lucide size-4 text-brand-ink" />
-        </span>
-        <span class="mt-2 block font-medium text-foreground">Nutter Tools</span>
-        <span class="mt-1 block text-xs text-muted-foreground">
-          Free browser toolbox for images, files, text, JSON, and networking. Files never leave your device.
-        </span>
-      </a>
-      <script>
-        import { onPage } from "@hmziqrs/brand-core/page";
-
-        onPage(() => {
-          const promo = document.querySelector<HTMLElement>("[data-rail-promo]");
-          const aside = document.querySelector<HTMLElement>("[data-slot='post-article'] aside");
-          if (promo && aside) {
-            promo.hidden = false;
-            aside.append(promo);
-          }
-        });
-      </script>
       {
         import.meta.env.PUBLIC_FIREBASE_MEASUREMENT_ID && (
           <script>
