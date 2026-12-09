@@ -25,7 +25,7 @@ const { Content } = await render(issue);
     size="headline"
     lede={issue.data.description}
     note={`Sent ${site.date(issue.data.date)}`}
-    back={{ label: "All issues", href: "/newsletter" }}
+    back={{ label: "All issues", href: site.link("/newsletter") }}
   >
     <Prose size="post" class={recipes.measure}>
       <Content />

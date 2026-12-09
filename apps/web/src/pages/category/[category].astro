@@ -35,7 +35,7 @@ const categorySchema = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   name: `${displayName} Articles & Tutorials`,
-  description: `Browse all posts in the ${displayName} category on Hmziq Blog`,
+  description: `Browse all posts in the ${displayName} category on ${siteConfig.name}`,
   url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.category(category.toLowerCase())),
   isPartOf: {
     "@type": "CollectionPage",

@@ -5,6 +5,7 @@ import PostList from "#brand/blocks/content/post-list.astro";
 import NewsletterForm from "#brand/components/newsletter-form.astro";
 import * as recipes from "@hmziqrs/brand-core/recipes";
 import { cn } from "#brand/utils.ts";
+import { site } from "#brand/site.ts";
 import { pageTitle } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Turnstile from "../components/Turnstile.astro";
@@ -30,7 +31,7 @@ const sectionTitle = cn(recipes.type.section, "text-foreground");
           <Turnstile slot="captcha" />
         </NewsletterForm>
         <p class={cn("mt-6", recipes.type.small)}>
-          By subscribing, you agree to the <a href="/privacy" class={cn("rounded-control text-primary underline decoration-primary/40 underline-offset-3 hover:decoration-primary", recipes.focusRing)}>privacy policy</a>.
+          By subscribing, you agree to the <a href={site.link("/privacy")} class={cn("rounded-control text-primary underline decoration-primary/40 underline-offset-3 hover:decoration-primary", recipes.focusRing)}>privacy policy</a>.
         </p>
       </section>
 

@@ -5,7 +5,7 @@ import EmptyNote from "#brand/blocks/site/empty-note.astro";
 import PostList from "#brand/blocks/content/post-list.astro";
 import TopicCards from "#brand/blocks/content/topic-cards.astro";
 import NewsletterBand from "#brand/blocks/sections/newsletter-band.astro";
-import { organization } from "@hmziqrs/brand-core/structured-data";
+import { organization, webSite } from "@hmziqrs/brand-core/structured-data";
 import { site } from "#brand/site.ts";
 import { siteConfig, toAbsoluteUrl } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -24,14 +24,12 @@ const structuredData = [
     logo: toAbsoluteUrl(siteConfig.publicSiteUrl, siteConfig.routes.logo),
     sameAs: (siteConfig.author.socials ?? []).map((social) => social.url),
   }),
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
+  webSite({
     name: siteConfig.name,
     url: siteConfig.publicSiteUrl,
     description: siteConfig.blog.homeDescription,
     inLanguage: "en-US",
-  },
+  }),
   {
     "@context": "https://schema.org",
     "@type": "Blog",
