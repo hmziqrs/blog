@@ -5,7 +5,7 @@ import { handleQueueBatch } from "./modules/newsletter/queue-consumer";
 
 export default {
   fetch: app.fetch,
-  async queue(batch, env: Bindings, ctx: ExecutionContext) {
-    return handleQueueBatch(batch as MessageBatch<NewsletterMessage>, env, ctx);
+  queue(batch, env: Bindings) {
+    return handleQueueBatch(batch as MessageBatch<NewsletterMessage>, env);
   },
 } satisfies ExportedHandler<Bindings>;

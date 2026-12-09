@@ -32,8 +32,7 @@ const focusAreas = aboutPage?.focusAreas ?? [];
 const principles = aboutPage?.principles ?? [];
 const focusIcons = [PenLine, Layers, Compass, BookOpen];
 
-/* The contact rows: the address behind Email opens the mail app and is never
-   printed on the page. */
+/* why: the address behind Email opens the mail app and the contact page never prints it. */
 const platforms: Record<string, SocialPlatform> = { x: "x", email: "mail", github: "github", linkedin: "linkedin" };
 const channels = (contactPage?.methods ?? []).map((method) => ({
   name: method.label,

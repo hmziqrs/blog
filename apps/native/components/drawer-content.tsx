@@ -12,10 +12,12 @@ interface DrawerContentProps {
   onClose: () => void;
 }
 
+type NavHref = "/" | "/explore" | "/about" | "/contact" | "/privacy" | "/terms";
+
 interface NavItem {
   label: string;
   icon: keyof typeof Ionicons.glyphMap;
-  href: string;
+  href: NavHref;
 }
 
 const PRIMARY_NAV: NavItem[] = [
@@ -40,11 +42,11 @@ export function DrawerContent({ onClose }: DrawerContentProps) {
     return pathname.startsWith(href);
   }
 
-  function navigate(href: string) {
+  function navigate(href: NavHref) {
     triggerSelectionHaptic();
     onClose();
     // Small delay so the drawer close animation plays before navigation
-    setTimeout(() => router.push(href as any), 180);
+    setTimeout(() => router.push(href), 180);
   }
 
   return (

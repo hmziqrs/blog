@@ -21,8 +21,7 @@
     "check-types": "astro check",
     "test": "bun test",
     "test:coverage": "bun test --coverage",
-    "astro": "astro",
-    "brand:check": "hmziq-brand check"
+    "astro": "astro"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
@@ -39,30 +38,13 @@
   },
   "devDependencies": {
     "@blog/config": "workspace:*",
-    "@hmziq/brand-check": "^0.1.0",
     "@resvg/resvg-js": "2.6.2",
     "@tailwindcss/vite": "^4.3.5",
     "bun-types": "^1.4.5",
+    "tailwind-variants": "^3.3.1",
     "tailwindcss": "catalog:",
     "three": "0.184.0",
     "typescript": "catalog:",
     "vite": "^8.4.0"
-  },
-  "brand": {
-    "check": {
-      "exempt": [
-        "src/components/og/**",
-        "src/pages/og/**",
-        "src/pages/og-cards/**",
-        "src/pages/og-lab/**",
-        "src/pages/og-maker/**",
-        "src/pages/og.png.ts",
-        "src/pages/og-x.png.ts",
-        "src/utils/og-card.ts",
-        "src/utils/og-variants.ts",
-        "src/utils/page-cards.ts",
-        "dist/vespervale/**"
-      ]
-    }
   }
 }

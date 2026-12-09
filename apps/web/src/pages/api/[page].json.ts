@@ -19,7 +19,7 @@ export const apiMeta = {
 
 export const getStaticPaths = (() => getOptionalPagePaths()) satisfies GetStaticPaths;
 
-export const GET: APIRoute = async ({ props }) => {
+export const GET: APIRoute = ({ props }) => {
   const { page, config } = props as OptionalPageEntry;
 
   return new Response(JSON.stringify({ page, config }), {

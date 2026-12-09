@@ -112,6 +112,49 @@ function stripFontFace(html: string, config: ClientConfig): FilterResult {
   return { html: result, warnings };
 }
 
+function skipComment(css: string, pos: number): number {
+  const end = css.indexOf("*/", pos + 2);
+  return end === -1 ? css.length : end + 2;
+}
+
+function skipString(css: string, pos: number, quote: string): number {
+  let index = pos + 1;
+  while (index < css.length) {
+    if (css[index] === "\\") {
+      index += 2;
+    } else if (css[index] === quote) {
+      return index + 1;
+    } else {
+      index++;
+    }
+  }
+  return css.length;
+}
+
+function findBlockEnd(css: string, start: number): number {
+  let depth = 0;
+  let pos = start;
+  while (pos < css.length) {
+    const ch = css[pos] ?? "";
+    const next = css[pos + 1];
+    if (ch === "/" && next === "*") {
+      pos = skipComment(css, pos);
+    } else if (ch === '"' || ch === "'") {
+      pos = skipString(css, pos, ch);
+    } else if (ch === "{") {
+      depth++;
+      pos++;
+    } else if (ch === "}") {
+      depth--;
+      if (depth === 0) return pos + 1;
+      pos++;
+    } else {
+      pos++;
+    }
+  }
+  return pos;
+}
+
 function stripAtMediaFromCss(css: string, configName: string, warnings: string[]): string {
   const mediaRegex = /@media\b/gi;
   let out = "";
@@ -139,66 +182,11 @@ function stripAtMediaFromCss(css: string, configName: string, warnings: string[]
       continue;
     }
 
-    let depth = 0;
-    let pos = braceStart;
-    let quote: string | null = null;
-    let inComment = false;
-
-    while (pos < css.length) {
-      const ch = css[pos];
-      const next = css[pos + 1];
-
-      if (inComment) {
-        if (ch === "*" && next === "/") {
-          inComment = false;
-          pos += 2;
-          continue;
-        }
-        pos++;
-        continue;
-      }
-
-      if (quote) {
-        if (ch === "\\" && pos + 1 < css.length) {
-          pos += 2;
-          continue;
-        }
-        if (ch === quote) {
-          quote = null;
-        }
-        pos++;
-        continue;
-      }
-
-      if (ch === "/" && next === "*") {
-        inComment = true;
-        pos += 2;
-        continue;
-      }
-
-      if (ch === '"' || ch === "'") {
-        quote = ch;
-        pos++;
-        continue;
-      }
-
-      if (ch === "{") {
-        depth++;
-      } else if (ch === "}") {
-        depth--;
-        if (depth === 0) {
-          pos++;
-          break;
-        }
-      }
-      pos++;
-    }
-
     out += css.slice(cursor, mediaStart);
     warnings.push(
       `[newsletter-preview] ${configName}: removed @media query — ${configName} does not support media queries`,
     );
-    cursor = pos;
+    cursor = findBlockEnd(css, braceStart);
   }
 
   return out;

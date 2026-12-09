@@ -16,15 +16,17 @@ let originalTurnstileSecret: string;
 
 beforeEach(() => {
   originalFetch = globalThis.fetch;
-  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
     const url = input instanceof Request ? input.url : input.toString();
     if (url.includes("challenges.cloudflare.com/turnstile")) {
-      return new Response(JSON.stringify({ success: true }), {
-        headers: { "content-type": "application/json" },
-      });
+      return Promise.resolve(
+        new Response(JSON.stringify({ success: true }), {
+          headers: { "content-type": "application/json" },
+        }),
+      );
     }
     return originalFetch(input, init);
-  }) as typeof fetch;
+  };
 
   originalTurnstileSecret = env.TURNSTILE_SECRET_KEY;
   env.TURNSTILE_SECRET_KEY = FAKE_TURNSTILE_SECRET;
@@ -83,7 +85,7 @@ describe("POST /api/newsletter/subscribe", () => {
       ctx,
     );
     expect(res.status).toBe(415);
-    const body = (await res.json()) as { error: string };
+    const body = await res.json<{ error: string }>();
     expect(body.error).toContain("application/json");
   });
 
@@ -124,7 +126,7 @@ describe("POST /api/newsletter/subscribe", () => {
       ctx,
     );
     expect(res.status).toBe(503);
-    const body = (await res.json()) as { error: string };
+    const body = await res.json<{ error: string }>();
     expect(body.error).toBe("Service misconfigured");
   });
 
@@ -140,7 +142,7 @@ describe("POST /api/newsletter/subscribe", () => {
       ctx,
     );
     expect(res.status).toBe(503);
-    const body = (await res.json()) as { error: string };
+    const body = await res.json<{ error: string }>();
     expect(body.error).toBe("Service misconfigured");
   });
 
@@ -239,7 +241,7 @@ describe("POST /api/newsletter/subscribe", () => {
       ctx,
     );
     expect(res.status).toBe(201);
-    const body = (await res.json()) as { message: string };
+    const body = await res.json<{ message: string }>();
     expect(body.message).toBe("Subscribed");
 
     const count = await env.DB.prepare("SELECT COUNT(*) as c FROM subscribers WHERE email = ?")
@@ -259,7 +261,7 @@ describe("POST /api/newsletter/subscribe", () => {
       ctx,
     );
     expect(res.status).toBe(201);
-    const body = (await res.json()) as { message: string };
+    const body = await res.json<{ message: string }>();
     expect(body.message).toBe("Subscribed");
   });
 
@@ -326,7 +328,7 @@ describe("POST /api/newsletter/subscribe", () => {
       ctx,
     );
     expect(res.status).toBe(201);
-    const body = (await res.json()) as { message: string };
+    const body = await res.json<{ message: string }>();
     expect(body.message).toBe("Subscribed");
 
     const count = await env.DB.prepare("SELECT COUNT(*) as c FROM subscribers WHERE email = ?")
@@ -362,7 +364,7 @@ describe("POST /api/newsletter/subscribe", () => {
       ctx,
     );
     expect(res.status).toBe(201);
-    const body = (await res.json()) as { message: string };
+    const body = await res.json<{ message: string }>();
     expect(body.message).toBe("Subscribed");
 
     const row = await env.DB.prepare(
@@ -494,7 +496,7 @@ describe("POST /api/newsletter/subscribe", () => {
       ctx,
     );
     expect(res.status).toBe(400);
-    const body = (await res.json()) as { error: string };
+    const body = await res.json<{ error: string }>();
     expect(body.error).toBe("Missing required headers");
   });
 
@@ -509,7 +511,7 @@ describe("POST /api/newsletter/subscribe", () => {
       ctx,
     );
     expect(res.status).toBe(201);
-    const body = (await res.json()) as { message: string };
+    const body = await res.json<{ message: string }>();
     expect(body.message).toBe("Subscribed");
   });
 
@@ -524,20 +526,22 @@ describe("POST /api/newsletter/subscribe", () => {
       ctx,
     );
     expect(res.status).toBe(400);
-    const body = (await res.json()) as { error: string };
+    const body = await res.json<{ error: string }>();
     expect(body.error).toBe("Invalid JSON body");
   });
 
   it("returns 400 when Turnstile returns success: false", async () => {
-    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
       const url = input instanceof Request ? input.url : input.toString();
       if (url.includes("challenges.cloudflare.com/turnstile")) {
-        return new Response(JSON.stringify({ success: false }), {
-          headers: { "content-type": "application/json" },
-        });
+        return Promise.resolve(
+          new Response(JSON.stringify({ success: false }), {
+            headers: { "content-type": "application/json" },
+          }),
+        );
       }
       return originalFetch(input, init);
-    }) as typeof fetch;
+    };
 
     const res = await app.fetch(
       req("/api/newsletter/subscribe", {
@@ -549,18 +553,18 @@ describe("POST /api/newsletter/subscribe", () => {
       ctx,
     );
     expect(res.status).toBe(400);
-    const body = (await res.json()) as { error: string };
+    const body = await res.json<{ error: string }>();
     expect(body.error).toBe("CAPTCHA verification failed");
   });
 
   it("returns 502 when Turnstile responds with non-ok HTTP status", async () => {
-    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
       const url = input instanceof Request ? input.url : input.toString();
       if (url.includes("challenges.cloudflare.com/turnstile")) {
-        return new Response("Upstream error", { status: 503 });
+        return Promise.resolve(new Response("Upstream error", { status: 503 }));
       }
       return originalFetch(input, init);
-    }) as typeof fetch;
+    };
 
     const res = await app.fetch(
       req("/api/newsletter/subscribe", {
@@ -589,7 +593,7 @@ describe("POST /api/newsletter/subscribe", () => {
       ctx,
     );
     expect(res.status).toBe(201);
-    const body = (await res.json()) as { message: string };
+    const body = await res.json<{ message: string }>();
     expect(body.message).toBe("Subscribed");
 
     const row = await env.DB.prepare("SELECT id FROM subscribers WHERE email = ?")

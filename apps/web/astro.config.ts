@@ -1,18 +1,12 @@
 import sitemap, { ChangeFreqEnum } from "@astrojs/sitemap";
 import brand from "@hmziq/brand-astro/integration";
 import { defineConfig } from "astro/config";
-import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { siteConfig } from "../../site.config.ts";
 import { ogMaker } from "./og-maker.plugin.ts";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
-const brandFontsDir = path.dirname(
-  createRequire(import.meta.url).resolve(
-    "@hmziq/brand-core/assets/fonts/onest-latin-400-normal.ttf",
-  ),
-);
 const normalizeUrl = (url: string) => url.replace(/\/+$/, "");
 
 export default defineConfig({
@@ -57,11 +51,6 @@ export default defineConfig({
   vite: {
     envDir: "../../",
     plugins: [ogMaker()],
-    // Post link cards render at build time with the kit's static fonts. The
-    // folder is fixed here because a bundled chunk can't find it relatively.
-    define: {
-      BRAND_FONTS_DIR: JSON.stringify(brandFontsDir),
-    },
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "."),

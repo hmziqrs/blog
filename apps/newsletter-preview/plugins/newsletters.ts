@@ -14,6 +14,7 @@ export function newslettersPlugin(): Plugin {
       if (id === virtualModuleId) {
         return resolvedVirtualModuleId;
       }
+      return undefined;
     },
     load(id) {
       if (id === resolvedVirtualModuleId) {
@@ -34,6 +35,7 @@ export function newslettersPlugin(): Plugin {
 
         return `export const newsletters = ${JSON.stringify(newsletters)}`;
       }
+      return undefined;
     },
     configureServer(server) {
       server.watcher.add(NEWSLETTERS_DIR);

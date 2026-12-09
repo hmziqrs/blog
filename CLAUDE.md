@@ -9,7 +9,7 @@ Bun monorepo. Astro 7 blog (SSG) + Expo native app. Cloudflare Pages.
 - **Web:** Astro 7, static output, `apps/web/`
 - **Native:** Expo, `apps/native/`
 - **CSS:** Tailwind v4 via `@tailwindcss/vite` — config lives in CSS only, no JS config file
-- **Lint/Fmt:** oxlint (`.oxlintrc.json`) + oxfmt (`.oxfmtrc.json`)
+- **Lint/Fmt:** `hmziq-brand lint` / `hmziq-brand fmt` — oxlint with the `@hmziq/brand-check/oxlint` preset (`oxlint.config.ts`) and oxfmt (`.oxfmtrc.json`)
 - **TS:** Strict, base config at `packages/config/tsconfig.base.json`
 
 ## Structure
@@ -26,8 +26,9 @@ packages/site/     Shared config types, routes, and helpers
 ## Brand
 
 - The design system comes from npm: `@hmziq/brand-core` and `@hmziq/brand-astro` in `apps/web`, `@hmziq/brand-check` (the `hmziq-brand` command) as a dev dependency. `#brand/*` maps to `@hmziq/brand-astro/*` via `apps/web/package.json` `imports`. Never edit files under `node_modules/@hmziq`; fix the kit in `hmziqrs/brand` and release it.
-- Before UI work, read `node_modules/@hmziq/brand-astro/src/index.ts` and compose its components instead of writing markup. Tokens only: no daisyUI, no `base-*`, no hex, no numbered Tailwind palette, spacing on the kit's steps, radii by role (`rounded-control`, `rounded-card`, ...). `bun run brand:check` enforces it; exemptions live in `apps/web/package.json` `brand.check`.
-- Social cards render with `@hmziq/brand-core/social-cards/*` and the fonts in `@hmziq/brand-core/fonts/*`. The icon pack and `site.webmanifest` are served by the brand integration, so `public/` holds no favicon files.
+- Before UI work, read `node_modules/@hmziq/brand-astro/src/index.ts` (`#brand/components`, `#brand/blocks`) and `@hmziq/brand-core/recipes`, and compose the kit's components instead of writing markup. Tokens only: no daisyUI, no `base-*`, no hex, no numbered Tailwind palette, spacing on the kit's steps, radii by role (`rounded-control`, `rounded-card`, ...).
+- `brand.config.ts` holds the brand scopes: the web scope (source, built `dist`, stylesheet, `profile: "hmziq"`, exemptions) and a repo-wide comments/suppressions scope. Comments and suppressions are ratcheted with `since`, so only new ones fail; a comment that must stay starts with `why:`. `bun run brand:check` runs the rules on source and the built pages; the Claude Code `PostToolUse` hook runs them on each edited file through `hmziq-brand hook`.
+- Social cards render with `@hmziq/brand-core/social/*`, the fonts in `@hmziq/brand-core/assets/fonts/*`, and the tokens from `palette.css` + `system.css`. The icon pack and `site.webmanifest` are served by the brand integration, so `public/` holds no favicon files.
 - Nothing sits above a page's `h1`: no small label, kicker, facts line or repeat of the page's name. Counts, dates and versions go in the lede or the body under it.
 - Dark is the default (`<html class="dark">`); light mode must work. Nothing moves on hover/press/focus; feedback is color only.
 - Containers: one page-level `Container size="wide"` (`max-w-[82rem] px-6`) per section, aligned to the header/footer. Reading text gets `max-w-[46rem]` on the text element, never on the page wrapper. Legal/contents pages use `lg:grid-cols-[12rem_minmax(0,46rem)] lg:gap-x-16`. Never nest containers.
@@ -43,8 +44,9 @@ bun run dev:web      # astro only
 bun run dev:api      # worker only
 bun run dev:native   # expo only
 bun run build        # turbo build
-bun run check        # oxlint && oxfmt --write
-bun run qa           # lint + fmt + brand check + typecheck + test
+bun run check        # hmziq-brand lint && hmziq-brand fmt
+bun run brand:check  # brand rules on source and built HTML
+bun run qa           # lint + fmt:check + web build + brand check + typecheck + test
 
 # deploy
 bun run deploy:staging  # migrate + api + web

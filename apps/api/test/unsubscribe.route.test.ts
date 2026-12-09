@@ -45,7 +45,7 @@ describe("POST /api/newsletter/unsubscribe", () => {
       ctx,
     );
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { message: string };
+    const body = await res.json<{ message: string }>();
     expect(body.message).toBe("Successfully unsubscribed");
   });
 
@@ -134,7 +134,7 @@ describe("POST /api/newsletter/unsubscribe", () => {
       ctx,
     );
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { message: string };
+    const body = await res.json<{ message: string }>();
     expect(body.message).toBe("Successfully unsubscribed");
   });
 
@@ -177,7 +177,7 @@ describe("POST /api/newsletter/unsubscribe", () => {
       ctx,
     );
     expect(res.status).toBe(404);
-    const body = (await res.json()) as { error: string };
+    const body = await res.json<{ error: string }>();
     expect(body.error).toBe("Invalid unsubscribe token");
   });
 
@@ -240,16 +240,14 @@ describe("POST /api/newsletter/unsubscribe", () => {
       ctx,
     );
     expect(res.status).toBe(400);
-    const body = (await res.json()) as { error: string };
+    const body = await res.json<{ error: string }>();
     expect(body.error).toBe("Invalid JSON body");
   });
 
   it("returns clean 500 JSON when KV throws on GET", async () => {
     env.ENVIRONMENT = "test";
-    const originalGet = env.RATE_LIMIT_KV.get.bind(env.RATE_LIMIT_KV);
-    env.RATE_LIMIT_KV.get = (async () => {
-      throw new Error("KV failure");
-    }) as typeof env.RATE_LIMIT_KV.get;
+    const originalGet = Reflect.get(env.RATE_LIMIT_KV, "get");
+    env.RATE_LIMIT_KV.get = () => Promise.reject(new Error("KV failure"));
 
     try {
       const res = await app.fetch(
@@ -260,7 +258,7 @@ describe("POST /api/newsletter/unsubscribe", () => {
         ctx,
       );
       expect(res.status).toBe(500);
-      const body = (await res.json()) as { error: string };
+      const body = await res.json<{ error: string }>();
       expect(body.error).toBe("Internal server error");
     } finally {
       env.RATE_LIMIT_KV.get = originalGet;
@@ -268,10 +266,8 @@ describe("POST /api/newsletter/unsubscribe", () => {
   });
 
   it("returns clean 500 JSON when KV throws on POST", async () => {
-    const originalGet = env.RATE_LIMIT_KV.get.bind(env.RATE_LIMIT_KV);
-    env.RATE_LIMIT_KV.get = (async () => {
-      throw new Error("KV failure");
-    }) as typeof env.RATE_LIMIT_KV.get;
+    const originalGet = Reflect.get(env.RATE_LIMIT_KV, "get");
+    env.RATE_LIMIT_KV.get = () => Promise.reject(new Error("KV failure"));
 
     try {
       const res = await app.fetch(
@@ -287,7 +283,7 @@ describe("POST /api/newsletter/unsubscribe", () => {
         ctx,
       );
       expect(res.status).toBe(500);
-      const body = (await res.json()) as { error: string };
+      const body = await res.json<{ error: string }>();
       expect(body.error).toBe("Internal server error");
     } finally {
       env.RATE_LIMIT_KV.get = originalGet;

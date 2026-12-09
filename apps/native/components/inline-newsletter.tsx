@@ -28,7 +28,9 @@ export function InlineNewsletter() {
           variant="primary"
           size="md"
           className="self-start"
-          onPress={() => Linking.openURL(absoluteUrl("/newsletter")).catch(() => {})}
+          onPress={() => {
+            void Linking.openURL(absoluteUrl("/newsletter")).catch(() => {});
+          }}
         >
           Subscribe on the web
         </ButtonLink>

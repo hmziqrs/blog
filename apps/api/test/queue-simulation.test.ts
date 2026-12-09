@@ -40,7 +40,7 @@ describe("Queue simulation behavior in test environment", () => {
     ]);
 
     const ctx = createExecutionContext();
-    await worker.queue(batch, env, ctx);
+    await worker.queue(batch, env);
     const result = await getQueueResult(batch, ctx);
 
     expect(result.explicitAcks).toStrictEqual(["manual-msg"]);

@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import type { Context } from "hono";
 import { z } from "zod";
 import type { Bindings } from "@/src/env";
 import type { NewsletterMessage } from "../queue";
@@ -14,6 +15,9 @@ export const sendSchema = z.object({
   force: z.boolean().optional(),
 });
 
+type SendContext = Context<{ Bindings: Bindings }>;
+type SendBody = z.infer<typeof sendSchema>;
+
 export async function timingSafeEqual(a: string, b: string): Promise<boolean> {
   const encoder = new TextEncoder();
   const [hashA, hashB] = await Promise.all([
@@ -21,6 +25,41 @@ export async function timingSafeEqual(a: string, b: string): Promise<boolean> {
     crypto.subtle.digest("SHA-256", encoder.encode(b)),
   ]);
   return crypto.subtle.timingSafeEqual(new Uint8Array(hashA), new Uint8Array(hashB));
+}
+
+function isJsonRequest(header: string | undefined): boolean {
+  return ((header ?? "").split(";").at(0) ?? "").trim() === "application/json";
+}
+
+async function queueCampaign(c: SendContext, body: SendBody): Promise<Response> {
+  const subscribers = await c.env.DB.prepare(
+    "SELECT id, email FROM subscribers WHERE status = 'active' AND NOT EXISTS (SELECT 1 FROM blacklist WHERE blacklist.email = subscribers.email)",
+  ).all<{ id: string; email: string }>();
+
+  const rows = subscribers.results ?? [];
+
+  const messages: MessageSendRequest<NewsletterMessage>[] = rows.map((sub) => ({
+    body: {
+      issueSlug: body.slug,
+      subject: body.subject,
+      htmlBody: body.htmlBody,
+      subscriberId: sub.id,
+      subscriberEmail: sub.email,
+    },
+  }));
+
+  const SEND_BATCH_CHUNK = 100;
+  for (let i = 0; i < messages.length; i += SEND_BATCH_CHUNK) {
+    await c.env.NEWSLETTER_QUEUE.sendBatch(messages.slice(i, i + SEND_BATCH_CHUNK));
+  }
+
+  return c.json({ queued: messages.length }, 200);
+}
+
+async function rollbackCampaign(c: SendContext, slug: string): Promise<void> {
+  try {
+    await c.env.DB.prepare("DELETE FROM newsletter_sent WHERE issue_slug = ?").bind(slug).run();
+  } catch {}
 }
 
 const app = new Hono<{ Bindings: Bindings }>();
@@ -35,9 +74,7 @@ app.post("/", async (c) => {
     return c.json({ error: "Unauthorized" }, 401);
   }
 
-  const contentType = c.req.header("Content-Type") ?? "";
-  const mimeType = contentType.split(";").at(0) ?? "";
-  if (mimeType.trim() !== "application/json") {
+  if (!isJsonRequest(c.req.header("Content-Type"))) {
     return c.json({ error: "Content-Type must be application/json" }, 415);
   }
 
@@ -68,36 +105,9 @@ app.post("/", async (c) => {
     }
 
     try {
-      const subscribers = await c.env.DB.prepare(
-        "SELECT id, email FROM subscribers WHERE status = 'active' AND NOT EXISTS (SELECT 1 FROM blacklist WHERE blacklist.email = subscribers.email)",
-      ).all<{ id: string; email: string }>();
-
-      const rows = subscribers.results ?? [];
-
-      const messages: MessageSendRequest<NewsletterMessage>[] = rows.map((sub) => ({
-        body: {
-          issueSlug: body.slug,
-          subject: body.subject,
-          htmlBody: body.htmlBody,
-          subscriberId: sub.id,
-          subscriberEmail: sub.email,
-        },
-      }));
-
-      const SEND_BATCH_CHUNK = 100;
-      for (let i = 0; i < messages.length; i += SEND_BATCH_CHUNK) {
-        await c.env.NEWSLETTER_QUEUE.sendBatch(messages.slice(i, i + SEND_BATCH_CHUNK));
-      }
-
-      return c.json({ queued: messages.length }, 200);
+      return await queueCampaign(c, body);
     } catch (sendError) {
-      try {
-        await c.env.DB.prepare("DELETE FROM newsletter_sent WHERE issue_slug = ?")
-          .bind(body.slug)
-          .run();
-      } catch {
-        // Best-effort rollback so the campaign isn't stuck as already sent
-      }
+      await rollbackCampaign(c, body.slug);
       throw sendError;
     }
   } catch (error) {

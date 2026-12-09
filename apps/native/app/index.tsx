@@ -29,7 +29,7 @@ export default function HomeScreen() {
     return (
       <View className="flex-1 bg-base-100">
         <AppHeader />
-        <ErrorState message={error} onRetry={refetch} />
+        <ErrorState message={error} onRetry={() => void refetch()} />
       </View>
     );
   }
@@ -41,7 +41,7 @@ export default function HomeScreen() {
         data={recentPosts}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <PostCard post={item} />}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refetch} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refetch()} />}
         ListHeaderComponent={
           <View>
             {heroPost ? (

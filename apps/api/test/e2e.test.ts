@@ -14,15 +14,17 @@ let originalTurnstile: string;
 
 beforeEach(() => {
   originalFetch = globalThis.fetch;
-  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
     const url = input instanceof Request ? input.url : input.toString();
     if (url.includes("challenges.cloudflare.com/turnstile")) {
-      return new Response(JSON.stringify({ success: true }), {
-        headers: { "content-type": "application/json" },
-      });
+      return Promise.resolve(
+        new Response(JSON.stringify({ success: true }), {
+          headers: { "content-type": "application/json" },
+        }),
+      );
     }
     return originalFetch(input, init);
-  }) as typeof fetch;
+  };
 
   originalTurnstile = env.TURNSTILE_SECRET_KEY;
   env.TURNSTILE_SECRET_KEY = FAKE_TURNSTILE_SECRET;
@@ -80,7 +82,7 @@ describe("Complete end-to-end newsletter flow", () => {
       ctx,
     );
     expect(subscribeRes.status).toBe(201);
-    const subscribeBody = (await subscribeRes.json()) as { message: string };
+    const subscribeBody = await subscribeRes.json<{ message: string }>();
     expect(subscribeBody.message).toBe("Subscribed");
 
     const subscriber = await env.DB.prepare(
@@ -89,15 +91,16 @@ describe("Complete end-to-end newsletter flow", () => {
       .bind("e2e-new@example.com")
       .first<{ id: string; email: string }>();
     expect(subscriber).not.toBeNull();
-    const subscriberId = subscriber!.id;
+    const subscriberId = subscriber?.id;
+    if (!subscriberId) throw new Error("No subscriber in D1");
     const unsubscribeToken = await deriveUnsubscribeToken(env.NEWSLETTER_SEND_SECRET, subscriberId);
 
     const capturedMessages: NewsletterMessage[] = [];
-    const originalSendBatch = env.NEWSLETTER_QUEUE.sendBatch.bind(env.NEWSLETTER_QUEUE);
-    env.NEWSLETTER_QUEUE.sendBatch = async (...args) => {
+    const originalSendBatch = Reflect.get(env.NEWSLETTER_QUEUE, "sendBatch");
+    env.NEWSLETTER_QUEUE.sendBatch = (...args) => {
       const [messages] = args;
       for (const m of messages) capturedMessages.push(m.body);
-      return { metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } };
+      return Promise.resolve({ metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } });
     };
 
     const sendRes = await (async () => {
@@ -124,11 +127,12 @@ describe("Complete end-to-end newsletter flow", () => {
     })();
 
     expect(sendRes.status).toBe(200);
-    const sendBody = (await sendRes.json()) as { queued: number };
+    const sendBody = await sendRes.json<{ queued: number }>();
     expect(sendBody.queued).toBe(1);
 
     expect(capturedMessages.length).toBe(1);
-    const msg = capturedMessages[0]!;
+    const msg = capturedMessages[0];
+    if (!msg) throw new Error("No captured message");
     expect(msg.issueSlug).toBe("e2e-flow-post");
     expect(msg.subject).toBe("E2E Flow Post");
     expect(msg.htmlBody).toBe("<p>This is the complete flow test</p>");
@@ -136,17 +140,18 @@ describe("Complete end-to-end newsletter flow", () => {
     expect(msg.subscriberEmail).toBe("e2e-new@example.com");
 
     const sentEmails: { to: string; from: string; subject: string; html: string }[] = [];
-    const originalSend = env.SEND_EMAIL.send;
-    env.SEND_EMAIL.send = async (...args) => {
+    const originalSend = Reflect.get(env.SEND_EMAIL, "send");
+    env.SEND_EMAIL.send = (...args) => {
       const m = args[0];
-      const toLine = Array.isArray(m.to) ? String(m.to[0]) : String(m.to);
+      const address = Array.isArray(m.to) ? m.to[0] : m.to;
+      const toLine = typeof address === "string" ? address : (address?.email ?? "");
       sentEmails.push({
         to: toLine,
         from: typeof m.from === "string" ? m.from : m.from.email,
         subject: "subject" in m ? (m.subject ?? "") : "",
         html: "html" in m ? (m.html ?? "") : "",
       });
-      return { messageId: "test-id" };
+      return Promise.resolve({ messageId: "test-id" });
     };
 
     try {
@@ -160,17 +165,17 @@ describe("Complete end-to-end newsletter flow", () => {
       ]);
 
       const queueCtx = createExecutionContext();
-      await worker.queue(batch, env, queueCtx);
+      await worker.queue(batch, env);
       const result = await getQueueResult(batch, queueCtx);
 
       expect(result.explicitAcks).toStrictEqual(["e2e-msg"]);
       expect(result.retryMessages).toStrictEqual([]);
 
       expect(sentEmails.length).toBe(1);
-      expect(sentEmails[0]!.to).toBe("e2e-new@example.com");
-      expect(sentEmails[0]!.subject).toBe("E2E Flow Post");
-      expect(sentEmails[0]!.html).toContain("<p>This is the complete flow test</p>");
-      expect(sentEmails[0]!.html).toContain(unsubscribeToken);
+      expect(sentEmails[0]?.to).toBe("e2e-new@example.com");
+      expect(sentEmails[0]?.subject).toBe("E2E Flow Post");
+      expect(sentEmails[0]?.html).toContain("<p>This is the complete flow test</p>");
+      expect(sentEmails[0]?.html).toContain(unsubscribeToken);
 
       const delivery = await env.DB.prepare(
         "SELECT status, subscriber_id FROM newsletter_deliveries WHERE issue_slug = ? AND subscriber_id = ?",
@@ -216,11 +221,11 @@ describe("Complete end-to-end newsletter flow", () => {
     expect(row?.status).toBe("unsubscribed");
 
     const capturedMessages: NewsletterMessage[] = [];
-    const originalSendBatch = env.NEWSLETTER_QUEUE.sendBatch.bind(env.NEWSLETTER_QUEUE);
-    env.NEWSLETTER_QUEUE.sendBatch = async (...args) => {
+    const originalSendBatch = Reflect.get(env.NEWSLETTER_QUEUE, "sendBatch");
+    env.NEWSLETTER_QUEUE.sendBatch = (...args) => {
       const [messages] = args;
       for (const m of messages) capturedMessages.push(m.body);
-      return { metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } };
+      return Promise.resolve({ metadata: { metrics: { backlogCount: 0, backlogBytes: 0 } } });
     };
 
     try {

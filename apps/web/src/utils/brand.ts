@@ -15,7 +15,7 @@ function hashString(value: string): number {
 
 /** The drawing the og-lab cards draw for a post; stable per key, as before. */
 export function artFor(key: string): LineArtKind {
-  return lineArtKinds[hashString(key) % lineArtKinds.length] as LineArtKind;
+  return lineArtKinds[hashString(key) % lineArtKinds.length] ?? "rings";
 }
 
 /** "May 10, 2026": the long month, as the site config's dates. */

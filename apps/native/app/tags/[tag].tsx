@@ -29,7 +29,7 @@ export default function TagPostsScreen() {
   if (error && !data) {
     return (
       <Container isScrollable={false}>
-        <ErrorState message={error} onRetry={refetch} />
+        <ErrorState message={error} onRetry={() => void refetch()} />
       </Container>
     );
   }
@@ -42,7 +42,7 @@ export default function TagPostsScreen() {
         data={posts}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <PostCard post={item} />}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refetch} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refetch()} />}
         ListHeaderComponent={
           <View className="px-4 pt-4 pb-2">
             <PageHeader title={decodedTag} description={`Posts tagged with "${decodedTag}"`} />

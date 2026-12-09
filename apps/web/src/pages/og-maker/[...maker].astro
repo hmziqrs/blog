@@ -71,11 +71,11 @@ const presets: { name: string; look: Partial<Record<keyof typeof defaults, numbe
       data-defaults={JSON.stringify(defaults)}
       data-posts={JSON.stringify(posts)}
     >
-      <main class="flex h-full flex-col gap-10 overflow-y-auto px-8 py-8">
-        <h1 class="text-section font-medium tracking-[-0.02em]">OG card maker</h1>
+      <main class="flex h-full flex-col gap-12 overflow-y-auto px-8 py-8">
+        <h1 class="text-section font-medium">OG card maker</h1>
 
         <div class="flex flex-col gap-3">
-          <div class="relative aspect-[1200/630] w-full overflow-hidden rounded-lg border border-border bg-card">
+          <div class="relative aspect-[1200/630] w-full overflow-hidden rounded-card border border-border bg-card">
             <img data-preview alt="The card as it renders" class="absolute inset-0 size-full" />
             <svg data-guides viewBox="0 0 1200 630" class="pointer-events-none absolute inset-0 hidden size-full" aria-hidden="true">
               <rect data-guide-box x="44" y="44" width="1112" height="542" fill="none" stroke="var(--primary)" stroke-width="1" stroke-dasharray="6 6" />
@@ -97,9 +97,9 @@ const presets: { name: string; look: Partial<Record<keyof typeof defaults, numbe
                 <button
                   type="button"
                   data-preset={JSON.stringify(preset.look)}
-                  class="flex flex-col gap-2 rounded-lg border border-border p-2 text-left hover:border-primary"
+                  class="flex flex-col gap-2 rounded-card border border-border p-2 text-left hover:border-primary"
                 >
-                  <img alt="" class="aspect-[1200/630] w-full rounded-md" />
+                  <img alt="" class="aspect-[1200/630] w-full rounded-control" />
                   <span class="px-1 pb-1 text-sm">{preset.name}</span>
                 </button>
               ))
@@ -109,10 +109,10 @@ const presets: { name: string; look: Partial<Record<keyof typeof defaults, numbe
       </main>
 
       <aside class="h-full overflow-y-auto border-l border-border px-6 py-8">
-        <form class="flex flex-col gap-5" data-controls>
+        <form class="flex flex-col gap-6" data-controls>
           <label class="flex flex-col gap-2 text-sm">
             <span class="text-muted-foreground">Post</span>
-            <select data-post class="rounded-md border border-border bg-background px-3 py-2 text-foreground">
+            <select data-post class="rounded-control border border-border bg-background px-3 py-2 text-foreground">
               <optgroup label="Live">
                 {posts.filter((p) => p.source === "live").map((p) => <option value={p.key}>{p.title}</option>)}
               </optgroup>
@@ -123,7 +123,7 @@ const presets: { name: string; look: Partial<Record<keyof typeof defaults, numbe
           </label>
           {
             controls.map((c) => (
-              <label class="flex flex-col gap-1.5 text-sm">
+              <label class="flex flex-col gap-2 text-sm">
                 <span class="flex justify-between gap-4">
                   <span>{c.label}</span>
                   <output data-out={c.key} class="font-mono text-muted-foreground" />
@@ -134,8 +134,8 @@ const presets: { name: string; look: Partial<Record<keyof typeof defaults, numbe
             ))
           }
           <div class="flex flex-wrap gap-2">
-            <button type="button" data-reset class="rounded-md border border-border px-3 py-2 text-sm hover:bg-muted">Reset</button>
-            <button type="button" data-copy class="rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground">Copy settings</button>
+            <button type="button" data-reset class="rounded-button border border-border px-3 py-2 text-sm hover:bg-muted">Reset</button>
+            <button type="button" data-copy class="rounded-button bg-primary px-3 py-2 text-sm text-primary-foreground">Copy settings</button>
           </div>
 
           <label class="flex flex-col gap-2 text-sm">
@@ -144,14 +144,14 @@ const presets: { name: string; look: Partial<Record<keyof typeof defaults, numbe
               data-paste
               rows="5"
               placeholder='{"center": 0.72, "blur": 16, …}'
-              class="rounded-md border border-border bg-background p-3 font-mono text-xs text-foreground"></textarea>
+              class="rounded-control border border-border bg-background p-3 font-mono text-xs text-foreground"></textarea>
           </label>
           <div class="flex items-center gap-3">
-            <button type="button" data-apply class="rounded-md border border-border px-3 py-2 text-sm hover:bg-muted">Apply</button>
+            <button type="button" data-apply class="rounded-button border border-border px-3 py-2 text-sm hover:bg-muted">Apply</button>
             <span data-paste-status class="text-xs text-muted-foreground"></span>
           </div>
 
-          <pre data-json class="overflow-x-auto rounded-md border border-border bg-card p-3 font-mono text-xs"></pre>
+          <pre data-json class="overflow-x-auto rounded-control border border-border bg-card p-3 font-mono text-xs"></pre>
         </form>
       </aside>
     </div>
@@ -160,36 +160,48 @@ const presets: { name: string; look: Partial<Record<keyof typeof defaults, numbe
       type Look = Record<string, number>;
       type Post = { key: string; source: string; title: string; date: string; cover: string };
 
-      const root = document.querySelector<HTMLElement>("[data-maker]")!;
-      const defaults: Look = JSON.parse(root.dataset.defaults!);
-      const posts: Post[] = JSON.parse(root.dataset.posts!);
-      const form = root.querySelector<HTMLFormElement>("[data-controls]")!;
-      const preview = root.querySelector<HTMLImageElement>("[data-preview]")!;
-      const select = root.querySelector<HTMLSelectElement>("[data-post]")!;
-      const json = root.querySelector<HTMLElement>("[data-json]")!;
-      const status = root.querySelector<HTMLElement>("[data-status]")!;
-      const pasteStatus = root.querySelector<HTMLElement>("[data-paste-status]")!;
-      const guideBox = root.querySelector<SVGRectElement>("[data-guide-box]")!;
+      function need<T extends Element>(selector: string, scope: ParentNode = document): T {
+        const found = scope.querySelector<T>(selector);
+        if (!found) throw new Error(`Missing ${selector}`);
+        return found;
+      }
+
+      const root = need<HTMLElement>("[data-maker]");
+      const defaults: Look = JSON.parse(root.dataset.defaults ?? "{}");
+      const posts: Post[] = JSON.parse(root.dataset.posts ?? "[]");
+      const form = need<HTMLFormElement>("[data-controls]", root);
+      const preview = need<HTMLImageElement>("[data-preview]", root);
+      const select = need<HTMLSelectElement>("[data-post]", root);
+      const json = need<HTMLElement>("[data-json]", root);
+      const status = need<HTMLElement>("[data-status]", root);
+      const pasteStatus = need<HTMLElement>("[data-paste-status]", root);
+      const guideBox = need<SVGRectElement>("[data-guide-box]", root);
       const keys = Object.keys(defaults);
+      const firstPost = posts[0];
+      if (!firstPost) throw new Error("The OG card maker has no posts");
 
       const src = (post: Post, look: Look) => {
         const q = new URLSearchParams({ source: post.source, cover: post.cover, title: post.title, date: post.date });
         for (const [key, value] of Object.entries(look)) q.set(key, String(value));
         return `/__og-maker.png?${q}`;
       };
-      const input = (key: string) => form.elements.namedItem(key) as HTMLInputElement;
+      const input = (key: string) => {
+        const field = form.elements.namedItem(key);
+        if (!(field instanceof HTMLInputElement)) throw new Error(`Missing ${key}`);
+        return field;
+      };
       const current = (): Look => Object.fromEntries(keys.map((key) => [key, Number(input(key).value)]));
-      const post = () => posts.find((p) => p.key === select.value) ?? posts[0]!;
+      const post = () => posts.find((p) => p.key === select.value) ?? firstPost;
 
       function set(look: Look) {
-        for (const key of keys) input(key).value = String(look[key] ?? defaults[key]);
+        for (const key of keys) input(key).value = String(look[key] ?? defaults[key] ?? "");
         update();
       }
 
       let timer = 0;
       function update() {
         const look = current();
-        for (const key of keys) root.querySelector(`[data-out="${key}"]`)!.textContent = String(look[key]);
+        for (const key of keys) need(`[data-out="${key}"]`, root).textContent = String(look[key]);
         const pad = look.pad ?? 44;
         guideBox.setAttribute("x", String(pad));
         guideBox.setAttribute("y", String(pad));
@@ -207,7 +219,7 @@ const presets: { name: string; look: Partial<Record<keyof typeof defaults, numbe
 
       function presets() {
         root.querySelectorAll<HTMLButtonElement>("[data-preset]").forEach((button) => {
-          button.querySelector("img")!.src = src(post(), { ...defaults, ...JSON.parse(button.dataset.preset!) });
+          need<HTMLImageElement>("img", button).src = src(post(), { ...defaults, ...JSON.parse(button.dataset.preset ?? "{}") });
         });
       }
 
@@ -217,27 +229,30 @@ const presets: { name: string; look: Partial<Record<keyof typeof defaults, numbe
         try {
           return JSON.parse(body);
         } catch {
-          return Object.fromEntries([...body.matchAll(/"?(\w+)"?\s*[:=]\s*(-?[\d.]+)/g)].map((m) => [m[1]!, Number(m[2])]));
+          return Object.fromEntries(
+            [...body.matchAll(/"?(\w+)"?\s*[:=]\s*(-?[\d.]+)/g)].map((m) => [m[1] ?? "", Number(m[2])]),
+          );
         }
       }
 
       preview.addEventListener("load", () => (status.textContent = ""));
       preview.addEventListener("error", () => (status.textContent = "Render failed: open the image address to see the error."));
       form.addEventListener("input", (event) => {
-        if ((event.target as HTMLElement).matches("[data-paste]")) return;
+        if (event.target instanceof HTMLElement && event.target.matches("[data-paste]")) return;
         update();
       });
       select.addEventListener("change", () => {
         update();
         presets();
       });
-      root.querySelector("[data-reset]")!.addEventListener("click", () => set(defaults));
-      root.querySelector("[data-copy]")!.addEventListener("click", async () => {
-        await navigator.clipboard.writeText(JSON.stringify(current()));
-        status.textContent = "Copied.";
+      need("[data-reset]", root).addEventListener("click", () => set(defaults));
+      need("[data-copy]", root).addEventListener("click", () => {
+        void navigator.clipboard.writeText(JSON.stringify(current())).then(() => {
+          status.textContent = "Copied.";
+        });
       });
-      root.querySelector("[data-apply]")!.addEventListener("click", () => {
-        const pasted = parse(root.querySelector<HTMLTextAreaElement>("[data-paste]")!.value);
+      need("[data-apply]", root).addEventListener("click", () => {
+        const pasted = parse(need<HTMLTextAreaElement>("[data-paste]", root).value);
         const known = Object.entries(pasted).filter(([key, value]) => keys.includes(key) && Number.isFinite(Number(value)));
         if (known.length === 0) {
           pasteStatus.textContent = "No settings found in that text.";
@@ -246,16 +261,17 @@ const presets: { name: string; look: Partial<Record<keyof typeof defaults, numbe
         set({ ...current(), ...Object.fromEntries(known.map(([k, v]) => [k, Number(v)])) });
         pasteStatus.textContent = `Applied ${known.length} setting${known.length === 1 ? "" : "s"}.`;
       });
-      root.querySelector("[data-guides-toggle]")!.addEventListener("change", (event) => {
-        root.querySelector("[data-guides]")!.classList.toggle("hidden", !(event.target as HTMLInputElement).checked);
+      need<HTMLInputElement>("[data-guides-toggle]", root).addEventListener("change", (event) => {
+        need("[data-guides]", root).classList.toggle("hidden", !(event.target instanceof HTMLInputElement && event.target.checked));
       });
       root.querySelectorAll<HTMLButtonElement>("[data-preset]").forEach((button) =>
-        button.addEventListener("click", () => set({ ...defaults, ...JSON.parse(button.dataset.preset!) })),
+        button.addEventListener("click", () => set({ ...defaults, ...JSON.parse(button.dataset.preset ?? "{}") })),
       );
 
       const saved = new URLSearchParams(location.hash.slice(1));
-      if (posts.some((p) => p.key === saved.get("post"))) select.value = saved.get("post")!;
-      set(Object.fromEntries(keys.map((key) => [key, saved.has(key) ? Number(saved.get(key)) : defaults[key]!])));
+      const savedPost = saved.get("post");
+      if (savedPost && posts.some((p) => p.key === savedPost)) select.value = savedPost;
+      set(Object.fromEntries(keys.map((key) => [key, saved.has(key) ? Number(saved.get(key)) : (defaults[key] ?? 0)])));
       presets();
     </script>
   </body>

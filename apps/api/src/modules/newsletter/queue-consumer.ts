@@ -34,7 +34,6 @@ function generateHTML(
 export async function handleQueueBatch(
   batch: MessageBatch<NewsletterMessage>,
   env: Bindings,
-  _ctx: ExecutionContext,
 ): Promise<void> {
   for (const msg of batch.messages) {
     try {

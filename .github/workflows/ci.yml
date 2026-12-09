@@ -27,6 +27,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -37,9 +39,10 @@ jobs:
       - run: bun run check-types
       - run: bun run check-types:scripts
       - run: bunx turbo -F web check
-      - run: bun run brand:check
       - run: bun run test
       - run: bun test scripts/__tests__
+      - run: bunx turbo -F web build
+      - run: bun run brand:check
 
   detect:
     needs: qa

@@ -19,6 +19,8 @@ import { extractHeadings } from "@/lib/markdown";
 import { getRelatedPosts } from "@/lib/related-posts";
 import { postUrl, SITE } from "@/lib/site";
 
+type Post = Awaited<ReturnType<typeof getPost>>;
+
 function handleMarkdownLink(url: string, appRouter: typeof router) {
   const resolved =
     url.startsWith("http://") || url.startsWith("https://")
@@ -45,9 +47,14 @@ function handleMarkdownLink(url: string, appRouter: typeof router) {
         appRouter.push(`/category/${catMatch[1]}`);
         return false;
       }
-      if (["/explore", "/about", "/contact", "/privacy", "/terms"].includes(path)) {
-        appRouter.push(path as never);
-        return false;
+      switch (path) {
+        case "/explore":
+        case "/about":
+        case "/contact":
+        case "/privacy":
+        case "/terms":
+          appRouter.push(path);
+          return false;
       }
       if (path === "/" || path === "") {
         appRouter.push("/");
@@ -62,38 +69,13 @@ function handleMarkdownLink(url: string, appRouter: typeof router) {
   return false;
 }
 
-export default function PostDetailScreen() {
-  const { slug } = useLocalSearchParams<{ slug: string }>();
-  const { data: post, loading, error, refetch } = useApi(() => getPost(slug!), [slug]);
-  const { data: allPostsData } = useApi(() => getPosts());
-  const foreground = useThemeColor("foreground");
-  const surfaceTertiary = useThemeColor("surface-tertiary");
-  const separator = useThemeColor("separator");
-  const link = useThemeColor("link");
-  const insets = useSafeAreaInsets();
-
-  if (loading && !post) {
-    return (
-      <Container isScrollable={false}>
-        <LoadingState />
-      </Container>
-    );
-  }
-
-  if (error || !post) {
-    return (
-      <Container isScrollable={false}>
-        <ErrorState message={error ?? "Post not found"} onRetry={refetch} />
-      </Container>
-    );
-  }
-
-  const readingTime = estimateReadingTime(post.body ?? "");
-  const headings = extractHeadings(post.body ?? "");
-  const related = getRelatedPosts(post.id, post.tags, post.category, allPostsData?.posts ?? []);
-  const shareUrl = postUrl(post.id);
-
-  const markdownStyles = {
+function markdownStyles(
+  foreground: string,
+  surfaceTertiary: string,
+  separator: string,
+  link: string,
+) {
+  return {
     body: { color: foreground, fontSize: 16, lineHeight: 28 },
     heading1: {
       color: foreground,
@@ -157,6 +139,81 @@ export default function PostDetailScreen() {
     },
     link: { color: link },
   };
+}
+
+function PostHeader({ post, readingTime }: { post: Post; readingTime: number }) {
+  return (
+    <View className="px-4 pt-2">
+      <View className="flex-row items-center gap-2">
+        <CategoryBadge category={post.category} />
+        <Text className="text-[0.65rem] font-mono tracking-wide text-dim">
+          {formatDate(post.date)} · {readingTime} min
+        </Text>
+      </View>
+      <Text className="mt-3 text-2xl font-bold tracking-tight text-foreground">{post.title}</Text>
+      {post.description && (
+        <Text className="mt-2 text-[0.88rem] leading-6 text-soft">{post.description}</Text>
+      )}
+      {post.tags.length > 0 && (
+        <View className="mt-3 flex-row flex-wrap gap-1.5">
+          {post.tags.map((tag) => (
+            <TagBadge key={tag} tag={tag} size="sm" />
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function PostCover({ post }: { post: Post }) {
+  if (!post.cover) return null;
+  const cover = post.cover;
+  return (
+    <View className="mt-5 mx-4 overflow-hidden rounded-2xl bg-base-200">
+      <Image
+        source={{ uri: cover.src }}
+        alt={post.cover_alt ?? post.title}
+        className="w-full"
+        style={{
+          aspectRatio: cover.width && cover.height ? cover.width / cover.height : 16 / 9,
+        }}
+        resizeMode="cover"
+      />
+    </View>
+  );
+}
+
+export default function PostDetailScreen() {
+  const { slug } = useLocalSearchParams<{ slug: string }>();
+  const { data: post, loading, error, refetch } = useApi(() => getPost(slug ?? ""), [slug]);
+  const { data: allPostsData } = useApi(() => getPosts());
+  const foreground = useThemeColor("foreground");
+  const surfaceTertiary = useThemeColor("surface-tertiary");
+  const separator = useThemeColor("separator");
+  const link = useThemeColor("link");
+  const insets = useSafeAreaInsets();
+
+  if (loading && !post) {
+    return (
+      <Container isScrollable={false}>
+        <LoadingState />
+      </Container>
+    );
+  }
+
+  if (error || !post) {
+    return (
+      <Container isScrollable={false}>
+        <ErrorState message={error ?? "Post not found"} onRetry={() => void refetch()} />
+      </Container>
+    );
+  }
+
+  const readingTime = estimateReadingTime(post.body ?? "");
+  const headings = extractHeadings(post.body ?? "");
+  const related = getRelatedPosts(post.id, post.tags, post.category, allPostsData?.posts ?? []);
+  const shareUrl = postUrl(post.id);
+  const styles = markdownStyles(foreground, surfaceTertiary, separator, link);
 
   return (
     <Container isScrollable={false}>
@@ -164,48 +221,12 @@ export default function PostDetailScreen() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
       >
-        <View className="px-4 pt-2">
-          <View className="flex-row items-center gap-2">
-            <CategoryBadge category={post.category} />
-            <Text className="text-[0.65rem] font-mono tracking-wide text-dim">
-              {formatDate(post.date)} · {readingTime} min
-            </Text>
-          </View>
-          <Text className="mt-3 text-2xl font-bold tracking-tight text-foreground">
-            {post.title}
-          </Text>
-          {post.description && (
-            <Text className="mt-2 text-[0.88rem] leading-6 text-soft">{post.description}</Text>
-          )}
-          {post.tags.length > 0 && (
-            <View className="mt-3 flex-row flex-wrap gap-1.5">
-              {post.tags.map((tag) => (
-                <TagBadge key={tag} tag={tag} size="sm" />
-              ))}
-            </View>
-          )}
-        </View>
-
-        {post.cover && (
-          <View className="mt-5 mx-4 overflow-hidden rounded-2xl bg-base-200">
-            <Image
-              source={{ uri: post.cover.src }}
-              alt={post.cover_alt ?? post.title}
-              className="w-full"
-              style={{
-                aspectRatio:
-                  post.cover.width && post.cover.height
-                    ? post.cover.width / post.cover.height
-                    : 16 / 9,
-              }}
-              resizeMode="cover"
-            />
-          </View>
-        )}
+        <PostHeader post={post} readingTime={readingTime} />
+        <PostCover post={post} />
 
         <View className="px-4 pt-6">
           <TableOfContents headings={headings} />
-          <Markdown onLinkPress={(url) => handleMarkdownLink(url, router)} style={markdownStyles}>
+          <Markdown onLinkPress={(url) => handleMarkdownLink(url, router)} style={styles}>
             {post.body ?? ""}
           </Markdown>
         </View>

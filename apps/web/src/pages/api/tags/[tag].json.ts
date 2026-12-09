@@ -35,7 +35,7 @@ export const getStaticPaths = (async () => {
   }));
 }) satisfies GetStaticPaths;
 
-export const GET: APIRoute = async ({ props }) => {
+export const GET: APIRoute = ({ props }) => {
   const { tag, posts } = props as {
     tag: string;
     posts: SerializablePost[];
