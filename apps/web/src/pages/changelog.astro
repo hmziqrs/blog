@@ -7,12 +7,6 @@ import { pageTitle, siteConfig } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { changelog, release } from "../utils/release";
 
-/*
- * The changelog: CHANGELOG.md at the repo root on the kit's release timeline
- * (the rail variant). changelogPage opens the latest release, folds the rest
- * and adds the search, kind chips and counts once there are two releases.
- */
-
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 const lede =
