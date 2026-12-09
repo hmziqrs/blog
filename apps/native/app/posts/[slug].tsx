@@ -22,10 +22,7 @@ import { postUrl, SITE } from "@/lib/site";
 type Post = Awaited<ReturnType<typeof getPost>>;
 
 function handleMarkdownLink(url: string, appRouter: typeof router) {
-  const resolved =
-    url.startsWith("http://") || url.startsWith("https://")
-      ? url
-      : new URL(url, SITE.url).toString();
+  const resolved = url.startsWith("http://") || url.startsWith("https://") ? url : new URL(url, SITE.url).toString();
 
   try {
     const parsed = new URL(resolved);
@@ -69,12 +66,7 @@ function handleMarkdownLink(url: string, appRouter: typeof router) {
   return false;
 }
 
-function markdownStyles(
-  foreground: string,
-  surfaceTertiary: string,
-  separator: string,
-  link: string,
-) {
+function markdownStyles(foreground: string, surfaceTertiary: string, separator: string, link: string) {
   return {
     body: { color: foreground, fontSize: 16, lineHeight: 28 },
     heading1: {
@@ -151,9 +143,7 @@ function PostHeader({ post, readingTime }: { post: Post; readingTime: number }) 
         </Text>
       </View>
       <Text className="mt-3 text-2xl font-bold tracking-tight text-foreground">{post.title}</Text>
-      {post.description && (
-        <Text className="mt-2 text-[0.88rem] leading-6 text-soft">{post.description}</Text>
-      )}
+      {post.description && <Text className="mt-2 text-[0.88rem] leading-6 text-soft">{post.description}</Text>}
       {post.tags.length > 0 && (
         <View className="mt-3 flex-row flex-wrap gap-1.5">
           {post.tags.map((tag) => (
@@ -217,10 +207,7 @@ export default function PostDetailScreen() {
 
   return (
     <Container isScrollable={false}>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-      >
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
         <PostHeader post={post} readingTime={readingTime} />
         <PostCover post={post} />
 

@@ -49,11 +49,7 @@ describe("post utils", () => {
   });
 
   test("collectSortedValues de-duplicates and sorts values", () => {
-    expect(collectSortedValues(["react", "astro", "react", "bun"])).toEqual([
-      "astro",
-      "bun",
-      "react",
-    ]);
+    expect(collectSortedValues(["react", "astro", "react", "bun"])).toEqual(["astro", "bun", "react"]);
   });
 
   test("countSortedValues counts and sorts values", () => {

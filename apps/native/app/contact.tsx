@@ -44,9 +44,7 @@ export default function ContactScreen() {
             <Text
               key={index}
               className={`max-w-2xl text-base leading-7 tracking-body ${
-                index === config.paragraphs.length - 1
-                  ? "text-base-content"
-                  : "text-base-content/78"
+                index === config.paragraphs.length - 1 ? "text-base-content" : "text-base-content/78"
               }`}
             >
               {paragraph}

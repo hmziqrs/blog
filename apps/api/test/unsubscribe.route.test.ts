@@ -13,9 +13,7 @@ async function createSubscriber(email: string): Promise<string> {
   const id = crypto.randomUUID();
   const token = await deriveUnsubscribeToken(env.NEWSLETTER_SEND_SECRET, id);
   const tokenHash = await hashToken(token);
-  await env.DB.prepare(
-    "INSERT INTO subscribers (id, email, status, unsubscribe_token_hash) VALUES (?, ?, 'active', ?)",
-  )
+  await env.DB.prepare("INSERT INTO subscribers (id, email, status, unsubscribe_token_hash) VALUES (?, ?, 'active', ?)")
     .bind(id, email, tokenHash)
     .run();
   return token;
@@ -39,11 +37,7 @@ describe("POST /api/newsletter/unsubscribe", () => {
   it("unsubscribes via GET with token query param", async () => {
     env.ENVIRONMENT = "test";
     const token = await createSubscriber("test-get@example.com");
-    const res = await app.fetch(
-      req(`/api/newsletter/unsubscribe?token=${encodeURIComponent(token)}`),
-      env,
-      ctx,
-    );
+    const res = await app.fetch(req(`/api/newsletter/unsubscribe?token=${encodeURIComponent(token)}`), env, ctx);
     expect(res.status).toBe(200);
     const body = await res.json<{ message: string }>();
     expect(body.message).toBe("Successfully unsubscribed");
@@ -153,9 +147,7 @@ describe("POST /api/newsletter/unsubscribe", () => {
       ctx,
     );
 
-    const row = await env.DB.prepare(
-      "SELECT id, status, unsubscribed_at FROM subscribers WHERE email = ?",
-    )
+    const row = await env.DB.prepare("SELECT id, status, unsubscribed_at FROM subscribers WHERE email = ?")
       .bind("test-soft@example.com")
       .first<{ id: string; status: string; unsubscribed_at: string | null }>();
     expect(row).not.toBeNull();

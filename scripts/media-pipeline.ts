@@ -1,9 +1,4 @@
-import {
-  DeleteObjectCommand,
-  ListObjectsV2Command,
-  PutObjectCommand,
-  S3Client,
-} from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { createHash } from "node:crypto";
 import fs, { existsSync } from "node:fs";
 import path from "node:path";
@@ -14,10 +9,7 @@ import { queryD1 } from "./newsletter-utils.ts";
 const REPO_ROOT = path.resolve(import.meta.dir, "..");
 const MEDIA_CONTENT_DIR = (process.env.MEDIA_CONTENT_DIR ?? "content").replace(/\/+$/, "");
 const CONTENT_DIR = path.join(REPO_ROOT, MEDIA_CONTENT_DIR);
-const MEDIA_DIRS = [
-  path.join(CONTENT_DIR, "posts", "media"),
-  path.join(CONTENT_DIR, "newsletters", "media"),
-];
+const MEDIA_DIRS = [path.join(CONTENT_DIR, "posts", "media"), path.join(CONTENT_DIR, "newsletters", "media")];
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 const R2_ACCOUNT_ID = process.env.R2_ACCOUNT_ID ?? "";
@@ -79,10 +71,11 @@ async function indexObjects(objects: Array<{ Key?: string }>): Promise<number> {
     const localPath = reverseR2Key(key);
     if (!localPath) continue;
     const r2Url = `${R2_PUBLIC_URL.replace(/\/$/, "")}/${key}`;
-    await queryD1(
-      `INSERT OR IGNORE INTO media (local_path, r2_key, r2_url, content_hash) VALUES (?, ?, ?, '')`,
-      [localPath, key, r2Url],
-    );
+    await queryD1(`INSERT OR IGNORE INTO media (local_path, r2_key, r2_url, content_hash) VALUES (?, ?, ?, '')`, [
+      localPath,
+      key,
+      r2Url,
+    ]);
     indexed++;
   }
   return indexed;
@@ -121,9 +114,7 @@ type UploadResult = "uploaded" | "skipped" | "oversized";
 
 function requireUploadEnv(): void {
   if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_BUCKET_NAME) {
-    console.error(
-      "Missing R2 credentials. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME.",
-    );
+    console.error("Missing R2 credentials. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME.");
     process.exit(1);
   }
   if (!R2_PUBLIC_URL) {
@@ -131,9 +122,7 @@ function requireUploadEnv(): void {
     process.exit(1);
   }
   if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN || !D1_DATABASE_ID) {
-    console.error(
-      "Missing D1 credentials. Set CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, D1_DATABASE_ID.",
-    );
+    console.error("Missing D1 credentials. Set CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, D1_DATABASE_ID.");
     process.exit(1);
   }
 }
@@ -228,9 +217,7 @@ async function upload() {
 }
 
 async function cleanup(client: S3Client): Promise<number> {
-  const rows = await queryD1<{ local_path: string; r2_key: string }>(
-    "SELECT local_path, r2_key FROM media",
-  );
+  const rows = await queryD1<{ local_path: string; r2_key: string }>("SELECT local_path, r2_key FROM media");
 
   let deleted = 0;
   for (const row of rows) {
@@ -293,9 +280,7 @@ function buildReplacements(rows: MediaRow[]): Map<string, string> {
 
 async function rewrite(outDir?: string) {
   if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN || !D1_DATABASE_ID) {
-    console.error(
-      "Missing D1 credentials. Set CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, D1_DATABASE_ID.",
-    );
+    console.error("Missing D1 credentials. Set CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, D1_DATABASE_ID.");
     process.exit(1);
   }
 
@@ -339,9 +324,7 @@ function resolveReplacement(rawRef: string, replacements: Map<string, string>): 
   }
   const clean = trimmed.replace(/^(?:\.\.\/|\.\/)+/, "");
   const rel = clean.startsWith("media/") ? clean.slice("media/".length) : clean;
-  return (
-    replacements.get(rel) ?? replacements.get(clean) ?? replacements.get(path.posix.basename(rel))
-  );
+  return replacements.get(rel) ?? replacements.get(clean) ?? replacements.get(path.posix.basename(rel));
 }
 
 export function rewriteImageRefs(content: string, replacements: Map<string, string>): string {
@@ -359,13 +342,10 @@ export function rewriteImageRefs(content: string, replacements: Map<string, stri
     },
   );
 
-  const newBody = body.replace(
-    /(!\[[^\]]*\]\()([^)]+)(\))/g,
-    (full, prefix: string, ref: string, suffix: string) => {
-      const url = resolveReplacement(ref, replacements);
-      return url ? `${prefix}${url}${suffix}` : full;
-    },
-  );
+  const newBody = body.replace(/(!\[[^\]]*\]\()([^)]+)(\))/g, (full, prefix: string, ref: string, suffix: string) => {
+    const url = resolveReplacement(ref, replacements);
+    return url ? `${prefix}${url}${suffix}` : full;
+  });
 
   return `---\n${newFm}\n---${newBody}`;
 }

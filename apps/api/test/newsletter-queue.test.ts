@@ -318,9 +318,7 @@ describe("handleQueueBatch", () => {
       expect(result.explicitAcks).toStrictEqual(["msg-max-retry"]);
       expect(result.retryMessages).toStrictEqual([]);
 
-      const blacklisted = await env.DB.prepare(
-        "SELECT email, reason FROM blacklist WHERE email = ?",
-      )
+      const blacklisted = await env.DB.prepare("SELECT email, reason FROM blacklist WHERE email = ?")
         .bind("blacklist@example.com")
         .first<{ email: string; reason: string }>();
       expect(blacklisted).not.toBeNull();

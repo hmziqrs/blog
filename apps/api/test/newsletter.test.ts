@@ -42,9 +42,7 @@ describe("normalizeEmail", () => {
 
 describe("subscribe schema", () => {
   test("accepts valid payload", () => {
-    expect(() =>
-      subscribeSchema.parse({ email: "user@example.com", token: "abc123" }),
-    ).not.toThrow();
+    expect(() => subscribeSchema.parse({ email: "user@example.com", token: "abc123" })).not.toThrow();
   });
 
   test("rejects missing token", () => {
@@ -56,15 +54,11 @@ describe("subscribe schema", () => {
   });
 
   test("accepts non-empty honeypot (handled by route, not schema)", () => {
-    expect(() =>
-      subscribeSchema.parse({ email: "user@example.com", token: "abc", honeypot: "filled" }),
-    ).not.toThrow();
+    expect(() => subscribeSchema.parse({ email: "user@example.com", token: "abc", honeypot: "filled" })).not.toThrow();
   });
 
   test("accepts empty honeypot", () => {
-    expect(() =>
-      subscribeSchema.parse({ email: "user@example.com", token: "abc", honeypot: "" }),
-    ).not.toThrow();
+    expect(() => subscribeSchema.parse({ email: "user@example.com", token: "abc", honeypot: "" })).not.toThrow();
   });
 });
 

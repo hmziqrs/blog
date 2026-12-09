@@ -73,10 +73,7 @@ export function parseNewsletterIssue(slug: string, content: string): NewsletterI
 
   if (posts.length > 0) {
     const links = posts
-      .map(
-        (p) =>
-          `<li><a href="${escapeAttr(`https://blog.hmziq.rs/posts/${p}`)}">${escapeHTML(p)}</a></li>`,
-      )
+      .map((p) => `<li><a href="${escapeAttr(`https://blog.hmziq.rs/posts/${p}`)}">${escapeHTML(p)}</a></li>`)
       .join("");
     renderedBody += `\n<h3>Featured Posts</h3>\n<ul>${links}</ul>`;
   }

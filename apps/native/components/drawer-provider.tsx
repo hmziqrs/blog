@@ -1,12 +1,6 @@
 import React, { createContext, useCallback, useContext, useState } from "react";
 import { Pressable } from "react-native";
-import Animated, {
-  runOnJS,
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-  withTiming,
-} from "react-native-reanimated";
+import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 
 import { DrawerContent } from "./drawer-content";
 import { triggerSelectionHaptic } from "@/lib/haptics";

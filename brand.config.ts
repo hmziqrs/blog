@@ -25,7 +25,11 @@ export default defineConfig({
         ],
         "above-h1": ["apps/web/dist/vespervale/**"],
         scale: ["apps/web/src/components/og/**", "apps/web/src/pages/og-cards/**", "apps/web/src/pages/og-lab/**"],
-        "scale-names": ["apps/web/src/components/og/**", "apps/web/src/pages/og-cards/**", "apps/web/src/pages/og-lab/**"],
+        "scale-names": [
+          "apps/web/src/components/og/**",
+          "apps/web/src/pages/og-cards/**",
+          "apps/web/src/pages/og-lab/**",
+        ],
       },
     },
     {

@@ -25,9 +25,7 @@ function parseFrontmatter(text: string): NewsletterFrontmatter {
   const dateMatch = text.match(/date:\s*["']?(.+?)["']?(?:\n|$)/);
   const postsMatch = text.match(/posts:\s*\n((?:\s+-\s+.+\n?)+)/);
   const title = titleMatch?.[1] ?? "Newsletter";
-  const posts = postsMatch?.[1]
-    ? [...postsMatch[1].matchAll(/-\s+"?([^"\n]+)"?/g)].map((m) => m[1]?.trim() ?? "")
-    : [];
+  const posts = postsMatch?.[1] ? [...postsMatch[1].matchAll(/-\s+"?([^"\n]+)"?/g)].map((m) => m[1]?.trim() ?? "") : [];
   return {
     title,
     subject: subjectMatch?.[1] ?? title,
@@ -73,10 +71,7 @@ export function parseNewsletterIssue(
   };
 }
 
-export async function queryD1<T = Record<string, unknown>>(
-  sql: string,
-  params: unknown[] = [],
-): Promise<T[]> {
+export async function queryD1<T = Record<string, unknown>>(sql: string, params: unknown[] = []): Promise<T[]> {
   const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID ?? "";
   const CLOUDFLARE_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN ?? "";
   const D1_DATABASE_ID = process.env.D1_DATABASE_ID ?? "";

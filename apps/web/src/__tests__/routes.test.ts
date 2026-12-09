@@ -29,9 +29,7 @@ describe("route helpers", () => {
   });
 
   test("builds absolute URLs against the configured site URL", () => {
-    expect(toAbsoluteUrl("https://example.com", "/blog/rss.xml")).toBe(
-      "https://example.com/blog/rss.xml",
-    );
+    expect(toAbsoluteUrl("https://example.com", "/blog/rss.xml")).toBe("https://example.com/blog/rss.xml");
   });
 
   test("derives the public site URL from the base path", () => {

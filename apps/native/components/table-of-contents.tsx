@@ -12,15 +12,10 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
 
   return (
     <View className="page-panel mb-8 p-4">
-      <Text className="mb-3 text-sm font-semibold uppercase tracking-wider text-soft">
-        On this page
-      </Text>
+      <Text className="mb-3 text-sm font-semibold uppercase tracking-wider text-soft">On this page</Text>
       <View className="gap-1.5">
         {filtered.map((heading) => (
-          <View
-            key={`${heading.slug}-${heading.text}`}
-            style={heading.depth === 3 ? { paddingLeft: 16 } : undefined}
-          >
+          <View key={`${heading.slug}-${heading.text}`} style={heading.depth === 3 ? { paddingLeft: 16 } : undefined}>
             <Text className="text-sm leading-snug text-soft">{heading.text}</Text>
           </View>
         ))}

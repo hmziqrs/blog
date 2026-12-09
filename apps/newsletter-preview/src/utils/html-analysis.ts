@@ -12,17 +12,13 @@ export function extractSubject(html: string): string | null {
 }
 
 export function extractPreviewText(html: string): string | null {
-  const spanPreheaderMatch = html.match(
-    /<span[^>]*class="[^"]*preheader[^"]*"[^>]*>([\s\S]*?)<\/span>/i,
-  );
+  const spanPreheaderMatch = html.match(/<span[^>]*class="[^"]*preheader[^"]*"[^>]*>([\s\S]*?)<\/span>/i);
   if (spanPreheaderMatch?.[1]) {
     const text = cleanPreviewText(stripTags(spanPreheaderMatch[1]));
     if (text.length > 0) return truncate(text, 100);
   }
 
-  const divPreheaderMatch = html.match(
-    /<div[^>]*class="[^"]*preheader[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
-  );
+  const divPreheaderMatch = html.match(/<div[^>]*class="[^"]*preheader[^"]*"[^>]*>([\s\S]*?)<\/div>/i);
   if (divPreheaderMatch?.[1]) {
     const text = cleanPreviewText(stripTags(divPreheaderMatch[1]));
     if (text.length > 0) return truncate(text, 100);

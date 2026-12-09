@@ -53,9 +53,7 @@ describe("Queue simulation behavior in test environment", () => {
       .bind("d1-q-sub", "d1-q@example.com", "hash-d1-q")
       .run();
 
-    const row = await env.DB.prepare("SELECT id FROM subscribers WHERE id = ?")
-      .bind("d1-q-sub")
-      .first();
+    const row = await env.DB.prepare("SELECT id FROM subscribers WHERE id = ?").bind("d1-q-sub").first();
     expect(row).not.toBeNull();
 
     await env.NEWSLETTER_QUEUE.sendBatch([
@@ -70,9 +68,7 @@ describe("Queue simulation behavior in test environment", () => {
       },
     ]);
 
-    const delivery = await env.DB.prepare(
-      "SELECT id FROM newsletter_deliveries WHERE issue_slug = ?",
-    )
+    const delivery = await env.DB.prepare("SELECT id FROM newsletter_deliveries WHERE issue_slug = ?")
       .bind("d1-q")
       .first();
     expect(delivery).toBeNull();

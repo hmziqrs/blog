@@ -71,11 +71,7 @@ export function SharePost({ title, url }: SharePostProps) {
             <Ionicons name={item.icon} size={18} color={foreground} style={{ opacity: 0.52 }} />
           </Pressable>
         ))}
-        <Pressable
-          onPress={() => void handleCopy()}
-          className="p-1.5 active:opacity-60"
-          accessibilityLabel="Copy link"
-        >
+        <Pressable onPress={() => void handleCopy()} className="p-1.5 active:opacity-60" accessibilityLabel="Copy link">
           <Ionicons name="copy-outline" size={18} color={foreground} style={{ opacity: 0.52 }} />
         </Pressable>
         {copied && <Text className="ml-1 font-mono text-xs text-faint">Copied!</Text>}

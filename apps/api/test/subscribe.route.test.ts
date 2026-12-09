@@ -38,13 +38,9 @@ afterEach(async () => {
   globalThis.fetch = originalFetch;
   env.TURNSTILE_SECRET_KEY = originalTurnstileSecret;
   env.ENVIRONMENT = originalEnvironment;
-  await env.DB.prepare("DELETE FROM subscribers WHERE email LIKE ?")
-    .bind("test-%@example.com")
-    .run();
+  await env.DB.prepare("DELETE FROM subscribers WHERE email LIKE ?").bind("test-%@example.com").run();
   await env.DB.prepare("DELETE FROM subscribers WHERE email = ?").bind("testuser@gmail.com").run();
-  await env.DB.prepare("DELETE FROM subscribers WHERE email = ?")
-    .bind("testblacklisted@gmail.com")
-    .run();
+  await env.DB.prepare("DELETE FROM subscribers WHERE email = ?").bind("testblacklisted@gmail.com").run();
   await env.DB.prepare("DELETE FROM blacklist").run();
   const kvKeys = [
     "rl:sub:ip:1.2.3.4",
@@ -367,9 +363,7 @@ describe("POST /api/newsletter/subscribe", () => {
     const body = await res.json<{ message: string }>();
     expect(body.message).toBe("Subscribed");
 
-    const row = await env.DB.prepare(
-      "SELECT status, unsubscribed_at FROM subscribers WHERE email = ?",
-    )
+    const row = await env.DB.prepare("SELECT status, unsubscribed_at FROM subscribers WHERE email = ?")
       .bind("test-resub@example.com")
       .first<{ status: string; unsubscribed_at: string | null }>();
     expect(row?.status).toBe("active");

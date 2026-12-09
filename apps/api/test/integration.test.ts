@@ -91,9 +91,7 @@ describe("Newsletter end-to-end", () => {
   });
 
   it("send endpoint does not enqueue duplicate for already-sent issue", async () => {
-    await env.DB.prepare("INSERT INTO newsletter_sent (issue_slug) VALUES (?)")
-      .bind("dup-post")
-      .run();
+    await env.DB.prepare("INSERT INTO newsletter_sent (issue_slug) VALUES (?)").bind("dup-post").run();
 
     const batchCalls: NewsletterQueueMessage[][] = [];
     const originalSendBatch = Reflect.get(env.NEWSLETTER_QUEUE, "sendBatch");

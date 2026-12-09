@@ -4,14 +4,7 @@ import { renderSiteCard } from "../utils/og-card";
 
 export const GET: APIRoute = () =>
   new Response(
-    new Uint8Array(
-      renderSiteCard(
-        "og",
-        siteConfig.blog.homeTitle,
-        siteConfig.blog.homeDescription,
-        siteConfig.name,
-      ),
-    ),
+    new Uint8Array(renderSiteCard("og", siteConfig.blog.homeTitle, siteConfig.blog.homeDescription, siteConfig.name)),
     {
       headers: { "Content-Type": "image/png" },
     },

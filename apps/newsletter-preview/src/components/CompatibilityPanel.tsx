@@ -40,15 +40,10 @@ export function CompatibilityPanel({ report, clientName }: CompatibilityPanelPro
 
       {report.issues.length > 0 && (
         <div className="space-y-2">
-          <h4 className="text-xs font-medium text-text-secondary uppercase tracking-wider">
-            CSS Issues
-          </h4>
+          <h4 className="text-xs font-medium text-text-secondary uppercase tracking-wider">CSS Issues</h4>
           <div className="max-h-60 overflow-y-auto space-y-1.5">
             {report.issues.map((issue, idx) => (
-              <div
-                key={idx}
-                className="bg-bg-primary rounded-md p-2.5 border border-border/50 text-xs"
-              >
+              <div key={idx} className="bg-bg-primary rounded-md p-2.5 border border-border/50 text-xs">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="font-mono font-medium text-danger">{issue.property}</span>
                   <span className="text-text-muted">× {issue.occurrences}</span>

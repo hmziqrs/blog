@@ -37,21 +37,11 @@ describe("Complete end-to-end newsletter flow", () => {
     globalThis.fetch = originalFetch;
     env.TURNSTILE_SECRET_KEY = originalTurnstile;
     env.ENVIRONMENT = originalEnvironment;
-    await env.DB.prepare("DELETE FROM newsletter_deliveries WHERE issue_slug = ?")
-      .bind("e2e-flow-post")
-      .run();
-    await env.DB.prepare("DELETE FROM newsletter_deliveries WHERE issue_slug = ?")
-      .bind("unsub-test-post")
-      .run();
-    await env.DB.prepare("DELETE FROM newsletter_sent WHERE issue_slug = ?")
-      .bind("e2e-flow-post")
-      .run();
-    await env.DB.prepare("DELETE FROM newsletter_sent WHERE issue_slug = ?")
-      .bind("unsub-test-post")
-      .run();
-    await env.DB.prepare("DELETE FROM subscribers WHERE email = ?")
-      .bind("e2e-new@example.com")
-      .run();
+    await env.DB.prepare("DELETE FROM newsletter_deliveries WHERE issue_slug = ?").bind("e2e-flow-post").run();
+    await env.DB.prepare("DELETE FROM newsletter_deliveries WHERE issue_slug = ?").bind("unsub-test-post").run();
+    await env.DB.prepare("DELETE FROM newsletter_sent WHERE issue_slug = ?").bind("e2e-flow-post").run();
+    await env.DB.prepare("DELETE FROM newsletter_sent WHERE issue_slug = ?").bind("unsub-test-post").run();
+    await env.DB.prepare("DELETE FROM subscribers WHERE email = ?").bind("e2e-new@example.com").run();
     await env.DB.prepare("DELETE FROM subscribers WHERE email LIKE 'e2e-%@example.com'").run();
     const subRlIps = ["99.99.99.99", "100.100.100.100", "192.168.1.1", "88.88.88.88"];
     for (const ip of subRlIps) {
@@ -85,9 +75,7 @@ describe("Complete end-to-end newsletter flow", () => {
     const subscribeBody = await subscribeRes.json<{ message: string }>();
     expect(subscribeBody.message).toBe("Subscribed");
 
-    const subscriber = await env.DB.prepare(
-      "SELECT id, email FROM subscribers WHERE email = ? AND status = 'active'",
-    )
+    const subscriber = await env.DB.prepare("SELECT id, email FROM subscribers WHERE email = ? AND status = 'active'")
       .bind("e2e-new@example.com")
       .first<{ id: string; email: string }>();
     expect(subscriber).not.toBeNull();
@@ -251,9 +239,7 @@ describe("Complete end-to-end newsletter flow", () => {
       expect(forUnsubUser.length).toBe(0);
     } finally {
       env.NEWSLETTER_QUEUE.sendBatch = originalSendBatch;
-      await env.DB.prepare("DELETE FROM newsletter_sent WHERE issue_slug = ?")
-        .bind("unsub-test-post")
-        .run();
+      await env.DB.prepare("DELETE FROM newsletter_sent WHERE issue_slug = ?").bind("unsub-test-post").run();
     }
   });
 

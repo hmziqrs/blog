@@ -12,9 +12,7 @@ export interface CoverImage {
 const contentRoot = resolveContentRoot();
 const manifestPath = path.resolve(contentRoot, "media-manifest.json");
 
-export const mediaManifest: Record<string, { width: number; height: number }> = fs.existsSync(
-  manifestPath,
-)
+export const mediaManifest: Record<string, { width: number; height: number }> = fs.existsSync(manifestPath)
   ? JSON.parse(fs.readFileSync(manifestPath, "utf-8"))
   : {};
 

@@ -251,9 +251,7 @@ describe("POST /api/newsletter/send", () => {
   });
 
   it("returns 'Already sent' when issue was already sent", async () => {
-    await env.DB.prepare("INSERT INTO newsletter_sent (issue_slug) VALUES (?)")
-      .bind("already-sent-post")
-      .run();
+    await env.DB.prepare("INSERT INTO newsletter_sent (issue_slug) VALUES (?)").bind("already-sent-post").run();
 
     const res = await app.fetch(
       req("/api/newsletter/send", {
@@ -387,12 +385,8 @@ describe("POST /api/newsletter/send", () => {
   });
 
   it("prevents duplicate enqueue from concurrent send requests", async () => {
-    await env.DB.prepare("DELETE FROM newsletter_sent WHERE issue_slug = ?")
-      .bind("concurrent-post")
-      .run();
-    await env.DB.prepare("DELETE FROM newsletter_deliveries WHERE issue_slug = ?")
-      .bind("concurrent-post")
-      .run();
+    await env.DB.prepare("DELETE FROM newsletter_sent WHERE issue_slug = ?").bind("concurrent-post").run();
+    await env.DB.prepare("DELETE FROM newsletter_deliveries WHERE issue_slug = ?").bind("concurrent-post").run();
 
     const batchCalls: NewsletterQueueMessage[][] = [];
     const originalSendBatch = Reflect.get(env.NEWSLETTER_QUEUE, "sendBatch");
@@ -442,9 +436,7 @@ describe("POST /api/newsletter/send", () => {
       expect(enqueued.length).toBe(1);
       expect(alreadySent.length).toBe(1);
 
-      const count = await env.DB.prepare(
-        "SELECT COUNT(*) as c FROM newsletter_sent WHERE issue_slug = ?",
-      )
+      const count = await env.DB.prepare("SELECT COUNT(*) as c FROM newsletter_sent WHERE issue_slug = ?")
         .bind("concurrent-post")
         .first<{ c: number }>();
       expect(count?.c).toBe(1);
@@ -455,9 +447,7 @@ describe("POST /api/newsletter/send", () => {
 
   it("does not enqueue unsubscribed subscribers", async () => {
     await env.DB.prepare("DELETE FROM subscribers").run();
-    await env.DB.prepare("DELETE FROM newsletter_sent WHERE issue_slug = ?")
-      .bind("unsub-filter-post")
-      .run();
+    await env.DB.prepare("DELETE FROM newsletter_sent WHERE issue_slug = ?").bind("unsub-filter-post").run();
 
     await env.DB.prepare(
       "INSERT INTO subscribers (id, email, status, unsubscribe_token_hash) VALUES (?, ?, 'active', ?)",
@@ -560,9 +550,7 @@ describe("POST /api/newsletter/send", () => {
         expect(batchCalls[1]?.length).toBe(7);
       } finally {
         env.NEWSLETTER_QUEUE.sendBatch = originalSendBatch;
-        await env.DB.prepare(
-          "DELETE FROM subscribers WHERE email LIKE 'chunk-%@example.com'",
-        ).run();
+        await env.DB.prepare("DELETE FROM subscribers WHERE email LIKE 'chunk-%@example.com'").run();
       }
     });
   });
@@ -615,9 +603,7 @@ describe("POST /api/newsletter/send", () => {
   });
 
   it("allows re-sending an already-sent issue when force: true", async () => {
-    await env.DB.prepare("INSERT INTO newsletter_sent (issue_slug) VALUES (?)")
-      .bind("force-post")
-      .run();
+    await env.DB.prepare("INSERT INTO newsletter_sent (issue_slug) VALUES (?)").bind("force-post").run();
 
     const batchCalls: NewsletterQueueMessage[][] = [];
     const originalSendBatch = Reflect.get(env.NEWSLETTER_QUEUE, "sendBatch");

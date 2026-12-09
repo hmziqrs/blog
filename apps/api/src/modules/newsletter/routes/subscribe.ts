@@ -21,11 +21,7 @@ function isJsonRequest(header: string | undefined): boolean {
   return ((header ?? "").split(";").at(0) ?? "").trim() === "application/json";
 }
 
-async function verifyTurnstile(
-  secret: string,
-  token: string,
-  remoteIp: string,
-): Promise<TurnstileResult> {
+async function verifyTurnstile(secret: string, token: string, remoteIp: string): Promise<TurnstileResult> {
   const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -61,9 +57,7 @@ async function prepareRequest(c: SubscribeContext): Promise<PreparedRequest | Re
 }
 
 async function storeSubscriber(c: SubscribeContext, email: string): Promise<Response> {
-  const blacklisted = await c.env.DB.prepare("SELECT 1 FROM blacklist WHERE email = ?")
-    .bind(email)
-    .first();
+  const blacklisted = await c.env.DB.prepare("SELECT 1 FROM blacklist WHERE email = ?").bind(email).first();
   if (blacklisted) return c.json({ message: "Subscribed" }, 201);
 
   const existing = await c.env.DB.prepare("SELECT id, status FROM subscribers WHERE email = ?")
@@ -72,9 +66,7 @@ async function storeSubscriber(c: SubscribeContext, email: string): Promise<Resp
   if (existing?.status === "active") return c.json({ message: "Subscribed" }, 201);
 
   if (existing) {
-    await c.env.DB.prepare(
-      "UPDATE subscribers SET status = 'active', unsubscribed_at = NULL WHERE id = ?",
-    )
+    await c.env.DB.prepare("UPDATE subscribers SET status = 'active', unsubscribed_at = NULL WHERE id = ?")
       .bind(existing.id)
       .run();
     return c.json({ message: "Subscribed" }, 201);
@@ -112,10 +104,7 @@ app.post("/", async (c) => {
 
     const turnstile = await verifyTurnstile(prepared.turnstileSecret, validated.token, clientIp);
     if (turnstile !== "ok") {
-      return c.json(
-        { error: "CAPTCHA verification failed" },
-        turnstile === "unreachable" ? 502 : 400,
-      );
+      return c.json({ error: "CAPTCHA verification failed" }, turnstile === "unreachable" ? 502 : 400);
     }
 
     const email = normalizeEmail(validated.email);

@@ -25,9 +25,7 @@ async function processUnsubscribe(
   }
 
   await db
-    .prepare(
-      "UPDATE subscribers SET status='unsubscribed', unsubscribed_at=datetime('now') WHERE id = ?",
-    )
+    .prepare("UPDATE subscribers SET status='unsubscribed', unsubscribed_at=datetime('now') WHERE id = ?")
     .bind(subscriber.id)
     .run();
 
@@ -55,10 +53,7 @@ app.get("/", async (c) => {
     }
 
     const result = await processUnsubscribe(c.env.DB, token);
-    return c.json(
-      "error" in result ? { error: result.error } : { message: result.message },
-      result.status,
-    );
+    return c.json("error" in result ? { error: result.error } : { message: result.message }, result.status);
   } catch (error) {
     console.error("Unsubscribe GET error:", error instanceof Error ? error.message : "unknown");
     return c.json({ error: "Internal server error" }, 500);
@@ -95,10 +90,7 @@ app.post("/", async (c) => {
 
     const validated = unsubscribeSchema.parse(body);
     const result = await processUnsubscribe(c.env.DB, validated.token);
-    return c.json(
-      "error" in result ? { error: result.error } : { message: result.message },
-      result.status,
-    );
+    return c.json("error" in result ? { error: result.error } : { message: result.message }, result.status);
   } catch (error) {
     if (error instanceof z.ZodError) {
       return c.json({ error: error.issues[0]?.message ?? "Validation error" }, 400);

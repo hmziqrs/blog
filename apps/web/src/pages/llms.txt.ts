@@ -45,9 +45,7 @@ export const GET: APIRoute = async () => {
   const newsletters = await getCollection("newsletters");
 
   const sortedPosts = posts.toSorted((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-  const sortedNewsletters = newsletters.toSorted(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-  );
+  const sortedNewsletters = newsletters.toSorted((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
   const lines = [
     `# ${siteConfig.name}`,
@@ -64,8 +62,7 @@ export const GET: APIRoute = async () => {
     "## Pages",
     "",
     ...optionalPages().map(
-      (page) =>
-        `- [${page.title}](${toAbsoluteUrl(siteConfig.publicSiteUrl, page.href)}): ${page.description}`,
+      (page) => `- [${page.title}](${toAbsoluteUrl(siteConfig.publicSiteUrl, page.href)}): ${page.description}`,
     ),
     `- [Newsletter](${toAbsoluteUrl(siteConfig.publicSiteUrl, "/newsletter")}): Subscribe for updates when new posts are published.`,
     `- [Tags](${toAbsoluteUrl(siteConfig.publicSiteUrl, routes.tags)}): Browse posts by tag.`,

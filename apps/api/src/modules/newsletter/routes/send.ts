@@ -89,9 +89,7 @@ app.post("/", async (c) => {
     const body = sendSchema.parse(rawBody);
 
     if (body.force) {
-      await c.env.DB.prepare("DELETE FROM newsletter_sent WHERE issue_slug = ?")
-        .bind(body.slug)
-        .run();
+      await c.env.DB.prepare("DELETE FROM newsletter_sent WHERE issue_slug = ?").bind(body.slug).run();
     }
 
     const insertResult = await c.env.DB.prepare(

@@ -9,9 +9,6 @@ export const getStaticPaths = (async () =>
   }))) satisfies GetStaticPaths;
 
 export const GET: APIRoute<{ card: PageCard }> = ({ props }) =>
-  new Response(
-    new Uint8Array(renderPageCard(props.card.heading, props.card.lede, props.card.path)),
-    {
-      headers: { "Content-Type": "image/png" },
-    },
-  );
+  new Response(new Uint8Array(renderPageCard(props.card.heading, props.card.lede, props.card.path)), {
+    headers: { "Content-Type": "image/png" },
+  });

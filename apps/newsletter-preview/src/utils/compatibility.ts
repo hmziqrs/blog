@@ -61,11 +61,7 @@ class IssueTracker {
 const STYLE_BLOCK = /<style([^>]*)>([\s\S]*?)<\/style>/gi;
 const INLINE_STYLE = /style\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
 
-function findRestriction(
-  config: ClientConfig,
-  property: string,
-  value: string,
-): CssRestriction | undefined {
+function findRestriction(config: ClientConfig, property: string, value: string): CssRestriction | undefined {
   return config.cssRestrictions.find((restriction) => isRestricted(property, value, restriction));
 }
 
@@ -100,8 +96,7 @@ export function analyzeCompatibility(html: string, config: ClientConfig): Compat
   const tracker = new IssueTracker();
 
   const hasExternalStylesheets =
-    config.stripExternalStylesheets === true &&
-    /<link[^>]+rel\s*=\s*["']stylesheet["'][^>]*\/?>/i.test(html);
+    config.stripExternalStylesheets === true && /<link[^>]+rel\s*=\s*["']stylesheet["'][^>]*\/?>/i.test(html);
   const hasAtImport = config.stripAtImport === true && hasAtImportRule(html);
 
   scanStyleBlocks(html, config, tracker);

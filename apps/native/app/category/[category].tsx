@@ -10,9 +10,7 @@ import { ErrorState, LoadingState } from "@/components/screen-state";
 import { getCategories, getCategoryPosts } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
 
-function sortedCategoryNames(
-  data: Awaited<ReturnType<typeof getCategories>> | null | undefined,
-): string[] {
+function sortedCategoryNames(data: Awaited<ReturnType<typeof getCategories>> | null | undefined): string[] {
   return (data?.categories.map((c) => c.category) ?? []).toSorted((a, b) => a.localeCompare(b));
 }
 
@@ -23,12 +21,7 @@ type CategoryHeaderProps = {
   hasCategories: boolean;
 };
 
-function CategoryHeader({
-  category,
-  categoryNames,
-  categoriesError,
-  hasCategories,
-}: CategoryHeaderProps) {
+function CategoryHeader({ category, categoryNames, categoriesError, hasCategories }: CategoryHeaderProps) {
   return (
     <View className="gap-4 pb-2 pt-4">
       <PageHeader title={category} description={`Posts in "${category}" category`} />
@@ -101,12 +94,7 @@ export default function CategoryPostsScreen() {
         data={posts}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <PostCard post={item} />}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing || categories.refreshing}
-            onRefresh={handleRefresh}
-          />
-        }
+        refreshControl={<RefreshControl refreshing={refreshing || categories.refreshing} onRefresh={handleRefresh} />}
         ListHeaderComponent={
           <CategoryHeader
             category={decodedCategory}

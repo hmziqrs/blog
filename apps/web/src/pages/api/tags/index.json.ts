@@ -21,9 +21,7 @@ export const GET: APIRoute = async () => {
     }
   }
 
-  const tags = [...tagMap.entries()]
-    .toSorted((a, b) => b[1] - a[1])
-    .map(([tag, count]) => ({ tag, count }));
+  const tags = [...tagMap.entries()].toSorted((a, b) => b[1] - a[1]).map(([tag, count]) => ({ tag, count }));
 
   return new Response(JSON.stringify({ tags }), {
     headers: { "Content-Type": "application/json" },

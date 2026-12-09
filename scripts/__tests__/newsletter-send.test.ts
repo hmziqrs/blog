@@ -24,18 +24,14 @@ function withTempIssue(filename: string, content: string, fn: (dir: string) => v
 
 describe("parseNewsletterIssue", () => {
   test("parses title, subject, and date from frontmatter", () => {
-    withTempIssue(
-      "test-issue.md",
-      `---\ntitle: "Test Issue"\ndate: "2026-05-02"\n---\n\nHello world.`,
-      (dir) => {
-        const issue = parsed("test-issue", dir);
-        expect(issue).not.toBeNull();
-        expect(issue.slug).toBe("test-issue");
-        expect(issue.title).toBe("Test Issue");
-        expect(issue.subject).toBe("Test Issue");
-        expect(issue.date.getUTCFullYear()).toBe(2026);
-      },
-    );
+    withTempIssue("test-issue.md", `---\ntitle: "Test Issue"\ndate: "2026-05-02"\n---\n\nHello world.`, (dir) => {
+      const issue = parsed("test-issue", dir);
+      expect(issue).not.toBeNull();
+      expect(issue.slug).toBe("test-issue");
+      expect(issue.title).toBe("Test Issue");
+      expect(issue.subject).toBe("Test Issue");
+      expect(issue.date.getUTCFullYear()).toBe(2026);
+    });
   });
 
   test("uses custom subject when provided", () => {
@@ -51,14 +47,10 @@ describe("parseNewsletterIssue", () => {
   });
 
   test("defaults subject to title when missing", () => {
-    withTempIssue(
-      "no-subject.md",
-      `---\ntitle: "My Issue"\ndate: "2026-05-02"\n---\n\nBody.`,
-      (dir) => {
-        const issue = parsed("no-subject", dir);
-        expect(issue.subject).toBe("My Issue");
-      },
-    );
+    withTempIssue("no-subject.md", `---\ntitle: "My Issue"\ndate: "2026-05-02"\n---\n\nBody.`, (dir) => {
+      const issue = parsed("no-subject", dir);
+      expect(issue.subject).toBe("My Issue");
+    });
   });
 
   test("returns null for missing file", () => {
@@ -77,15 +69,11 @@ describe("parseNewsletterIssue", () => {
   });
 
   test("renders markdown body to HTML", () => {
-    withTempIssue(
-      "md-body.md",
-      `---\ntitle: "Test"\ndate: "2026-05-02"\n---\n\n**Bold** and *italic*.`,
-      (dir) => {
-        const issue = parsed("md-body", dir);
-        expect(issue.htmlBody).toContain("<strong>Bold</strong>");
-        expect(issue.htmlBody).toContain("<em>italic</em>");
-      },
-    );
+    withTempIssue("md-body.md", `---\ntitle: "Test"\ndate: "2026-05-02"\n---\n\n**Bold** and *italic*.`, (dir) => {
+      const issue = parsed("md-body", dir);
+      expect(issue.htmlBody).toContain("<strong>Bold</strong>");
+      expect(issue.htmlBody).toContain("<em>italic</em>");
+    });
   });
 
   test("parses posts list and appends featured posts section with absolute URLs", () => {
@@ -114,11 +102,7 @@ describe("parseNewsletterIssue", () => {
       "custom-site-url.md",
       `---\ntitle: "Digest"\ndate: "2026-05-02"\nposts:\n  - "hello-world"\n---\n\nBody.`,
       (dir) => {
-        const issue = parseNewsletterIssue(
-          "custom-site-url",
-          dir,
-          "https://staging.example.com///",
-        );
+        const issue = parseNewsletterIssue("custom-site-url", dir, "https://staging.example.com///");
         expect(issue?.htmlBody).toContain('href="https://staging.example.com/posts/hello-world"');
       },
     );
@@ -143,15 +127,11 @@ describe("parseNewsletterIssue", () => {
   });
 
   test("defaults posts to empty array when missing", () => {
-    withTempIssue(
-      "no-posts.md",
-      `---\ntitle: "Test"\ndate: "2026-05-02"\n---\n\nJust text.`,
-      (dir) => {
-        const issue = parsed("no-posts", dir);
-        expect(issue.posts).toEqual([]);
-        expect(issue.htmlBody).not.toContain("Featured Posts");
-      },
-    );
+    withTempIssue("no-posts.md", `---\ntitle: "Test"\ndate: "2026-05-02"\n---\n\nJust text.`, (dir) => {
+      const issue = parsed("no-posts", dir);
+      expect(issue.posts).toEqual([]);
+      expect(issue.htmlBody).not.toContain("Featured Posts");
+    });
   });
 });
 
@@ -163,14 +143,8 @@ describe("listNewsletterIssues", () => {
 
   test("scans directory and returns parsed issues sorted by date", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "blog-nl-test-"));
-    fs.writeFileSync(
-      path.join(dir, "later.md"),
-      `---\ntitle: "Later"\ndate: "2026-06-01"\n---\n\nBody.`,
-    );
-    fs.writeFileSync(
-      path.join(dir, "earlier.md"),
-      `---\ntitle: "Earlier"\ndate: "2026-05-01"\n---\n\nBody.`,
-    );
+    fs.writeFileSync(path.join(dir, "later.md"), `---\ntitle: "Later"\ndate: "2026-06-01"\n---\n\nBody.`);
+    fs.writeFileSync(path.join(dir, "earlier.md"), `---\ntitle: "Earlier"\ndate: "2026-05-01"\n---\n\nBody.`);
     try {
       const issues = listNewsletterIssues(dir);
       expect(issues).toHaveLength(2);
@@ -183,10 +157,7 @@ describe("listNewsletterIssues", () => {
 
   test("skips files that fail to parse", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "blog-nl-test-"));
-    fs.writeFileSync(
-      path.join(dir, "good.md"),
-      `---\ntitle: "Good"\ndate: "2026-05-01"\n---\n\nBody.`,
-    );
+    fs.writeFileSync(path.join(dir, "good.md"), `---\ntitle: "Good"\ndate: "2026-05-01"\n---\n\nBody.`);
     fs.writeFileSync(path.join(dir, "bad.md"), "No frontmatter.");
     try {
       const issues = listNewsletterIssues(dir);

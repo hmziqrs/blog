@@ -6,11 +6,7 @@ export interface RateLimitResult {
   retryAfterSec?: number;
 }
 
-async function checkAndRecord(
-  kv: KVNamespace,
-  key: string,
-  limit: number,
-): Promise<RateLimitResult> {
+async function checkAndRecord(kv: KVNamespace, key: string, limit: number): Promise<RateLimitResult> {
   const now = Date.now();
   const raw = await kv.get(key);
 
@@ -41,11 +37,7 @@ async function checkAndRecord(
   return { allowed: true };
 }
 
-export async function checkSubscribeRateLimit(
-  kv: KVNamespace,
-  ip: string,
-  email: string,
-): Promise<RateLimitResult> {
+export async function checkSubscribeRateLimit(kv: KVNamespace, ip: string, email: string): Promise<RateLimitResult> {
   const ipResult = await checkAndRecord(kv, `rl:sub:ip:${ip}`, 2);
   if (!ipResult.allowed) return ipResult;
 

@@ -18,9 +18,7 @@ export const GET: APIRoute = () => {
 
   const socials = siteConfig.author.socials ?? [];
   const twitterHandle = site.handle("x");
-  const emailMethod = siteConfig.pages.contact?.methods.find(
-    (m) => m.label.toLowerCase() === "email",
-  );
+  const emailMethod = siteConfig.pages.contact?.methods.find((m) => m.label.toLowerCase() === "email");
   const bio = siteConfig.pages.about?.description ?? siteConfig.pages.about?.paragraphs[0] ?? null;
 
   return new Response(
@@ -43,11 +41,7 @@ export const GET: APIRoute = () => {
           platform: social.platform,
           url: social.url,
         })),
-        sameAs: [
-          siteConfig.copyrightSiteURL,
-          siteConfig.siteUrl,
-          ...socials.map((social) => social.url),
-        ],
+        sameAs: [siteConfig.copyrightSiteURL, siteConfig.siteUrl, ...socials.map((social) => social.url)],
       },
     }),
     { headers: { "Content-Type": "application/json" } },

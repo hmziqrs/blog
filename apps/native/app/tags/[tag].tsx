@@ -12,10 +12,7 @@ import { useApi } from "@/lib/hooks";
 export default function TagPostsScreen() {
   const { tag } = useLocalSearchParams<{ tag: string }>();
   const decodedTag = decodeURIComponent(tag ?? "");
-  const { data, loading, refreshing, error, refetch } = useApi(
-    () => getTagPosts(decodedTag),
-    [decodedTag],
-  );
+  const { data, loading, refreshing, error, refetch } = useApi(() => getTagPosts(decodedTag), [decodedTag]);
   const insets = useSafeAreaInsets();
 
   if (loading && !data) {
@@ -50,9 +47,7 @@ export default function TagPostsScreen() {
         }
         ListEmptyComponent={
           <View className="px-4">
-            <Text className="text-sm text-base-content/40">
-              No posts found with tag "{decodedTag}".
-            </Text>
+            <Text className="text-sm text-base-content/40">No posts found with tag "{decodedTag}".</Text>
           </View>
         }
         contentContainerStyle={{

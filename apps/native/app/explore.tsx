@@ -61,8 +61,7 @@ function ExploreSection<T>({
   emptyLabel,
   renderItem,
 }: ExploreSectionProps<T>) {
-  const description =
-    items.length > 0 ? `${countLabel(items.length, nounOne, nounMany)} ${tail}` : undefined;
+  const description = items.length > 0 ? `${countLabel(items.length, nounOne, nounMany)} ${tail}` : undefined;
   return (
     <View>
       <PageHeader title={title} description={description} />
@@ -140,9 +139,7 @@ export default function ExploreScreen() {
             error={categories.error ?? undefined}
             loadingLabel="Loading categories..."
             emptyLabel="No categories yet."
-            renderItem={(c) => (
-              <CategoryBadge key={c.category} category={c.category} count={c.count} size="lg" />
-            )}
+            renderItem={(c) => <CategoryBadge key={c.category} category={c.category} count={c.count} size="lg" />}
           />
 
           <View style={{ height: 40 }} />

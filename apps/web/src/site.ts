@@ -16,8 +16,7 @@ import { siteConfig } from "../../../site.config.ts";
 const apiBase = import.meta.env?.PUBLIC_API_BASE ?? process.env.PUBLIC_API_BASE ?? "";
 
 /** Categories are stored lowercase; pages show them capitalised. */
-export const categoryLabel = (category: string) =>
-  category.charAt(0).toUpperCase() + category.slice(1);
+export const categoryLabel = (category: string) => category.charAt(0).toUpperCase() + category.slice(1);
 
 const socialHref = (platform: SocialPlatform) =>
   siteConfig.author.socials?.find((s) => platformOf(s.platform) === platform)?.url ?? "";

@@ -8,10 +8,7 @@ type Renderer = typeof import("./src/utils/og-card");
 type Template = typeof import("@hmziq/brand-core/social/signed");
 
 async function load<T>(server: ViteDevServer, file: string): Promise<T> {
-  const envs = server.environments as Record<
-    string,
-    { runner?: { import: (id: string) => Promise<unknown> } }
-  >;
+  const envs = server.environments as Record<string, { runner?: { import: (id: string) => Promise<unknown> } }>;
   for (const name of ["ssr", "prerender", "astro"]) {
     const runner = envs[name]?.runner;
     if (runner) return (await runner.import(file)) as T;
@@ -46,12 +43,7 @@ export function ogMaker(): Plugin {
           );
           const file = cover ? coverFile(`./media/${path.basename(cover)}`, dir) : undefined;
           const pad = q.has("pad") ? Number(q.get("pad")) : undefined;
-          const png = renderPostCard(
-            q.get("title") ?? "",
-            q.get("date") ?? "",
-            file && { ...file, look },
-            pad,
-          );
+          const png = renderPostCard(q.get("title") ?? "", q.get("date") ?? "", file && { ...file, look }, pad);
           res.setHeader("Content-Type", "image/png");
           res.setHeader("Cache-Control", "no-store");
           res.end(png);

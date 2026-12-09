@@ -20,10 +20,7 @@ export function getRelatedPosts(
     .filter(({ score }) => score > 0);
 
   return scored
-    .toSorted(
-      (a, b) =>
-        b.score - a.score || new Date(b.post.date).getTime() - new Date(a.post.date).getTime(),
-    )
+    .toSorted((a, b) => b.score - a.score || new Date(b.post.date).getTime() - new Date(a.post.date).getTime())
     .slice(0, limit)
     .map(({ post }) => post);
 }

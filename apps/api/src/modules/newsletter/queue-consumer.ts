@@ -6,11 +6,7 @@ import { deriveUnsubscribeToken } from "../../lib/tokens";
 
 const MAX_RETRIES = 5;
 
-function generateHTML(
-  message: NewsletterMessage,
-  unsubscribeToken: string,
-  siteUrl: string,
-): string {
+function generateHTML(message: NewsletterMessage, unsubscribeToken: string, siteUrl: string): string {
   const unsubscribeUrl = `${siteUrl}/newsletter/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
 
   return `<!DOCTYPE html>
@@ -31,15 +27,10 @@ function generateHTML(
 </html>`;
 }
 
-export async function handleQueueBatch(
-  batch: MessageBatch<NewsletterMessage>,
-  env: Bindings,
-): Promise<void> {
+export async function handleQueueBatch(batch: MessageBatch<NewsletterMessage>, env: Bindings): Promise<void> {
   for (const msg of batch.messages) {
     try {
-      const sub = await env.DB.prepare(
-        "SELECT id FROM subscribers WHERE id = ? AND status = 'active'",
-      )
+      const sub = await env.DB.prepare("SELECT id FROM subscribers WHERE id = ? AND status = 'active'")
         .bind(msg.body.subscriberId)
         .first<{ id: string }>();
 

@@ -57,10 +57,7 @@ export default function AboutScreen() {
               <Text className="mb-4 text-xl font-semibold text-foreground">Focus Areas</Text>
               <View className="gap-4">
                 {config.focusAreas.map((area) => (
-                  <View
-                    key={area.title}
-                    className="rounded-2xl border border-base-content/8 bg-base-200/50 p-5"
-                  >
+                  <View key={area.title} className="rounded-2xl border border-base-content/8 bg-base-200/50 p-5">
                     <Text className="font-medium text-foreground">{area.title}</Text>
                     <Text className="mt-1.5 text-sm leading-relaxed text-soft">{area.body}</Text>
                   </View>
@@ -87,10 +84,7 @@ export default function AboutScreen() {
           )}
 
           <View className="mt-6 flex-row flex-wrap gap-2">
-            <ButtonLink
-              onPress={() => router.push("/explore")}
-              className="font-mono uppercase tracking-[0.14em]"
-            >
+            <ButtonLink onPress={() => router.push("/explore")} className="font-mono uppercase tracking-[0.14em]">
               Tags
             </ButtonLink>
             <ButtonLink

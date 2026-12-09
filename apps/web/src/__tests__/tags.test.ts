@@ -6,10 +6,7 @@ function extractUniqueTags(posts: { data: { tags: string[] } }[]): string[] {
 
 describe("Tag Extraction", () => {
   test("extracts unique sorted tags", () => {
-    const posts = [
-      { data: { tags: ["typescript", "tooling"] } },
-      { data: { tags: ["typescript", "testing"] } },
-    ];
+    const posts = [{ data: { tags: ["typescript", "tooling"] } }, { data: { tags: ["typescript", "testing"] } }];
     expect(extractUniqueTags(posts)).toEqual(["testing", "tooling", "typescript"]);
   });
 

@@ -27,9 +27,7 @@ export function RelatedPosts({ posts }: RelatedPostsProps) {
             className="flex-row items-center gap-3 rounded-xl bg-base-200/40 px-3.5 py-3 active:bg-base-200/70"
           >
             <View className="flex-1 gap-1">
-              <Text className="text-[0.88rem] font-semibold leading-snug text-foreground">
-                {post.title}
-              </Text>
+              <Text className="text-[0.88rem] font-semibold leading-snug text-foreground">{post.title}</Text>
               <View className="flex-row items-center gap-2">
                 <CategoryBadge category={post.category} />
                 <Text className="text-[0.6rem] font-mono text-dim">{formatDate(post.date)}</Text>

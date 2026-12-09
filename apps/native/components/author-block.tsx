@@ -43,9 +43,7 @@ export function AuthorBlock() {
               }
             }}
           >
-            <Text className="text-sm font-semibold text-foreground active:text-primary">
-              {SITE.author.name}
-            </Text>
+            <Text className="text-sm font-semibold text-foreground active:text-primary">{SITE.author.name}</Text>
           </Pressable>
         </View>
       </View>

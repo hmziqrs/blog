@@ -34,14 +34,9 @@ export function PostCard({ post }: PostCardProps) {
       <View className="flex-1 justify-center gap-1">
         <View className="flex-row items-center gap-2">
           <CategoryBadge category={post.category} />
-          <Text className="font-mono text-[0.62rem] tracking-[0.08em] uppercase text-dim">
-            {formatDate(post.date)}
-          </Text>
+          <Text className="font-mono text-[0.62rem] tracking-[0.08em] uppercase text-dim">{formatDate(post.date)}</Text>
         </View>
-        <Text
-          className="text-[0.92rem] font-semibold leading-snug tracking-tight text-foreground"
-          numberOfLines={2}
-        >
+        <Text className="text-[0.92rem] font-semibold leading-snug tracking-tight text-foreground" numberOfLines={2}>
           {post.title}
         </Text>
         {post.description && (

@@ -31,9 +31,7 @@ function normalizeCover(cover: CoverInput): CoverImage | null {
   return normalized;
 }
 
-function normalizePost<T extends { cover: CoverInput }>(
-  post: T,
-): Omit<T, "cover"> & { cover: CoverImage | null } {
+function normalizePost<T extends { cover: CoverInput }>(post: T): Omit<T, "cover"> & { cover: CoverImage | null } {
   return { ...post, cover: normalizeCover(post.cover) };
 }
 
@@ -45,9 +43,7 @@ async function fetchApi<T>(path: string): Promise<T> {
 
 export function getPosts() {
   return fetchApi<PostsResponse>("/api/index.json").then((r) => ({
-    posts: r.posts
-      .map(normalizePost)
-      .toSorted((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+    posts: r.posts.map(normalizePost).toSorted((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
   }));
 }
 
@@ -71,9 +67,10 @@ export function getCategories() {
 }
 
 export function getCategoryPosts(category: string) {
-  return fetchApi<CategoryPostsResponse>(`/api/category/${encodeURIComponent(category)}.json`).then(
-    (r) => ({ category: r.category, posts: r.posts.map(normalizePost) }),
-  );
+  return fetchApi<CategoryPostsResponse>(`/api/category/${encodeURIComponent(category)}.json`).then((r) => ({
+    category: r.category,
+    posts: r.posts.map(normalizePost),
+  }));
 }
 
 export function getPageConfig(page: "about" | "contact" | "privacy" | "terms") {

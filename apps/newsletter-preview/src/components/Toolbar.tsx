@@ -52,9 +52,7 @@ function SegmentedControl<T extends string>({
             key={option.value}
             onClick={() => onChange(option.value)}
             className={`px-3 py-1.5 text-sm rounded-md transition-colors ${
-              value === option.value
-                ? "bg-accent text-white"
-                : "text-text-secondary hover:text-text-primary"
+              value === option.value ? "bg-accent text-white" : "text-text-secondary hover:text-text-primary"
             }`}
           >
             {option.label}
@@ -82,9 +80,7 @@ function IconToggle({
     <button
       onClick={onClick}
       className={`flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg border transition-colors ${
-        active
-          ? activeClass
-          : "bg-bg-tertiary border-border text-text-secondary hover:text-text-primary"
+        active ? activeClass : "bg-bg-tertiary border-border text-text-secondary hover:text-text-primary"
       }`}
     >
       {children}
@@ -126,21 +122,11 @@ export function Toolbar({
 
         <Divider />
 
-        <SegmentedControl
-          label="Client"
-          value={client}
-          options={clientOptions}
-          onChange={onClientChange}
-        />
+        <SegmentedControl label="Client" value={client} options={clientOptions} onChange={onClientChange} />
 
         <Divider />
 
-        <SegmentedControl
-          label="Device"
-          value={deviceType}
-          options={deviceOptions}
-          onChange={onDeviceChange}
-        />
+        <SegmentedControl label="Device" value={deviceType} options={deviceOptions} onChange={onDeviceChange} />
 
         <Divider />
 

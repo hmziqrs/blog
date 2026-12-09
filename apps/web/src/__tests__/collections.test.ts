@@ -35,9 +35,7 @@ describe("Post Schema", () => {
   });
 
   test("rejects missing title", () => {
-    expect(() =>
-      postSchema.parse({ description: "x", date: "2026-01-01", category: "news", tags: [] }),
-    ).toThrow();
+    expect(() => postSchema.parse({ description: "x", date: "2026-01-01", category: "news", tags: [] })).toThrow();
   });
 
   test("accepts arbitrary category labels", () => {

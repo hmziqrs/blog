@@ -50,12 +50,7 @@ function AppHeader({ metadata }: { metadata: EmailMetadata | null }) {
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 bg-accent rounded-lg flex items-center justify-center">
-            <svg
-              className="w-5 h-5 text-white"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
+            <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -80,16 +75,10 @@ function AppHeader({ metadata }: { metadata: EmailMetadata | null }) {
             )}
             <div>
               <span className="text-text-muted">Size:</span>{" "}
-              <span
-                className={`font-medium ${
-                  metadata.fileSize.isWarning ? "text-danger" : "text-text-primary"
-                }`}
-              >
+              <span className={`font-medium ${metadata.fileSize.isWarning ? "text-danger" : "text-text-primary"}`}>
                 {metadata.fileSize.formatted}
               </span>
-              {metadata.fileSize.isWarning && (
-                <span className="text-danger ml-1">(clipped in Gmail)</span>
-              )}
+              {metadata.fileSize.isWarning && <span className="text-danger ml-1">(clipped in Gmail)</span>}
             </div>
           </div>
         )}
@@ -123,12 +112,7 @@ function PreviewArea({
         {!newsletter && (
           <div className="flex items-center justify-center text-text-muted">
             <div className="text-center">
-              <svg
-                className="w-12 h-12 mx-auto mb-4 opacity-50"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
+              <svg className="w-12 h-12 mx-auto mb-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -138,8 +122,7 @@ function PreviewArea({
               </svg>
               <p className="text-lg font-medium">No newsletters found</p>
               <p className="text-sm mt-1">
-                Add markdown files to{" "}
-                <code className="bg-bg-tertiary px-1.5 py-0.5 rounded">content/newsletters/</code>
+                Add markdown files to <code className="bg-bg-tertiary px-1.5 py-0.5 rounded">content/newsletters/</code>
               </p>
             </div>
           </div>
@@ -191,14 +174,7 @@ type SidePanelProps = {
   metadata: EmailMetadata | null;
 };
 
-function SidePanel({
-  newsletters,
-  selectedSlug,
-  onSelect,
-  report,
-  client,
-  metadata,
-}: SidePanelProps) {
+function SidePanel({ newsletters, selectedSlug, onSelect, report, client, metadata }: SidePanelProps) {
   return (
     <div className="w-80 bg-bg-secondary border-l border-border p-4 overflow-y-auto">
       <div className="space-y-4">
@@ -216,9 +192,7 @@ function SidePanel({
                 }`}
               >
                 <div className="font-medium truncate">{newsletter.title}</div>
-                {newsletter.date && (
-                  <div className="text-xs text-text-muted mt-0.5">{newsletter.date}</div>
-                )}
+                {newsletter.date && <div className="text-xs text-text-muted mt-0.5">{newsletter.date}</div>}
               </button>
             ))}
           </div>
@@ -235,13 +209,12 @@ function SidePanel({
 
         <div className="bg-bg-primary border border-border rounded-lg p-4 text-xs text-text-muted space-y-2">
           <p>
-            <strong className="text-text-secondary">Gmail:</strong> Strips positioning, transforms,
-            animations, box-shadow, flex/grid sub-properties, @font-face. Style blocks over 8KB are
-            removed.
+            <strong className="text-text-secondary">Gmail:</strong> Strips positioning, transforms, animations,
+            box-shadow, flex/grid sub-properties, @font-face. Style blocks over 8KB are removed.
           </p>
           <p>
-            <strong className="text-text-secondary">Outlook:</strong> Strips everything Gmail does,
-            plus border-radius, display:flex/grid, background-size, max/min-width, float.
+            <strong className="text-text-secondary">Outlook:</strong> Strips everything Gmail does, plus border-radius,
+            display:flex/grid, background-size, max/min-width, float.
           </p>
         </div>
       </div>
@@ -279,10 +252,7 @@ export function App() {
     if (!selectedNewsletter) return null;
     const config = getClientConfig(client);
     if (!config) return null;
-    return analyzeCompatibility(
-      showFullEmail ? selectedNewsletter.htmlBody : selectedNewsletter.rawBody,
-      config,
-    );
+    return analyzeCompatibility(showFullEmail ? selectedNewsletter.htmlBody : selectedNewsletter.rawBody, config);
   }, [selectedNewsletter, client, showFullEmail]);
 
   const metadata = useMemo(() => {

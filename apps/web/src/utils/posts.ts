@@ -42,9 +42,7 @@ export function relatedPosts<T extends RelatedCandidate>(
       return { post, score };
     })
     .filter(({ score }) => score > 0)
-    .toSorted(
-      (a, b) => b.score - a.score || b.post.data.date.getTime() - a.post.data.date.getTime(),
-    )
+    .toSorted((a, b) => b.score - a.score || b.post.data.date.getTime() - a.post.data.date.getTime())
     .slice(0, limit)
     .map(({ post }) => post);
 }

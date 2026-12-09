@@ -57,9 +57,7 @@ export function ButtonLink({
       )}
       {...props}
     >
-      <Text className={cn("font-medium", textVariantClasses[variant], textSizeClasses[size])}>
-        {children}
-      </Text>
+      <Text className={cn("font-medium", textVariantClasses[variant], textSizeClasses[size])}>{children}</Text>
     </Pressable>
   );
 }

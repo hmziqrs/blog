@@ -160,8 +160,7 @@ export function createRoutes(basePath = "/"): RoutesConfig {
     ogDefault: withBasePath(basePath, "/og.png"),
     ogX: withBasePath(basePath, "/og-x.png"),
     postOg: (slug) => withBasePath(basePath, `/og/${slug}.png`),
-    pageOg: (path) =>
-      withBasePath(basePath, `/og/page/${path.replace(/^\/+|\/+$/g, "") || "index"}.png`),
+    pageOg: (path) => withBasePath(basePath, `/og/page/${path.replace(/^\/+|\/+$/g, "") || "index"}.png`),
     sitemapIndex: withBasePath(basePath, "/sitemap-index.xml"),
     changelog: withBasePath(basePath, "/changelog"),
     post: (slug) => withBasePath(basePath, `/posts/${slug}`),
@@ -170,10 +169,7 @@ export function createRoutes(basePath = "/"): RoutesConfig {
   };
 }
 
-function isOptionalPageEnabled(
-  pages: SitePagesConfig,
-  page: "about" | "contact" | "privacy" | "terms",
-) {
+function isOptionalPageEnabled(pages: SitePagesConfig, page: "about" | "contact" | "privacy" | "terms") {
   return Boolean(pages[page]);
 }
 
@@ -185,10 +181,7 @@ function resolveNavItem(
 ): SiteNavItem | null {
   if (item.page) {
     if (
-      (item.page === "about" ||
-        item.page === "contact" ||
-        item.page === "privacy" ||
-        item.page === "terms") &&
+      (item.page === "about" || item.page === "contact" || item.page === "privacy" || item.page === "terms") &&
       !isOptionalPageEnabled(pages, item.page)
     ) {
       return null;
@@ -211,12 +204,7 @@ function resolveNavItem(
   };
 }
 
-function resolveNav(
-  items: SiteNavItemInput[],
-  routes: RoutesConfig,
-  pages: SitePagesConfig,
-  basePath: string,
-) {
+function resolveNav(items: SiteNavItemInput[], routes: RoutesConfig, pages: SitePagesConfig, basePath: string) {
   return items
     .map((item) => resolveNavItem(item, routes, pages, basePath))
     .filter((item): item is SiteNavItem => item !== null);

@@ -12,9 +12,7 @@ import type { LegalPageConfig } from "@/lib/types";
 function LegalBadge({ label }: { label: string }) {
   return (
     <View className="rounded-full border border-base-300 bg-base-200 px-3 py-1">
-      <Text className="font-mono text-[0.72rem] uppercase tracking-[0.18em] text-soft">
-        {label}
-      </Text>
+      <Text className="font-mono text-[0.72rem] uppercase tracking-[0.18em] text-soft">{label}</Text>
     </View>
   );
 }
