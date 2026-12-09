@@ -5,7 +5,7 @@ import type { Plugin, ViteDevServer } from "vite";
 // Astro restarts dev only when astro.config.ts changes, so save it after editing this file.
 
 type Renderer = typeof import("./src/utils/og-card");
-type Template = typeof import("@hmziq/brand-core/social-cards/signed");
+type Template = typeof import("@hmziq/brand-core/social/signed");
 
 async function load<T>(server: ViteDevServer, file: string): Promise<T> {
   const envs = server.environments as Record<
@@ -30,7 +30,7 @@ export function ogMaker(): Plugin {
           const q = url.searchParams;
           const [{ coverFile, renderPostCard }, { coverLook }] = await Promise.all([
             load<Renderer>(server, "/src/utils/og-card.ts"),
-            load<Template>(server, "@hmziq/brand-core/social-cards/signed"),
+            load<Template>(server, "@hmziq/brand-core/social/signed"),
           ]);
           const look: Record<string, number> = {};
           for (const key of Object.keys(coverLook)) {

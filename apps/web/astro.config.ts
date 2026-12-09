@@ -9,7 +9,9 @@ import { ogMaker } from "./og-maker.plugin.ts";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const brandFontsDir = path.dirname(
-  createRequire(import.meta.url).resolve("@hmziq/brand-core/fonts/onest-latin-400-normal.ttf"),
+  createRequire(import.meta.url).resolve(
+    "@hmziq/brand-core/assets/fonts/onest-latin-400-normal.ttf",
+  ),
 );
 const normalizeUrl = (url: string) => url.replace(/\/+$/, "");
 

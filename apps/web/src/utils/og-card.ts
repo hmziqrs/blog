@@ -3,12 +3,13 @@ import path from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import { color, readTheme, svgPaint } from "@hmziq/brand-core/color";
 import { hmziqSites } from "@hmziq/brand-core/presets/hmziq";
-import themeCss from "@hmziq/brand-core/theme.css?raw";
-import type { Ctx } from "@hmziq/brand-core/social-cards/parts";
-import { settings, sizes } from "@hmziq/brand-core/social-cards/settings";
+import paletteCss from "@hmziq/brand-core/palette.css?raw";
+import systemCss from "@hmziq/brand-core/system.css?raw";
+import type { Ctx } from "@hmziq/brand-core/social/parts";
+import { settings, sizes } from "@hmziq/brand-core/social/settings";
 import { extractMediaSubpath } from "./cover-image";
 import { mediaDir } from "./media-dir";
-import { signedCard, type SignedCard } from "@hmziq/brand-core/social-cards/signed";
+import { signedCard, type SignedCard } from "@hmziq/brand-core/social/signed";
 
 declare const BRAND_FONTS_DIR: string;
 
@@ -18,7 +19,7 @@ const ctx: Ctx = {
   color,
   svgPaint,
 };
-const page = readTheme(themeCss).dark;
+const page = readTheme(`${paletteCss}\n${systemCss}`).dark;
 
 const find = (id: string) => {
   const entry = hmziqSites.find((site) => site.id === id);
