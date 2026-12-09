@@ -61,12 +61,13 @@ jobs:
             content:
               - 'content/**'
       # A release is a new newest version in CHANGELOG.md, not any edit to it.
+      # "## [Unreleased]" does not match, so only a numbered heading counts.
       - id: release
         if: steps.f.outputs.changelog == 'true'
         env:
           BEFORE: ${{ github.event.before }}
         run: |
-          newest() { grep -m1 -E '^## [0-9]' | sed 's/^## //'; }
+          newest() { grep -m1 -E '^## \[?[0-9]' | sed -E 's/^## \[?//; s/\]? - .*$//; s/\]$//'; }
           now=$(newest < CHANGELOG.md || true)
           was=$(git show "$BEFORE:CHANGELOG.md" 2>/dev/null | newest || true)
           if [ "$now" != "$was" ]; then echo "release=true" >> "$GITHUB_OUTPUT"; fi

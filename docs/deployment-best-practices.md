@@ -255,7 +255,7 @@ Runs on every push and PR. Steps in order:
 
 Runs only on master push. Uses `dorny/paths-filter@v3` to detect:
 
-- **Release**: a new newest version in `CHANGELOG.md`
+- **Release**: a new newest version heading (`## [x.y.z] - date`) in `CHANGELOG.md`; `[Unreleased]` and edits to past releases do not count
 - **Content**: Any changes under `content/**`
 
 These outputs gate production deployments.
@@ -274,7 +274,7 @@ Uses GitHub Environment `stage` for secret scoping.
 ### 4.6 Production Web Deployment
 
 Only triggers when:
-- A release changelog is detected, OR
+- A new newest version appears in `CHANGELOG.md`, OR
 - Content files changed, OR
 - Manually triggered via `workflow_dispatch`
 

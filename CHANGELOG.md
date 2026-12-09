@@ -1,12 +1,12 @@
 # Changelog
 
-Every release of the blog, newest first. `/changelog` renders this file with `changelogPage` from `@hmziq/brand-core/changelog`, and the footer shows the newest version.
+All notable changes to this blog are documented in this file. It follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html). `/changelog` renders it with `changelogPage` from `@hmziq/brand-core/changelog`, and the footer shows the newest version. A new newest version is what deploys a release in CI; edits under `[Unreleased]` and typo fixes in past releases do not.
 
-A release is a `## version` heading, a `YYYY-MM-DD · Title` line, then `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed` or `### Security` lists. Adding a new version heading on master is the release event: CI deploys web and API to production. Versions only move forward; fix a typo in a past release in place, it does not deploy.
+## [Unreleased]
 
-## 0.0.3
+## [0.0.3] - 2026-12-09
 
-2026-12-09 · The brand kit from npm, and this changelog in one file
+_The brand kit from npm, and this changelog in one file_
 
 ### Changed
 
@@ -21,9 +21,9 @@ A release is a `## version` heading, a `YYYY-MM-DD · Title` line, then `### Add
 - The copy button on code blocks without a title no longer covers the code.
 - Built-page brand checks respect the blog's exemptions.
 
-## 0.0.2
+## [0.0.2] - 2026-06-11
 
-2026-06-11 · Auto-generated API docs, theme fix, markdown endpoints
+_Auto-generated API docs, theme fix, markdown endpoints_
 
 ### Added
 
@@ -36,9 +36,9 @@ A release is a `## version` heading, a `YYYY-MM-DD · Title` line, then `### Add
 
 - Light/dark theme toggle caused by DaisyUI theme name mismatch
 
-## 0.0.1
+## [0.0.1] - 2026-05-07
 
-2026-05-07 · Initial release
+_Initial release_
 
 ### Added
 
@@ -49,3 +49,8 @@ A release is a `## version` heading, a `YYYY-MM-DD · Title` line, then `### Add
 - Newsletter API (Hono Worker) with D1, Queues, KV rate limiting, and Turnstile
 - Media pipeline with R2 upload and URL rewriting
 - CI/CD with file-based deploy gates and staging/production environments
+
+[Unreleased]: https://github.com/hmziqrs/blog/compare/v0.0.3...HEAD
+[0.0.3]: https://github.com/hmziqrs/blog/compare/v0.0.2...v0.0.3
+[0.0.2]: https://github.com/hmziqrs/blog/compare/v0.0.1...v0.0.2
+[0.0.1]: https://github.com/hmziqrs/blog/releases/tag/v0.0.1

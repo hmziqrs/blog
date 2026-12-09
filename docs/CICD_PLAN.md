@@ -39,7 +39,7 @@ The Astro loader (`apps/web/src/content.config.ts`) currently reads `CONTENT_DIR
 
 ## Changelog
 
-`CHANGELOG.md` at the repo root, in the brand kit's format: a `## version` heading, a `YYYY-MM-DD · Title` line, then `### Added` / `### Changed` / `### Fixed` lists, newest first. `/changelog` renders it with `changelogPage` from `@hmziq/brand-core/changelog`; the footer shows the newest version.
+`CHANGELOG.md` at the repo root, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format: a `## [Unreleased]` section on top, then one `## [x.y.z] - YYYY-MM-DD` heading per release, an italic title line (`_Title_`), then `### Added` / `### Changed` / `### Deprecated` / `### Removed` / `### Fixed` / `### Security` lists, newest first, with compare links at the bottom. Breaking items start with `**Breaking:**`. Items under `[Unreleased]` do not deploy. `/changelog` renders it with `changelogPage` from `@hmziq/brand-core/changelog`; the footer shows the newest version.
 
 A new newest version is the release event: it deploys both web and API to prod. Fixing a typo in a past release does not.
 
@@ -120,7 +120,7 @@ jobs:
               - 'CHANGELOG.md'
             content:
               - 'content/**'
-      # release=true when the newest ## version in CHANGELOG.md differs from the push's base
+      # release=true when the newest numbered version heading (`## [x.y.z] - date`, never `[Unreleased]`) differs from the push's base
       - id: release
         if: steps.f.outputs.changelog == 'true'
 
@@ -147,7 +147,7 @@ jobs:
 
 ## FAQ
 
-**Q: Why not tags?** A new version in `CHANGELOG.md` gives the same effect inline with the change, no extra command.
+**Q: Why not tags?** A new version heading in `CHANGELOG.md` gives the same effect inline with the change, no extra command.
 
 **Q: Deploy prod without a changelog or content change?** `workflow_dispatch` with an explicit env target. The gates are a safety net, not a cage.
 
