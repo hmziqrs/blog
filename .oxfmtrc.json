@@ -1,15 +1,6 @@
 {
-  "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "printWidth": 120,
-  "singleQuote": false,
-  "semi": true,
-  "tabWidth": 2,
-  "trailingComma": "all",
-  "sortPackageJson": false,
   "ignorePatterns": [
-    "**/dist/**",
     "**/node_modules/**",
-    "**/.wrangler/**",
     "apps/web/public/vespervale/**",
     "content/**",
     "docs/**"

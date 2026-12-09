@@ -47,27 +47,3 @@
 [data-slot="prose"] [data-slot="alert"]:has(.lucide-info) > svg {
   color: var(--primary);
 }
-
-[data-slot="post-list"][data-variant="pictures"] [data-slot="picture-card"] [data-picture] {
-  width: 100%;
-  aspect-ratio: auto;
-  height: clamp(11rem, 20vw, 13rem);
-}
-
-[data-slot="post-list"][data-variant="pictures"] [data-slot="picture-card"][data-size="xl"] [data-picture] {
-  width: 100%;
-  aspect-ratio: auto;
-  height: clamp(12rem, 22vw, 16rem);
-}
-
-@media (min-width: 1024px) {
-  [data-slot="post-article"] aside {
-    position: sticky;
-    top: calc(var(--nav-h, 0px) + var(--post-pin, 0px) + 2rem);
-    align-self: start;
-  }
-
-  [data-slot="post-article"] aside > [data-slot="post-contents"] {
-    position: static;
-  }
-}

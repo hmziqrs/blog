@@ -1,3 +1,4 @@
+import { escapeHtml, renderEmailShell } from "@hmziqrs/brand-core/email";
 import { marked } from "marked";
 
 export interface NewsletterIssue {
@@ -9,39 +10,14 @@ export interface NewsletterIssue {
   rawBody: string;
 }
 
-const HTML_ESCAPES: Record<string, string> = {
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;",
-};
-
-function escapeHTML(raw: string): string {
-  return raw.replace(/[&<>"']/g, (ch) => HTML_ESCAPES[ch] ?? ch);
-}
-
-function escapeAttr(raw: string): string {
-  return escapeHTML(raw);
-}
-
 function generateEmailHTML(subject: string, htmlBody: string): string {
-  return `<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <title>${escapeHTML(subject)}</title>
-</head>
-<body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-  <div style="background: #f5f5f5; padding: 20px; border-radius: 8px;">
-    ${htmlBody}
-  </div>
-  <p style="color: #999; font-size: 12px; margin-top: 30px;">
-    You're receiving this because you subscribed to Hmziq's blog newsletter.
-    <a href="https://blog.hmziq.rs/newsletter/unsubscribe" style="color: #999;">Unsubscribe</a>
-  </p>
-</body>
-</html>`;
+  return renderEmailShell({
+    subject,
+    siteName: "blog",
+    siteUrl: "https://blog.hmziq.rs",
+    unsubscribeUrl: "https://blog.hmziq.rs/newsletter/unsubscribe",
+    bodyHtml: htmlBody,
+  });
 }
 
 export function parseNewsletterIssue(slug: string, content: string): NewsletterIssue {
@@ -73,7 +49,7 @@ export function parseNewsletterIssue(slug: string, content: string): NewsletterI
 
   if (posts.length > 0) {
     const links = posts
-      .map((p) => `<li><a href="${escapeAttr(`https://blog.hmziq.rs/posts/${p}`)}">${escapeHTML(p)}</a></li>`)
+      .map((p) => `<li><a href="${escapeHtml(`https://blog.hmziq.rs/posts/${p}`)}">${escapeHtml(p)}</a></li>`)
       .join("");
     renderedBody += `\n<h3>Featured Posts</h3>\n<ul>${links}</ul>`;
   }

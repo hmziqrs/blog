@@ -12,6 +12,7 @@
     "queue:create:staging": "wrangler queues create newsletter-send-staging"
   },
   "dependencies": {
+    "@hmziqrs/brand-core": "^0.2.1",
     "hono": "^4.13.23",
     "zod": "catalog:"
   },

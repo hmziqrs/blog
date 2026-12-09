@@ -5,7 +5,7 @@ import EmptyNote from "#brand/blocks/site/empty-note.astro";
 import PostList from "#brand/blocks/content/post-list.astro";
 import TopicCards from "#brand/blocks/content/topic-cards.astro";
 import NewsletterBand from "#brand/blocks/sections/newsletter-band.astro";
-import { organization, webSite } from "@hmziqrs/brand-core/structured-data";
+import { blog, organization, webSite } from "@hmziqrs/brand-core/structured-data";
 import { site } from "#brand/site.ts";
 import { siteConfig, toAbsoluteUrl } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -30,15 +30,13 @@ const structuredData = [
     description: siteConfig.blog.homeDescription,
     inLanguage: "en-US",
   }),
-  {
-    "@context": "https://schema.org",
-    "@type": "Blog",
+  blog({
     name: siteConfig.name,
     url: siteConfig.publicSiteUrl,
     description: siteConfig.blog.homeDescription,
     inLanguage: "en-US",
-    author: { "@type": "Person", name: siteConfig.author.name, url: siteConfig.author.url },
-  },
+    author: { name: siteConfig.author.name, url: siteConfig.author.url },
+  }),
 ];
 ---
 
@@ -49,13 +47,13 @@ const structuredData = [
   {
     lead && (
       <Section>
-        <PostList posts={[lead]} variant="pictures" lead as="h2" />
+        <PostList posts={[lead]} variant="pictures" lead as="h2" pictureClass="w-full aspect-auto h-[clamp(12rem,22vw,16rem)]" />
       </Section>
     )
   }
 
   <Section title="Latest" more={{ label: "Browse tags", href: site.link("/tags") }} rule>
-    {rest.length === 0 ? <EmptyNote>No posts yet. Check back soon.</EmptyNote> : <PostList posts={rest} variant="pictures" columns={2} />}
+    {rest.length === 0 ? <EmptyNote>No posts yet. Check back soon.</EmptyNote> : <PostList posts={rest} variant="pictures" columns={2} pictureClass="w-full aspect-auto h-[clamp(11rem,20vw,13rem)]" />}
   </Section>
 
   <Section title="Categories">

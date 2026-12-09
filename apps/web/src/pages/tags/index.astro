@@ -4,6 +4,7 @@ import SitePage from "#brand/blocks/site/site-page.astro";
 import EmptyNote from "#brand/blocks/site/empty-note.astro";
 import Marker from "#brand/components/marker.astro";
 import { focusRing } from "@hmziqrs/brand-core/recipes";
+import { collectionPage } from "@hmziqrs/brand-core/structured-data";
 import { site } from "#brand/site.ts";
 import { pageTitle, siteConfig } from "../../config/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -26,14 +27,12 @@ const grouped = tags.length > 24;
 
 const postLabel = (count: number) => `${count} ${count === 1 ? "post" : "posts"}`;
 
-const collectionSchema = {
-  "@context": "https://schema.org",
-  "@type": "CollectionPage",
+const collectionSchema = collectionPage({
   name: "All Tags",
   description: `Browse all blog topics and tags on ${siteConfig.name}`,
   url: `${siteConfig.publicSiteUrl}/tags`,
-  isPartOf: { "@type": "WebSite", "@id": `${siteConfig.publicSiteUrl}/#website` },
-};
+  isPartOf: { type: "WebSite", url: siteConfig.publicSiteUrl },
+});
 ---
 
 <BaseLayout head={{ title: pageTitle("Tags"), description: `All ${tags.length} tags on ${siteConfig.name}.`, structuredData: collectionSchema }}>

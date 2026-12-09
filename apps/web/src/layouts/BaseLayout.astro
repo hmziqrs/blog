@@ -1,10 +1,4 @@
 ---
-/*
- * Every page's shell: the kit's SiteLayout (head tags, theme, header, footer)
- * with the blog's own extras: the Yandex tag, ClientRouter, the footer's
- * small print, and the analytics consent banner when Firebase is set up.
- */
-import { ClientRouter } from "astro:transitions";
 import SiteLayout, { type Props as SiteLayoutProps } from "#brand/blocks/site/site-layout.astro";
 import ConsentBanner from "#brand/components/consent-banner.astro";
 import { focusRing } from "@hmziqrs/brand-core/recipes";
@@ -28,7 +22,7 @@ const legalLink = `text-foreground transition-colors hover:text-primary rounded-
 ---
 
 <SiteLayout
-  head={{ ...head, ...(image ? { image } : {}) }}
+  head={{ clientRouter: true, ...head, ...(image ? { image } : {}) }}
   rhythm={rhythm}
   nav={{ sticky: true, ...nav }}
   footer={footer}
@@ -36,7 +30,6 @@ const legalLink = `text-foreground transition-colors hover:text-primary rounded-
   <Fragment slot="head">
     <meta name="generator" content={Astro.generator} />
     <meta name="yandex-verification" content="2c30efbb908a334d" />
-    <ClientRouter />
     {
       hasMeasurementId && (
         <script is:inline>

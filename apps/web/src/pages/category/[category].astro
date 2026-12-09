@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import SitePage from "#brand/blocks/site/site-page.astro";
 import PostList from "#brand/blocks/content/post-list.astro";
+import { collectionPage } from "@hmziqrs/brand-core/structured-data";
 import { site } from "#brand/site.ts";
 import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../../config/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -31,27 +32,19 @@ const postLabel = `${posts.length} ${posts.length === 1 ? "post" : "posts"}`;
 const displayName = site.topicLabel(category);
 const description = `${postLabel} in ${displayName} on ${siteConfig.name}.`;
 
-const categorySchema = {
-  "@context": "https://schema.org",
-  "@type": "CollectionPage",
+const categorySchema = collectionPage({
   name: `${displayName} Articles & Tutorials`,
   description: `Browse all posts in the ${displayName} category on ${siteConfig.name}`,
   url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.category(category.toLowerCase())),
   isPartOf: {
-    "@type": "CollectionPage",
-    "@id": `${toAbsoluteUrl(siteConfig.publicSiteUrl, routes.categories)}/#collection`,
+    type: "CollectionPage",
+    url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.categories),
   },
-  mainEntity: {
-    "@type": "ItemList",
-    numberOfItems: posts.length,
-    itemListElement: posts.map((post, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.post(post.id)),
-      name: post.data.title,
-    })),
-  },
-};
+  items: posts.map((post) => ({
+    name: post.data.title,
+    url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.post(post.id)),
+  })),
+});
 ---
 
 <BaseLayout head={{ title: pageTitle(displayName), description, structuredData: categorySchema }}>
@@ -60,6 +53,6 @@ const categorySchema = {
     lede={`${postLabel} in ${displayName}.`}
     back={{ label: "All categories", href: siteConfig.routes.categories }}
   >
-    <PostList posts={sortedPosts.map(postItem)} variant="pictures" columns={2} as="h2" empty="No posts in this category yet." />
+    <PostList posts={sortedPosts.map(postItem)} variant="pictures" columns={2} as="h2" pictureClass="w-full aspect-auto h-[clamp(11rem,20vw,13rem)]" empty="No posts in this category yet." />
   </SitePage>
 </BaseLayout>
