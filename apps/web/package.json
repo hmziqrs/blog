@@ -37,11 +37,9 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@blog/config": "workspace:*",
     "@resvg/resvg-js": "2.6.2",
     "@tailwindcss/vite": "^4.3.5",
     "bun-types": "^1.4.5",
-    "tailwind-variants": "^3.3.1",
     "tailwindcss": "catalog:",
     "three": "0.184.0",
     "typescript": "catalog:",

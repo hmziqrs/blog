@@ -33,7 +33,7 @@ export default defineConfig({
     },
     {
       name: "repo",
-      paths: ["apps/api/src", "apps/native", "packages", "scripts", "site.config.ts"],
+      paths: ["apps/api/src", "apps/native", "apps/newsletter-preview/src", "packages", "scripts", "site.config.ts"],
       rules: ["comments", "suppressions"],
     },
   ],
