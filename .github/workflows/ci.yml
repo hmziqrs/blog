@@ -122,7 +122,7 @@ jobs:
 
   deploy-web-prod:
     needs: [qa, detect, deploy-staging]
-    if: !cancelled() && needs.qa.result == 'success' && (needs.deploy-staging.result == 'success' || needs.deploy-staging.result == 'skipped') && (needs.detect.outputs.release == 'true' || needs.detect.outputs.content == 'true' || inputs.deploy-web-prod)
+    if: ${{ !cancelled() && needs.qa.result == 'success' && (needs.deploy-staging.result == 'success' || needs.deploy-staging.result == 'skipped') && (needs.detect.outputs.release == 'true' || needs.detect.outputs.content == 'true' || inputs.deploy-web-prod) }}
     runs-on: ubuntu-latest
     environment: prod
     steps:
@@ -163,7 +163,7 @@ jobs:
 
   deploy-api-prod:
     needs: [qa, detect, deploy-staging]
-    if: !cancelled() && needs.qa.result == 'success' && (needs.deploy-staging.result == 'success' || needs.deploy-staging.result == 'skipped') && (needs.detect.outputs.release == 'true' || inputs.deploy-api-prod)
+    if: ${{ !cancelled() && needs.qa.result == 'success' && (needs.deploy-staging.result == 'success' || needs.deploy-staging.result == 'skipped') && (needs.detect.outputs.release == 'true' || inputs.deploy-api-prod) }}
     runs-on: ubuntu-latest
     environment: prod
     steps:
