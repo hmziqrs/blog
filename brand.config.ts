@@ -1,4 +1,4 @@
-import { defineConfig } from "@hmziq/brand-check";
+import { defineConfig } from "@hmziqrs/brand-check";
 
 export default defineConfig({
   since: "8772334",

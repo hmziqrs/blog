@@ -1,4 +1,4 @@
-import { changelogSummary } from "@hmziq/brand-core/changelog";
+import { changelogSummary } from "@hmziqrs/brand-core/changelog";
 import markdown from "../../../../CHANGELOG.md?raw";
 
 export const changelog = markdown;

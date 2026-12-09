@@ -5,11 +5,11 @@
  * Props on a piece always win over it. Words and links come from
  * site.config.ts, which the feeds, the JSON API and the tests still use.
  */
-import { twitterHandle } from "@hmziq/brand-core/head";
-import { hmziq } from "@hmziq/brand-core/presets/hmziq";
-import { defineSite } from "@hmziq/brand-core/site";
-import { platformOf, type SocialPlatform } from "@hmziq/brand-core/social";
-import type { Social } from "@hmziq/brand-core/vocabulary";
+import { twitterHandle } from "@hmziqrs/brand-core/head";
+import { hmziq } from "@hmziqrs/brand-core/presets/hmziq";
+import { defineSite } from "@hmziqrs/brand-core/site";
+import { platformOf, type SocialPlatform } from "@hmziqrs/brand-core/social";
+import type { Social } from "@hmziqrs/brand-core/vocabulary";
 import { siteConfig } from "../../../site.config.ts";
 
 /* Loaded once at config time (no Vite env there) and again inside the build. */

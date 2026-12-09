@@ -1,5 +1,5 @@
 {
-  "extends": ["astro/tsconfigs/strict", "@hmziq/brand-check/tsconfig.strict.json"],
+  "extends": ["astro/tsconfigs/strict", "@hmziqrs/brand-check/tsconfig.strict.json"],
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist", "public"],
   "compilerOptions": {

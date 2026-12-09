@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { twitterHandle } from "@hmziq/brand-core/head";
+import { twitterHandle } from "@hmziqrs/brand-core/head";
 import site from "../site";
 import { relatedPosts } from "../utils/posts";
 

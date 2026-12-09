@@ -9,7 +9,7 @@ Reusable blog monorepo with an Astro web app, a Cloudflare Worker API, and an Ex
 - **Cloudflare Workers** — Hono API with D1, KV, Queues, and Email Sending
 - **React Native + Expo** — Mobile app sharing the same site contract
 - **TailwindCSS v4** — Config-in-CSS, no JS config file
-- **hmziq brand kit** — The theme and components come from the `@hmziq/brand-*` npm packages; oxide orange, Onest, dark by default
+- **hmziq brand kit** — The theme and components come from the `@hmziqrs/brand-*` npm packages; oxide orange, Onest, dark by default
 - **Turborepo** — Optimized monorepo build system
 - **Oxlint + Oxfmt** — Fast linting and formatting
 - **Shared Site Contract** — Typed routes and config helpers in `packages/site`

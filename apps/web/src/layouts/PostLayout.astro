@@ -8,8 +8,8 @@
  */
 import type { CollectionEntry } from "astro:content";
 import PostArticle from "#brand/blocks/content/post-article.astro";
-import { tocFrom, type HeadingInfo } from "@hmziq/brand-core/scroll-spy";
-import { blogPosting, breadcrumbList } from "@hmziq/brand-core/structured-data";
+import { tocFrom, type HeadingInfo } from "@hmziqrs/brand-core/scroll-spy";
+import { blogPosting, breadcrumbList } from "@hmziqrs/brand-core/structured-data";
 import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../config/site";
 import { postItem } from "../utils/post-item";
 import { relatedPosts } from "../utils/posts";
@@ -92,7 +92,7 @@ const related = relatedPosts(allPosts, { id: post.id, tags: data.tags, category:
       {
         import.meta.env.PUBLIC_FIREBASE_MEASUREMENT_ID && (
           <script>
-            import { onPage } from "@hmziq/brand-core/page";
+            import { onPage } from "@hmziqrs/brand-core/page";
             import { trackPostView } from "../firebase/events";
 
             onPage(() => {

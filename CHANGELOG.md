@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to this blog are documented in this file. It follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html). `/changelog` renders it with `changelogPage` from `@hmziq/brand-core/changelog`, and the footer shows the newest version. A new newest version is what deploys a release in CI; edits under `[Unreleased]` and typo fixes in past releases do not.
+All notable changes to this blog are documented in this file. It follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html). `/changelog` renders it with `changelogPage` from `@hmziqrs/brand-core/changelog`, and the footer shows the newest version. A new newest version is what deploys a release in CI; edits under `[Unreleased]` and typo fixes in past releases do not.
 
 ## [Unreleased]
 
@@ -10,7 +10,7 @@ _The brand kit from npm, and this changelog in one file_
 
 ### Changed
 
-- The brand kit comes from npm (`@hmziq/brand-core`, `@hmziq/brand-astro` and `@hmziq/brand-check` 0.1.0) instead of a git submodule.
+- The brand kit comes from npm (`@hmziqrs/brand-core`, `@hmziqrs/brand-astro` and `@hmziqrs/brand-check` 0.1.0) instead of a git submodule.
 - LinkedIn shows its mark in the footer, the byline and the share bar.
 - Spacing, corners and type follow the kit's scale on the about, newsletter, unsubscribe and tags pages.
 - The changelog is one `CHANGELOG.md`, rendered with the kit's `changelogPage`; the footer version comes from it.

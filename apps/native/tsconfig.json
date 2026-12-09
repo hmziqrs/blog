@@ -1,5 +1,5 @@
 {
-  "extends": ["expo/tsconfig.base", "@hmziq/brand-check/tsconfig.strict.json"],
+  "extends": ["expo/tsconfig.base", "@hmziqrs/brand-check/tsconfig.strict.json"],
   "compilerOptions": {
     "noEmit": true,
     "allowImportingTsExtensions": true,

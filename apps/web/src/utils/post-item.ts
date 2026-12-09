@@ -1,6 +1,6 @@
 import type { CollectionEntry } from "astro:content";
-import { artFor } from "@hmziq/brand-core/motion/line-art";
-import type { PostItem } from "@hmziq/brand-core/vocabulary";
+import { artFor } from "@hmziqrs/brand-core/motion/line-art";
+import type { PostItem } from "@hmziqrs/brand-core/vocabulary";
 import { routes } from "../config/site";
 import { normalizeCover } from "./cover-image";
 import { readingTime } from "./reading-time";

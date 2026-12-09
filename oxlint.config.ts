@@ -1,6 +1,6 @@
 import { defineConfig } from "oxlint";
-import base from "@hmziq/brand-check/oxlint";
-import typeAware from "@hmziq/brand-check/oxlint/type-aware";
+import base from "@hmziqrs/brand-check/oxlint";
+import typeAware from "@hmziqrs/brand-check/oxlint/type-aware";
 
 export default defineConfig({
   extends: [base, typeAware],

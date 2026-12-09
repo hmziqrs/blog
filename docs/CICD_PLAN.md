@@ -39,7 +39,7 @@ The Astro loader (`apps/web/src/content.config.ts`) currently reads `CONTENT_DIR
 
 ## Changelog
 
-`CHANGELOG.md` at the repo root, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format: a `## [Unreleased]` section on top, then one `## [x.y.z] - YYYY-MM-DD` heading per release, an italic title line (`_Title_`), then `### Added` / `### Changed` / `### Deprecated` / `### Removed` / `### Fixed` / `### Security` lists, newest first, with compare links at the bottom. Breaking items start with `**Breaking:**`. Items under `[Unreleased]` do not deploy. `/changelog` renders it with `changelogPage` from `@hmziq/brand-core/changelog`; the footer shows the newest version.
+`CHANGELOG.md` at the repo root, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format: a `## [Unreleased]` section on top, then one `## [x.y.z] - YYYY-MM-DD` heading per release, an italic title line (`_Title_`), then `### Added` / `### Changed` / `### Deprecated` / `### Removed` / `### Fixed` / `### Security` lists, newest first, with compare links at the bottom. Breaking items start with `**Breaking:**`. Items under `[Unreleased]` do not deploy. `/changelog` renders it with `changelogPage` from `@hmziqrs/brand-core/changelog`; the footer shows the newest version.
 
 A new newest version is the release event: it deploys both web and API to prod. Fixing a typo in a past release does not.
 

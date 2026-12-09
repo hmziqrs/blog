@@ -15,7 +15,7 @@ const { siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "" } = Astro.prop
 <div class="cf-turnstile" data-sitekey={siteKey} data-size="flexible"></div>
 
 <script>
-  import { mountEach } from "@hmziq/brand-core/page";
+  import { mountEach } from "@hmziqrs/brand-core/page";
 
   type TurnstileWindow = Window & { turnstile?: { render: (el: HTMLElement) => void } };
 

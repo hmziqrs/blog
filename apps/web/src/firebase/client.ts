@@ -1,5 +1,5 @@
 import type { Analytics } from "@firebase/analytics";
-import { onConsent } from "@hmziq/brand-core/consent";
+import { onConsent } from "@hmziqrs/brand-core/consent";
 
 const firebaseConfig = {
   apiKey: import.meta.env.PUBLIC_FIREBASE_API_KEY,

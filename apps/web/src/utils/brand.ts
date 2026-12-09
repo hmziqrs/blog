@@ -1,5 +1,5 @@
-import { formatDate as formatWords } from "@hmziq/brand-core/format";
-import { lineArtKinds, type LineArtKind } from "@hmziq/brand-core/motion/line-art";
+import { formatDate as formatWords } from "@hmziqrs/brand-core/format";
+import { lineArtKinds, type LineArtKind } from "@hmziqrs/brand-core/motion/line-art";
 
 /*
  * Kept only for the link-card files (pages/og, og-cards, og-lab), which import

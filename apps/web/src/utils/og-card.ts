@@ -2,18 +2,18 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { Resvg } from "@resvg/resvg-js";
-import { color, readTheme, svgPaint } from "@hmziq/brand-core/color";
-import { hmziqSites } from "@hmziq/brand-core/presets/hmziq";
-import type { Ctx } from "@hmziq/brand-core/social/parts";
-import { settings, sizes } from "@hmziq/brand-core/social/settings";
-import { signedCard, type SignedCard } from "@hmziq/brand-core/social/signed";
-import paletteCss from "@hmziq/brand-core/palette.css?raw";
-import systemCss from "@hmziq/brand-core/system.css?raw";
+import { color, readTheme, svgPaint } from "@hmziqrs/brand-core/color";
+import { hmziqSites } from "@hmziqrs/brand-core/presets/hmziq";
+import type { Ctx } from "@hmziqrs/brand-core/social/parts";
+import { settings, sizes } from "@hmziqrs/brand-core/social/settings";
+import { signedCard, type SignedCard } from "@hmziqrs/brand-core/social/signed";
+import paletteCss from "@hmziqrs/brand-core/palette.css?raw";
+import systemCss from "@hmziqrs/brand-core/system.css?raw";
 import { extractMediaSubpath } from "./cover-image";
 import { mediaDir } from "./media-dir";
 
 const require = createRequire(import.meta.url);
-const fontsDir = path.dirname(require.resolve("@hmziq/brand-core/assets/fonts/onest-latin-400-normal.ttf"));
+const fontsDir = path.dirname(require.resolve("@hmziqrs/brand-core/assets/fonts/onest-latin-400-normal.ttf"));
 
 const ctx: Ctx = {
   Resvg: Resvg as unknown as Ctx["Resvg"],

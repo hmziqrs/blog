@@ -1,5 +1,5 @@
 import sitemap, { ChangeFreqEnum } from "@astrojs/sitemap";
-import brand from "@hmziq/brand-astro/integration";
+import brand from "@hmziqrs/brand-astro/integration";
 import { defineConfig } from "astro/config";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
