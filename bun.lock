@@ -8,7 +8,7 @@
         "@aws-sdk/client-s3": "^3.1179.0",
         "@blog/config": "workspace:*",
         "@cloudflare/workers-types": "catalog:",
-        "@hmziqrs/brand-check": "^0.2.2",
+        "@hmziqrs/brand-check": "catalog:",
         "@types/node": "^24.19.4",
         "bun-types": "^1.4.5",
         "image-size": "^2.2.0",
@@ -24,7 +24,7 @@
     "apps/api": {
       "name": "api",
       "dependencies": {
-        "@hmziqrs/brand-core": "^0.2.2",
+        "@hmziqrs/brand-core": "catalog:",
         "hono": "^4.13.23",
         "zod": "catalog:",
       },
@@ -82,7 +82,7 @@
       "name": "newsletter-preview",
       "version": "0.0.1",
       "dependencies": {
-        "@hmziqrs/brand-core": "^0.2.2",
+        "@hmziqrs/brand-core": "catalog:",
         "marked": "^18.0.3",
         "react": "19.1.0",
         "react-dom": "19.1.0",
@@ -108,8 +108,8 @@
         "@blog/site": "workspace:*",
         "@firebase/analytics": "^0.10.26",
         "@firebase/app": "^0.16.7",
-        "@hmziqrs/brand-astro": "^0.2.2",
-        "@hmziqrs/brand-core": "^0.2.2",
+        "@hmziqrs/brand-astro": "catalog:",
+        "@hmziqrs/brand-core": "catalog:",
         "@lucide/astro": "^1.48.0",
         "astro": "^7.4.13",
         "zod": "catalog:",
@@ -135,6 +135,9 @@
   },
   "catalog": {
     "@cloudflare/workers-types": "^4.20260702.1",
+    "@hmziqrs/brand-astro": "^0.2.2",
+    "@hmziqrs/brand-check": "^0.2.2",
+    "@hmziqrs/brand-core": "^0.2.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "zod": "^4.6.7",

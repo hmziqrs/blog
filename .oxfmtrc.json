@@ -1,4 +1,10 @@
 {
+  "printWidth": 120,
+  "singleQuote": false,
+  "semi": true,
+  "tabWidth": 2,
+  "trailingComma": "all",
+  "sortPackageJson": false,
   "ignorePatterns": [
     "**/node_modules/**",
     "apps/web/public/promo/**",

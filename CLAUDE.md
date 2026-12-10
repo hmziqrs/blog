@@ -9,13 +9,14 @@ Bun monorepo. Astro 7 blog (SSG) + Expo native app. Cloudflare Pages.
 - **Web:** Astro 7, static output, `apps/web/`
 - **Native:** Expo, `apps/native/`
 - **CSS:** Tailwind v4 via `@tailwindcss/vite` — config lives in CSS only, no JS config file
-- **Lint/Fmt:** `hmziq-brand lint` / `hmziq-brand fmt` — oxlint with the `@hmziqrs/brand-check/oxlint` and `oxlint/type-aware` presets (`oxlint.config.ts`), and oxfmt with `.oxfmtrc.json`: the kit's `@hmziqrs/brand-check/oxfmt.json` (print width 120) plus the blog's ignore patterns. A local `.oxfmtrc.json` replaces the shared preset instead of extending it, so keep its options equal to the kit's
+- **Lint/Fmt:** `hmziq-brand lint` / `hmziq-brand fmt` — oxlint with the `@hmziqrs/brand-check/oxlint` and `oxlint/type-aware` presets (`oxlint.config.ts`), and oxfmt with `.oxfmtrc.json`: the kit's `@hmziqrs/brand-check/oxfmt.json` (print width 120) plus the blog's ignore patterns. A local `.oxfmtrc.json` is merged on top of the shared config: its keys win, and its `ignorePatterns` are added to the shared ones
 - **TS:** Strict. `packages/config/tsconfig.base.json` (root, `scripts`, `apps/api`, `apps/newsletter-preview`), `apps/web` and `apps/native` extend `@hmziqrs/brand-check/tsconfig.strict.json` after their own base
 
 ## Structure
 
 ```
 apps/web/          Astro 7 blog (SSG)
+apps/web/og-lab/   Dev-only OG card lab (/og-lab, /og-cards, /og-maker), wired by the ogLab() brand extension; outside src/ so astro build never sees it
 apps/api/          Cloudflare Worker — newsletter API (Hono)
 apps/native/       Expo app
 site.config.ts     Concrete site identity, nav, and optional page content
@@ -34,7 +35,7 @@ packages/site/     Shared config types, routes, and helpers
 - Containers: one page-level `Container size="wide"` (`max-w-[82rem] px-6`) per section, aligned to the header/footer. Reading text gets `max-w-[46rem]` on the text element, never on the page wrapper. Legal/contents pages use `lg:grid-cols-[12rem_minmax(0,46rem)] lg:gap-x-16`. Never nest containers.
 - Full-page embeds inside `BaseLayout` (e.g. `/api-docs`) must use `min-height` rather than fixed `height: 100vh` so `SiteFooter` never overlaps overflowing content.
 - Visually verify layout, spacing, typography weights, and dark/light modes across desktop and mobile after UI changes.
-- Update the brand with `bun update @hmziqrs/brand-core @hmziqrs/brand-astro @hmziqrs/brand-check`, then run `bun run qa` and build `apps/web`.
+- Update the brand by changing the three `@hmziqrs/*` entries in the root `package.json` catalog together, run `bun install`, then run `bun run qa` and build `apps/web`.
 
 ## Commands
 
