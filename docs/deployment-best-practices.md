@@ -205,7 +205,7 @@ Applied globally via `apps/web/public/_headers` (Cloudflare Pages):
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | Limits referrer leakage |
 | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` | Disables unused browser APIs |
 | `Strict-Transport-Security` | `max-age=31536000; includeSubDomains; preload` | 1-year HSTS with preload list |
-| `Content-Security-Policy` | `default-src 'self'`, `'unsafe-inline'` for scripts and styles, Turnstile (`challenges.cloudflare.com`) and Firebase/Google Analytics origins only, `img-src 'self' data: https:`, `font-src 'self' data:`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`, `manifest-src 'self'` | Limits scripts, frames and connections to `self` + Cloudflare/Firebase domains |
+| `Content-Security-Policy` | `default-src 'self'`, `'unsafe-inline'` for scripts and styles, Turnstile (`challenges.cloudflare.com`), Firebase/Google Analytics origins and the staging newsletter API (`hmziqblog-api-staging.hmziq.workers.dev`, in `connect-src`) only, `img-src 'self' data: https:`, `font-src 'self' data:`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`, `manifest-src 'self'` | Limits scripts, frames and connections to `self` + Cloudflare/Firebase domains |
 
 `/api-docs*` detaches the global CSP (`! Content-Security-Policy`) and sets the same policy plus `https://cdn.jsdelivr.net` in `script-src` and `https://proxy.scalar.com` in `connect-src` for Scalar.
 

@@ -44,6 +44,8 @@ const structuredData = [
   rhythm="landing"
   head={{ title: siteConfig.blog.homeTitle, description: siteConfig.blog.homeDescription, structuredData }}
 >
+  <h1 class="sr-only">{siteConfig.blog.homeTitle}</h1>
+
   {
     lead && (
       <Section>
