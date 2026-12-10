@@ -63,3 +63,8 @@ temp
 
 .commandcode
 
+# hmziq-brand writes a temp config here while it runs
+.hmziq-brand-*
+
+# agent worktrees
+.claude/worktrees/
