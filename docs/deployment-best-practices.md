@@ -285,7 +285,7 @@ Steps:
 1. Run production DB migrations
 2. Upload production media to R2
 3. Build with `PUBLIC_SITE_URL=https://blog.hmziq.rs` and content directory from media pipeline
-4. Deploy via `wrangler pages deploy apps/web/dist --project-name=hmziqblog --branch=master`
+4. Deploy via `cf deploy ./dist --mode production` from `apps/web`
 
 Uses GitHub Environment `prod` for secret scoping. Firebase production keys are only available in this environment.
 

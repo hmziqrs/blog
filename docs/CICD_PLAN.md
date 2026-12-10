@@ -82,12 +82,12 @@ For emergencies, `workflow_dispatch` with an explicit env target bypasses the ga
 | DLQ       | `newsletter-dlq-staging`      | `newsletter-dlq`       |
 | KV        | `RATE_LIMIT_KV` (staging)     | `RATE_LIMIT_KV` (prod) |
 | Worker    | `hmziqblog-api-staging` (.workers.dev) | `hmziqblog-api` (route on zone) |
-| Pages     | `hmziqblog` (staging branch)  | `hmziqblog` (master branch) |
+| Web Worker | `hmziqblog-web-staging`      | `hmziqblog-web` (no domain until cutover) |
 | Turnstile | Test keys                     | Real keys              |
-| URL       | `staging.hmziqblog.pages.dev` | `blog.hmziq.rs`        |
+| URL       | `blog-staging.hmziq.rs`       | `blog.hmziq.rs` (Pages until cutover) |
 | API       | `hmziqblog-api-staging.*.workers.dev` | `blog.hmziq.rs/api/*`  |
 
-Single Pages project (`hmziqblog`). Staging deploys to the `staging` branch as a Cloudflare Pages preview deployment at `staging.hmziqblog.pages.dev`. Production deploys to `master` branch at `blog.hmziq.rs`. Secrets are scoped via GitHub Environments (`stage` / `prod`) — same secret names in each, no prefix needed.
+Two static-files-only Workers, both defined in `apps/web/cloudflare.config.ts` and deployed with `cf deploy`. The API Worker and D1 migrations use Wrangler. Until the cutover, `blog.hmziq.rs` is still served by the `hmziqblog` Pages project. Secrets are scoped via GitHub Environments (`stage` / `prod`) — same secret names in each, no prefix needed.
 
 ## CI workflow shape
 
