@@ -80,7 +80,7 @@ Cloudflare Pages global CDN provides:
 - Edge caching for all static assets
 - Automatic HTTP/2 and HTTP/3 support
 - Brotli and gzip compression
-- `public/_headers` applies security headers and caching policies globally
+- `apps/web/public/_headers` applies security headers and caching policies globally
 
 ### 1.9 PWA Support
 
@@ -196,7 +196,7 @@ API endpoints also receive `X-Robots-Tag: noindex` via `_headers`.
 
 ## 3. Security Headers
 
-Applied globally via `public/_headers` (Cloudflare Pages):
+Applied globally via `apps/web/public/_headers` (Cloudflare Pages):
 
 | Header | Value | Purpose |
 |--------|-------|---------|
@@ -204,10 +204,12 @@ Applied globally via `public/_headers` (Cloudflare Pages):
 | `X-Content-Type-Options` | `nosniff` | Prevents MIME sniffing |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | Limits referrer leakage |
 | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` | Disables unused browser APIs |
-| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` | 2-year HSTS with preload list |
-| `Content-Security-Policy` | Restrictive policy | Scripts from `self` + whitelisted Cloudflare/Firebase domains only |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains; preload` | 1-year HSTS with preload list |
+| `Content-Security-Policy` | `default-src 'self'`, `'unsafe-inline'` for scripts and styles, Turnstile (`challenges.cloudflare.com`) and Firebase/Google Analytics origins only, `img-src 'self' data: https:`, `font-src 'self' data:`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`, `manifest-src 'self'` | Limits scripts, frames and connections to `self` + Cloudflare/Firebase domains |
 
-API routes (`/api/*`) additionally get `X-Robots-Tag: noindex`.
+`/api-docs*` detaches the global CSP (`! Content-Security-Policy`) and sets the same policy plus `https://cdn.jsdelivr.net` in `script-src` and `https://proxy.scalar.com` in `connect-src` for Scalar.
+
+API routes (`/api/*`) additionally get `X-Robots-Tag: noindex` and `Cache-Control: public, max-age=3600`; `/sitemap-index.xml` and `/robots.txt` get the same `Cache-Control`.
 
 ---
 
