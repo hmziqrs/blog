@@ -1,0 +1,35 @@
+---
+import * as recipes from "@hmziqrs/brand-core/recipes";
+import { platformOf } from "@hmziqrs/brand-core/social";
+import type { ContactPageConfig } from "@blog/site";
+import SitePage from "#brand/blocks/site/site-page.astro";
+import Prose from "#brand/blocks/site/prose.astro";
+import ContactChannels from "#brand/blocks/content/contact-channels.astro";
+import { cn } from "#brand/utils.ts";
+
+interface Props {
+  config: ContactPageConfig;
+}
+
+const { config } = Astro.props;
+
+/* why: the address behind Email opens the mail app and the contact page never prints it. */
+const channels = config.methods.map((method) => ({
+  name: method.label,
+  href: method.href,
+  handle: method.value,
+  platform: platformOf(method.label) ?? "link",
+}));
+---
+
+<SitePage title={config.title} lede={config.description} layout="split">
+  <Prose size="page" class={recipes.measure}>
+    {config.paragraphs.map((paragraph) => (
+      <p>{paragraph}</p>
+    ))}
+  </Prose>
+  <section slot="aside" aria-labelledby="contact-channels">
+    <h2 id="contact-channels" class={cn("mb-4", recipes.type.item)}>Channels</h2>
+    <ContactChannels channels={channels} />
+  </section>
+</SitePage>

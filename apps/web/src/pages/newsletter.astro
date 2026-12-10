@@ -10,6 +10,7 @@ import { pageTitle } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Turnstile from "#brand/components/turnstile.astro";
 import { newsletterMessages } from "../utils/newsletter";
+import { newsletterLede } from "../utils/page-ledes";
 
 /*
  * The newsletter hub: the signup in one outline card, then the issues. The
@@ -22,7 +23,7 @@ const sectionTitle = cn(recipes.type.section, "text-foreground");
 ---
 
 <BaseLayout head={{ title: pageTitle("Newsletter"), description: "Subscribe to the Hmziq blog newsletter", noindex: true }}>
-  <SitePage title="Newsletter" lede="New posts in your inbox when they go up. No spam, unsubscribe anytime.">
+  <SitePage title="Newsletter" lede={newsletterLede}>
     <div class="flex flex-col gap-16 md:gap-24">
       <section aria-labelledby="newsletter-signup" class={cn("rounded-card border border-border p-6 sm:p-8", recipes.measure)}>
         <h2 id="newsletter-signup" class={sectionTitle}>Subscribe</h2>

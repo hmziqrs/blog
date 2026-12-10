@@ -6,6 +6,7 @@ import { collectionPage } from "@hmziqrs/brand-core/structured-data";
 import { site } from "#brand/site.ts";
 import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../../config/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { countLabel, tagLede } from "../../utils/page-ledes";
 import { postItem } from "../../utils/post-item";
 import { collectSortedValues, sortByDateDesc } from "../../utils/posts";
 
@@ -28,9 +29,8 @@ interface Props {
 
 const { posts, tag } = Astro.props as Props;
 const sortedPosts = sortByDateDesc(posts);
-const postLabel = `${posts.length} ${posts.length === 1 ? "post" : "posts"}`;
 const displayName = site.tagLabel(tag);
-const description = `${postLabel} tagged with ${displayName} on ${siteConfig.name}.`;
+const description = `${countLabel(posts.length, "post")} tagged with ${displayName} on ${siteConfig.name}.`;
 
 const tagSchema = collectionPage({
   name: `${displayName} Articles`,
@@ -50,7 +50,7 @@ const tagSchema = collectionPage({
 <BaseLayout head={{ title: pageTitle(displayName), description, structuredData: tagSchema }}>
   <SitePage
     title={displayName}
-    lede={`${postLabel} tagged with ${displayName}.`}
+    lede={tagLede(posts.length, displayName)}
     back={{ label: "All tags", href: siteConfig.routes.tags }}
   >
     <PostList posts={sortedPosts.map(postItem)} variant="pictures" columns={2} as="h2" pictureClass="w-full aspect-auto h-[clamp(11rem,20vw,13rem)]" empty="No posts carry this tag yet." />

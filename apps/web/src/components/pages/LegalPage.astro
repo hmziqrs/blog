@@ -1,0 +1,30 @@
+---
+import type { LegalDocument as LegalDocumentData } from "@hmziqrs/brand-core/legal-page";
+import type { LegalPageConfig } from "@blog/site";
+import LegalDocument from "#brand/blocks/content/legal-document.astro";
+import { routes, siteConfig } from "../../config/site";
+
+interface Props {
+  page: "privacy" | "terms";
+  config: LegalPageConfig;
+}
+
+const { page, config } = Astro.props;
+
+/* why: a legal page's first preamble paragraph is the short version, the rest
+   come before section 1, and section ids stay the title's slug (no prefix).
+   The privacy page's Contact section links the contact page. */
+const named = (text: string) => text.replaceAll("this site", siteConfig.name);
+const legalBody = (title: string, body: string) =>
+  page === "privacy" && title === "Contact" ? named(body).replace("contact page", `[contact page](${routes.contact})`) : named(body);
+const legalDoc: LegalDocumentData = {
+  id: "",
+  title: config.title,
+  updated: config.effectiveDate,
+  lede: config.preamble[0] ? named(config.preamble[0]) : undefined,
+  preamble: config.preamble.slice(1).map((paragraph) => ["p", named(paragraph)] as const),
+  sections: config.sections.map((section) => ({ title: section.title, blocks: [["p", legalBody(section.title, section.body)]] as const })),
+};
+---
+
+<LegalDocument doc={legalDoc} lede={config.description} note={`Effective ${config.effectiveDate}`} />
