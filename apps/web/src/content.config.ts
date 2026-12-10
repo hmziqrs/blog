@@ -1,14 +1,28 @@
 import { defineCollection } from "astro:content";
 import { z } from "zod";
-import { glob } from "astro/loaders";
+import { glob, type Loader } from "astro/loaders";
 import path from "node:path";
 import { resolveContentRoot } from "./utils/content-dir";
 
 const contentRoot = resolveContentRoot();
 const postsDir = path.join(contentRoot, "posts");
 
+const postsGlob = glob({ pattern: "**/*.md", base: postsDir });
+
+// why: a draft left in the store still has its images emitted into dist/_astro, so production builds drop drafts here.
+const postsLoader: Loader = {
+  ...postsGlob,
+  load: async (context) => {
+    await postsGlob.load(context);
+    if (!import.meta.env.PROD) return;
+    for (const entry of context.store.values()) {
+      if (entry.data.draft === true) context.store.delete(entry.id);
+    }
+  },
+};
+
 const posts = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: postsDir }),
+  loader: postsLoader,
   schema: ({ image }) =>
     z.object({
       title: z.string(),

@@ -110,7 +110,7 @@ export default defineSite({
   },
   copyright: { holder: siteConfig.copyrightSiteName, href: siteConfig.copyrightSiteURL },
   dates: { month: "long" },
-  feeds: { rss: "/rss.xml", atom: "/atom.xml", json: "/api/index.json", title: siteConfig.name },
+  feeds: { rss: "/rss.xml", atom: "/atom.xml", title: siteConfig.name },
   og: {
     image: { src: "/og.png", width: 1200, height: 630, alt: siteConfig.name },
     xImage: { src: "/og-x.png", width: 1200, height: 675, alt: siteConfig.name },
