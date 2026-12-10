@@ -1,21 +1,20 @@
 ---
 import { getCollection } from "astro:content";
-import SignedCard from "../../components/og/SignedCard.astro";
-import { siteConfig } from "../../config/site";
+import SignedCard from "./SignedCard.astro";
+import { siteConfig } from "../src/config/site";
 import { site } from "#brand/site.ts";
-import { normalizeCover } from "../../utils/cover-image";
-import { cardIds, pageCards, postCards } from "../../utils/og-variants";
-import "../../styles/global.css";
+import { normalizeCover } from "../src/utils/cover-image";
+import { categoriesLede, tagsLede } from "../src/utils/page-ledes";
+import { cardIds, pageCards, postCards } from "./variants";
+import "./lab.css";
 
 export function getStaticPaths() {
-  if (!import.meta.env.DEV) return [];
   return [{ params: { card: undefined } }, ...cardIds.map((card) => ({ params: { card } }))];
 }
 
 const one = Astro.params.card;
 const posts = await getCollection("posts", ({ data }) => !data.draft);
 const covered = posts.filter((post) => post.data.cover);
-const postLabel = (count: number) => `${count} ${count === 1 ? "post" : "posts"}`;
 const tags = new Set(posts.flatMap((post) => post.data.tags));
 const categories = new Set(posts.map((post) => post.data.category));
 
@@ -27,11 +26,11 @@ const pageProps = (page: string): Card["props"] => {
     case "about":
       return { title: siteConfig.pages.about?.title ?? "About", lede: siteConfig.pages.about?.description, path: "/about" };
     case "tags":
-      return { title: "Tags", lede: `${tags.size} topics across ${postLabel(posts.length)}.`, path: "/tags" };
+      return { title: "Tags", lede: tagsLede(tags.size, posts.length), path: "/tags" };
     case "categories":
       return {
         title: "Categories",
-        lede: `${categories.size} ${categories.size === 1 ? "category" : "categories"}, ${postLabel(posts.length)}. Pick a topic to see its posts.`,
+        lede: categoriesLede(categories.size, posts.length),
         path: "/categories",
       };
     default:
