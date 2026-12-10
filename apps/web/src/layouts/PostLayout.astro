@@ -7,11 +7,11 @@
  * /og/<slug>.png.
  */
 import type { CollectionEntry } from "astro:content";
-import { ArrowUpRight } from "@lucide/astro";
 import PostArticle from "#brand/blocks/content/post-article.astro";
-import * as recipes from "@hmziqrs/brand-core/recipes";
+import NewsletterBand from "#brand/blocks/sections/newsletter-band.astro";
 import { tocFrom, type HeadingInfo } from "@hmziqrs/brand-core/scroll-spy";
 import { blogPosting, breadcrumbList } from "@hmziqrs/brand-core/structured-data";
+import PostPromo from "../components/PostPromo.astro";
 import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../config/site";
 import { postItem } from "../utils/post-item";
 import { relatedPosts } from "../utils/posts";
@@ -84,25 +84,11 @@ const related = relatedPosts(allPosts, { id: post.id, tags: data.tags, category:
     header={{ width: "wide", align: "start", coverMode: "band" }}
     related={related}
     relatedTitle="Related Posts"
-    newsletter={{ title: "Subscribe to the Newsletter", rss: { label: "RSS feed", href: routes.rss } }}
+    newsletter={false}
+    class="pb-0"
   >
     <slot />
-    <a
-      slot="rail"
-      href="https://nutter.tools?ref=blog.hmziq.rs"
-      target="_blank"
-      rel="noopener noreferrer"
-      class={`group block rounded-card border border-border p-4 text-sm transition-colors hover:border-primary/40 ${recipes.focusRing}`}
-    >
-      <span class={`flex items-center justify-between gap-2 ${recipes.type.label}`}>
-        <span>nutter.tools</span>
-        <ArrowUpRight class="lucide size-4 text-brand-ink" />
-      </span>
-      <span class="mt-2 block font-medium text-foreground">Nutter Tools</span>
-      <span class="mt-1 block text-xs text-muted-foreground">
-        Free browser toolbox for images, files, text, JSON, and networking. Files never leave your device.
-      </span>
-    </a>
+    <PostPromo slot="rail" placement="side" tags={data.tags} />
     <Fragment slot="after">
       <div data-analytics-post data-slug={post.id} data-title={data.title} aria-hidden="true" hidden></div>
       {
@@ -121,4 +107,6 @@ const related = relatedPosts(allPosts, { id: post.id, tags: data.tags, category:
       }
     </Fragment>
   </PostArticle>
+  <PostPromo placement="end" tags={data.tags} />
+  <NewsletterBand title="Subscribe to the Newsletter" rss={{ label: "RSS feed", href: routes.rss }} class="mt-24 md:mt-32" />
 </BaseLayout>

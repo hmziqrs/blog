@@ -1,6 +1,6 @@
 ---
 title: "Gemini Neon sped up Native Shell up to 5,802x in Rust"
-description: "Gemini Neon ran a 28-hour multi-model workflow on Native Shell from a simple prompt: 35 merged PRs, up to 5,802x faster, and a table-cache fix over Opus."
+description: "I made Gemini Neon ran a 28-hour multi model workflow on Native Shell with a simple prompt: 35 merged PRs, up to 5,802x faster, and a table-cache fix over Opus."
 date: 2026-12-09
 category: "Engineering"
 tags: ["gemini", "opus", "deepseek", "rust", "nsh", "performance", "ai-agents", "benchmarks"]
@@ -10,17 +10,17 @@ cover_alt: "Ethereal monochrome line art of a person working late at a laptop in
 cover_line_art: true
 ---
 > [!NOTE] TL;DR
-> Simple 15-word prompt + private skill + **Herdr (`hc`)** running multiple CLI agents -> **35 merged Rust PRs** on [`longbridge/nsh`](https://github.com/longbridge/nsh), up to **5,802x** faster. Claude Opus nearly shipped a 96 ms freeze on `#4960` and missed four bugs in its own fix, so Gemini Pro and Flash stepped in and turned it into a **948x** boost.
+> Simple prompt + private skill + **Herdr (`hc`)** running multiple CLI agents -> **35 merged PRs** on [`longbridge/nsh`](https://github.com/longbridge/nsh), up to **5,802x** faster. Opus nearly shipped a 96 ms freeze on [`#4960`](https://github.com/longbridge/nsh/pull/4960) and missed four bugs in its own fix, so Gemini Neon stepped in and turned it into a **948x** performance boost.
 
 I started a 28-hour Rust optimization run with one lazy prompt:
 
 > Can you do 100% performance optimization and improve code quality and also abstract duplicate code and use /[private] skill.
 
-No crate names, no profiler traces, no targets. Just that prompt and my private skill. Over 28 hours and 19 minutes, Gemini 4 Neon shipped 35 merged PRs on `longbridge/nsh`, a cross-platform Rust UI runtime with a QuickJS bridge.
+No crate names, no profiler traces, no targets. Just that prompt and my private skill. Gemini 4 Neon took 28 hours and shipped 35 PRs on `longbridge/nsh` a Web, Desktop and, Mobile cross-platform Rust UI runtime with QuickJS bridge.
 
-## Running multiple agents with Herdr (`hc`)
+## Running multiple agents with Herdr desktop app (`hc`)
 
-Most agent setups stick you inside one CLI and one model family. With **Herdr** (`herdr-core`, CLI `hc`), the main Gemini session spawned and controlled different harnesses in parallel: `claude` with Claude Opus, `opencode` with DeepSeek V4.1, Codex, plus Gemini Pro and Gemini Flash subagents.
+Most agent setups stick you inside one CLI and one model family. With **Herdr** (`herdr-core`, CLI `hc`), the main Gemini session spawned and controlled different harnesses in parallel: `claude` with Opus, `opencode` with DeepSeek V4.1, `codex` Astra 6.2 and Sol 6.2, plus Gemini Pro and Gemini Flash subagents.
 
 Every worker ran in its own git worktree and pinged back via `hc tell` when done. The main Gemini session kept `cargo build`, `cargo test`, `cargo clippy`, and release benchmarks single-threaded in one place so a dozen agents wouldn't fight over `target/`. Whenever one model got sloppy on a diff, we just threw a different model at the same code.
 

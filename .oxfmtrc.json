@@ -1,6 +1,7 @@
 {
   "ignorePatterns": [
     "**/node_modules/**",
+    "apps/web/public/promo/**",
     "apps/web/public/vespervale/**",
     "content/**",
     "docs/**"

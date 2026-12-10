@@ -1,0 +1,31 @@
+---
+import Section from "#brand/blocks/site/section.astro";
+
+interface Props {
+  placement: "side" | "end";
+  tags?: readonly string[];
+}
+
+const { placement, tags = [] } = Astro.props;
+const promo = { feed: "/promo/feed.json", tags: tags.join(","), hidden: true };
+---
+
+{
+  placement === "side" ? (
+    <div class="absolute top-0 left-[calc(100%+4rem+46rem+3rem)] hidden w-48 xl:block min-[82rem]:left-[calc(100%+4rem+46rem+4rem)] min-[82rem]:w-52">
+      <hmziq-promo variant="sidebar" {...promo} />
+    </div>
+  ) : (
+    <Section width="wide" class="mt-24 md:mt-32 has-[hmziq-promo[hidden]]:hidden">
+      <hmziq-promo variant="slider" {...promo} />
+    </Section>
+  )
+}
+
+<script is:inline type="module" src="/promo/embed.min.js"></script>
+
+<style>
+  hmziq-promo {
+    --promo-radius: var(--radius-card);
+  }
+</style>
