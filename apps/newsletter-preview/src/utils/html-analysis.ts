@@ -82,13 +82,10 @@ function stripTags(html: string): string {
 }
 
 function cleanPreviewText(text: string): string {
-  return (
-    text
-      // eslint-disable-next-line no-misleading-character-class -- zero-width chars are intentional
-      .replace(/[\u034F\u200B\u{200C}\u{200D}\uFEFF]/gu, "")
-      .replace(/\s+/g, " ")
-      .trim()
-  );
+  return text
+    .replace(/(?:\u034F|\u200B|\u200C|\u200D|\uFEFF)/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function truncate(text: string, maxLen: number): string {

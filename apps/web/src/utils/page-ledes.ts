@@ -8,7 +8,7 @@ export const categoriesLede = (categoryCount: number, postCount: number) =>
 export const categoryLede = (postCount: number, name: string) => `${countLabel(postCount, "post")} in ${name}.`;
 
 export const tagsLede = (tagCount: number, postCount: number) =>
-  `${tagCount} topics across ${countLabel(postCount, "post")}${tagCount > TAG_GROUP_THRESHOLD ? ", grouped by letter" : ""}.`;
+  `${countLabel(tagCount, "topic")} across ${countLabel(postCount, "post")}${tagCount > TAG_GROUP_THRESHOLD ? ", grouped by letter" : ""}.`;
 
 export const tagLede = (postCount: number, name: string) => `${countLabel(postCount, "post")} tagged with ${name}.`;
 

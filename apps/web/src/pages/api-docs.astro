@@ -3,7 +3,15 @@ import { pageTitle } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
-<BaseLayout rhythm="flush" head={{ title: pageTitle("API Docs"), noindex: true }}>
+<BaseLayout
+  rhythm="flush"
+  head={{
+    title: pageTitle("API Docs"),
+    description: "Interactive OpenAPI reference for the static JSON endpoints on the Hmziq blog.",
+    noindex: true,
+  }}
+>
+  <h1 class="sr-only">API Docs</h1>
   <div id="scalar-api-reference"></div>
   <script>
     import { onPage } from "@hmziqrs/brand-core/page";

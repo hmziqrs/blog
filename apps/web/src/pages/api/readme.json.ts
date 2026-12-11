@@ -30,7 +30,7 @@ export const GET: APIRoute = () => {
   return new Response(
     JSON.stringify({
       title,
-      source: "https://github.com/hmziqrs/blog/blob/main/README.md",
+      source: "https://github.com/hmziqrs/blog/blob/master/README.md",
       content,
     }),
     { headers: { "Content-Type": "application/json" } },

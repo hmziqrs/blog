@@ -72,10 +72,8 @@ export interface ApiMeta {
   summary: string;
   description?: string;
   tags?: string[];
-  /** Map of path param name → Zod schema */
-  parameters?: Record<string, z.ZodTypeAny>;
-  /** Zod schema for the 200 response body */
-  response: z.ZodTypeAny;
+  parameters?: Record<string, z.ZodType>;
+  response: z.ZodType;
 }
 
 export interface SerializablePost {

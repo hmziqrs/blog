@@ -42,7 +42,7 @@ describe("categoryLede", () => {
 
 describe("tagsLede", () => {
   test("one post", () => {
-    expect(tagsLede(1, 1)).toBe("1 topics across 1 post.");
+    expect(tagsLede(1, 1)).toBe("1 topic across 1 post.");
   });
 
   test("no posts", () => {

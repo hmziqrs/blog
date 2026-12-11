@@ -17,8 +17,8 @@
     "build:staging": "astro build --mode staging",
     "build:prod": "astro build --mode production",
     "preview": "astro preview",
-    "check": "astro check",
-    "check-types": "astro check",
+    "check": "astro check --minimumFailingSeverity hint",
+    "check-types": "astro check --minimumFailingSeverity hint",
     "test": "bun test",
     "test:coverage": "bun test --coverage",
     "astro": "astro"
