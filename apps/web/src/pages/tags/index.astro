@@ -22,8 +22,6 @@ for (const entry of tags) {
   else groups.set(letter, [entry]);
 }
 
-// Letter groups only help once there are enough tags to scan; below that each
-// letter holds one or two tags and the page turns into a long, empty ladder.
 const grouped = tags.length > TAG_GROUP_THRESHOLD;
 
 const collectionSchema = collectionPage({
@@ -48,11 +46,11 @@ const collectionSchema = collectionPage({
                 {entries.map(([name, count]) => (
                   <li>
                     <a
-                      href={siteConfig.routes.tag(name)}
+                      href={site.tagHref?.(name) ?? siteConfig.routes.tag(name)}
                       class={`group flex items-baseline justify-between gap-4 border-b border-border/70 py-3 ${focusRing}`}
                     >
-                      <span class="flex min-w-0 items-baseline gap-2 text-base text-foreground transition-colors group-hover:text-primary">
-                        <Marker class="text-muted-foreground transition-colors group-hover:text-primary" />
+                      <span class="flex min-w-0 items-baseline gap-2 text-base text-foreground transition-colors group-hover:text-brand-ink">
+                        <Marker class="text-muted-foreground transition-colors group-hover:text-brand-ink" />
                         <span class="truncate">{site.tagLabel(name)}</span>
                       </span>
                       <span class="shrink-0 text-xs text-muted-foreground">{countLabel(count, "post")}</span>

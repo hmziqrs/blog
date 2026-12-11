@@ -2,6 +2,7 @@
 import { BookOpen, Compass, Layers, PenLine } from "@lucide/astro";
 import * as recipes from "@hmziqrs/brand-core/recipes";
 import type { AboutPageConfig } from "@blog/site";
+import OutlineCard from "#brand/blocks/site/outline-card.astro";
 import SitePage from "#brand/blocks/site/site-page.astro";
 import Prose from "#brand/blocks/site/prose.astro";
 import IconTile from "#brand/components/icon-tile.astro";
@@ -39,12 +40,14 @@ const sectionTitle = cn(recipes.type.section, "text-foreground");
           {focusAreas.map((area, index) => {
             const Icon = focusIcons[index % focusIcons.length] ?? PenLine;
             return (
-              <li class="rounded-card border border-border p-6">
-                <IconTile>
-                  <Icon />
-                </IconTile>
-                <h3 class={cn("mt-6", recipes.type.item)}>{area.title}</h3>
-                <p class={cn("mt-2", recipes.type.small)}>{area.body}</p>
+              <li class="flex">
+                <OutlineCard class="w-full gap-0">
+                  <IconTile>
+                    <Icon />
+                  </IconTile>
+                  <h3 class={cn("mt-6", recipes.type.item)}>{area.title}</h3>
+                  <p class={cn("mt-2", recipes.type.small)}>{area.body}</p>
+                </OutlineCard>
               </li>
             );
           })}
@@ -69,14 +72,16 @@ const sectionTitle = cn(recipes.type.section, "text-foreground");
       </section>
     )}
 
-    <section aria-labelledby="about-newsletter-title" class={cn("rounded-card border border-border p-6 sm:p-8", recipes.measure)}>
-      <h2 id="about-newsletter-title" class={sectionTitle}>
-        Subscribe to the newsletter
-      </h2>
-      <p class={cn("mt-3", recipes.type.small)}>I will probably never send one.</p>
-      <NewsletterForm variant="stacked" uid="about-newsletter" note={false} messages={newsletterMessages} class="mt-6">
-        <Turnstile slot="captcha" sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || ""} size="flexible" />
-      </NewsletterForm>
+    <section aria-labelledby="about-newsletter-title" class={recipes.measure}>
+      <OutlineCard class="gap-0 sm:p-8">
+        <h2 id="about-newsletter-title" class={sectionTitle}>
+          Subscribe to the newsletter
+        </h2>
+        <p class={cn("mt-3", recipes.type.small)}>I will probably never send one.</p>
+        <NewsletterForm variant="stacked" uid="about-newsletter" note={false} messages={newsletterMessages} class="mt-6">
+          <Turnstile slot="captcha" sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || ""} size="flexible" />
+        </NewsletterForm>
+      </OutlineCard>
     </section>
   </div>
 </SitePage>

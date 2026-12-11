@@ -40,7 +40,7 @@ jobs:
       - run: bun run check-types:scripts
       - run: bun run test
       - run: bunx turbo -F web build
-      - run: bun run brand:check
+      - run: bun run brand:check:source
 
   detect:
     needs: qa
