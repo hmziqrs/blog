@@ -4,7 +4,7 @@ import { pageTitle, routes } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
-<BaseLayout head={{ title: pageTitle("500"), description: "Server error.", noindex: true }}>
+<BaseLayout head={{ title: pageTitle("500"), description: "Server error.", noindex: true, canonical: false }}>
   <NotFoundPage
     art="rings"
     data={{

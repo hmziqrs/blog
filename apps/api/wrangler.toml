@@ -44,8 +44,8 @@ routes = []
 
 [env.staging.vars]
 ENVIRONMENT = "staging"
-ALLOWED_ORIGIN = "https://staging.hmziqblog.pages.dev"
-SITE_URL = "https://staging.hmziqblog.pages.dev"
+ALLOWED_ORIGIN = "https://blog-staging.hmziq.rs"
+SITE_URL = "https://blog-staging.hmziq.rs"
 
 [[env.staging.kv_namespaces]]
 binding = "RATE_LIMIT_KV"

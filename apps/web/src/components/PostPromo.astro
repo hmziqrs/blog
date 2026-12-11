@@ -4,9 +4,10 @@ import Section from "#brand/blocks/site/section.astro";
 interface Props {
   placement: "side" | "end";
   tags?: readonly string[];
+  script?: boolean;
 }
 
-const { placement, tags = [] } = Astro.props;
+const { placement, tags = [], script = placement === "end" } = Astro.props;
 const promo = { feed: "/promo/feed.json", tags: tags.join(","), hidden: true };
 ---
 
@@ -22,7 +23,7 @@ const promo = { feed: "/promo/feed.json", tags: tags.join(","), hidden: true };
   )
 }
 
-<script is:inline type="module" src="/promo/embed.min.js"></script>
+{script && <script is:inline type="module" src="/promo/embed.min.js"></script>}
 
 <style>
   hmziq-promo {

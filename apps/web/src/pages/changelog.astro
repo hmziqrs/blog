@@ -5,14 +5,10 @@ import ReleaseTimelinePage from "#brand/blocks/content/release-timeline-page.ast
 import { changelogPage } from "@hmziqrs/brand-core/changelog";
 import { pageTitle, siteConfig } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { changelogLede } from "../utils/page-ledes";
 import { changelog, release } from "../utils/release";
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-
-const lede =
-  release.releases > 0
-    ? `Every release of ${siteConfig.name}, newest first: ${plural(release.releases, "release")} and ${plural(release.changes, "change")} so far.`
-    : `Release history for ${siteConfig.name}.`;
+const lede = changelogLede(siteConfig.name, release.releases, release.changes);
 ---
 
 <BaseLayout head={{ title: pageTitle("Changelog"), description: `Release history for ${siteConfig.name}.` }}>

@@ -1,0 +1,87 @@
+---
+import { BookOpen, Compass, Layers, PenLine } from "@lucide/astro";
+import * as recipes from "@hmziqrs/brand-core/recipes";
+import type { AboutPageConfig } from "@blog/site";
+import OutlineCard from "#brand/blocks/site/outline-card.astro";
+import SitePage from "#brand/blocks/site/site-page.astro";
+import Prose from "#brand/blocks/site/prose.astro";
+import IconTile from "#brand/components/icon-tile.astro";
+import Marker from "#brand/components/marker.astro";
+import NewsletterForm from "#brand/components/newsletter-form.astro";
+import Turnstile from "#brand/components/turnstile.astro";
+import { cn } from "#brand/utils.ts";
+import { newsletterMessages } from "../../utils/newsletter";
+
+interface Props {
+  config: AboutPageConfig;
+}
+
+const { config } = Astro.props;
+
+const { focusAreas, principles } = config;
+const focusIcons = [PenLine, Layers, Compass, BookOpen];
+const sectionTitle = cn(recipes.type.section, "text-foreground");
+---
+
+<SitePage title={config.title} lede={config.description}>
+  <div class="flex flex-col gap-12 md:gap-16">
+    {config.paragraphs.length > 0 && (
+      <Prose size="page" class={recipes.measure}>
+        {config.paragraphs.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </Prose>
+    )}
+
+    {focusAreas.length > 0 && (
+      <section aria-labelledby="focus-areas" class={recipes.measure}>
+        <h2 id="focus-areas" class={sectionTitle}>Focus areas</h2>
+        <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+          {focusAreas.map((area, index) => {
+            const Icon = focusIcons[index % focusIcons.length] ?? PenLine;
+            return (
+              <li class="flex">
+                <OutlineCard class="w-full gap-0">
+                  <IconTile>
+                    <Icon />
+                  </IconTile>
+                  <h3 class={cn("mt-6", recipes.type.item)}>{area.title}</h3>
+                  <p class={cn("mt-2", recipes.type.small)}>{area.body}</p>
+                </OutlineCard>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )}
+
+    {principles.length > 0 && (
+      <section aria-labelledby="principles" class={recipes.measure}>
+        <h2 id="principles" class={sectionTitle}>Principles</h2>
+        <div class="mt-6 divide-y divide-border border-y border-border">
+          {principles.map((principle) => (
+            <div class="grid gap-2 py-6 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:gap-8">
+              <h3 class={cn("flex items-center gap-3", recipes.type.item)}>
+                <Marker class="text-primary" />
+                {principle.title}
+              </h3>
+              <p class={recipes.type.small}>{principle.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section aria-labelledby="about-newsletter-title" class={recipes.measure}>
+      <OutlineCard class="gap-0 sm:p-8">
+        <h2 id="about-newsletter-title" class={sectionTitle}>
+          Subscribe to the newsletter
+        </h2>
+        <p class={cn("mt-3", recipes.type.small)}>I will probably never send one.</p>
+        <NewsletterForm variant="stacked" uid="about-newsletter" note={false} messages={newsletterMessages} class="mt-6">
+          <Turnstile slot="captcha" sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || ""} size="flexible" />
+        </NewsletterForm>
+      </OutlineCard>
+    </section>
+  </div>
+</SitePage>

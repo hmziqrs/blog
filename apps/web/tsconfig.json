@@ -4,7 +4,6 @@
   "exclude": ["dist", "public"],
   "compilerOptions": {
     "paths": {
-      "@/*": ["./*"],
       "@root/*": ["../../*"]
     },
     "types": ["bun-types"]

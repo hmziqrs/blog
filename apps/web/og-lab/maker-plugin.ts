@@ -1,10 +1,10 @@
 import path from "node:path";
 import type { Plugin, ViteDevServer } from "vite";
 
-// Dev-only: static routes can't read the query string the OG card maker sends.
-// Astro restarts dev only when astro.config.ts changes, so save it after editing this file.
+// why: static routes can't read the query string the OG card maker sends, so dev serves the PNG here.
+// why: Astro restarts dev only when astro.config.ts changes, so save it after editing this file.
 
-type Renderer = typeof import("./src/utils/og-card");
+type Renderer = typeof import("../src/utils/og-card");
 type Template = typeof import("@hmziqrs/brand-core/social/signed");
 
 async function load<T>(server: ViteDevServer, file: string): Promise<T> {

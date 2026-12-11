@@ -4,16 +4,15 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { site } from "#brand/site.ts";
 import { signed, coverLook } from "@hmziqrs/brand-core/social/signed";
-import "../../styles/global.css";
+import "./lab.css";
 
 export function getStaticPaths() {
-  if (!import.meta.env.DEV) return [];
   return [{ params: { maker: undefined } }];
 }
 
 type MakerPost = { key: string; source: "live" | "staging"; title: string; date: string; cover: string };
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 function postsIn(source: MakerPost["source"]): MakerPost[] {
   const dir = path.join(repoRoot, source === "live" ? "content" : "content-staging", "posts");
   if (!fs.existsSync(dir)) return [];
@@ -223,7 +222,6 @@ const presets: { name: string; look: Partial<Record<keyof typeof defaults, numbe
         });
       }
 
-      /** Reads pasted settings: plain JSON, or JSON after "coverLook =", or key: value pairs. */
       function parse(text: string): Look {
         const body = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1) || text;
         try {

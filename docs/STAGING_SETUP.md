@@ -171,11 +171,11 @@ wrangler secret put EMAIL_FROM_ADDRESS --env staging --config apps/api/wrangler.
 
 Already configured — no action needed.
 
-| Variable         | Value                                 |
-| ---------------- | ------------------------------------- |
-| `ENVIRONMENT`    | `staging`                             |
-| `ALLOWED_ORIGIN` | `https://staging.hmziqblog.pages.dev` |
-| `SITE_URL`       | `https://staging.hmziqblog.pages.dev` |
+| Variable         | Value                           |
+| ---------------- | ------------------------------- |
+| `ENVIRONMENT`    | `staging`                       |
+| `ALLOWED_ORIGIN` | `https://blog-staging.hmziq.rs` |
+| `SITE_URL`       | `https://blog-staging.hmziq.rs` |
 
 ### Local `.env` (for manual deploys from your machine)
 
@@ -204,17 +204,17 @@ PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
 
 ---
 
-## 8. Staging Pages Deployment
+## 8. Staging Web Deployment
 
-Staging uses the **same Pages project** as production (`hmziqblog`). The `staging` branch is deployed as a **preview deployment** — it gets a dedicated URL at `staging.hmziqblog.pages.dev` without affecting the production site.
+Staging is its own Worker, `hmziqblog-web-staging`, which serves static files only. `apps/web/cloudflare.config.ts` defines it, and `--mode staging` selects it.
 
-No separate Pages project is needed. The first deploy via CLI creates the preview automatically:
+The first deploy creates the Worker and its domain, `blog-staging.hmziq.rs`:
 
 ```bash
 bun run deploy:web:staging
 ```
 
-> Preview deployments are a built-in Cloudflare Pages feature. Any branch that is not the production branch gets a unique preview URL. The `--branch=staging` flag in the deploy command creates a branch alias at `staging.hmziqblog.pages.dev`.
+> `apps/web/public/_headers` sends `X-Robots-Tag: noindex` on `blog-staging.hmziq.rs` only. The `workers.dev` and preview URLs are off.
 
 ---
 
@@ -232,7 +232,7 @@ bun run db:migrate:staging
 bun run deploy:staging
 ```
 
-Staging deploys automatically on every push to `master`. The CI workflow deploys to the `staging` Pages branch as a preview deployment. See [CI/CD Plan](./CICD_PLAN.md) for the full flow.
+Staging deploys automatically on every push to `master`. The CI workflow runs `deploy:staging:nomedia`, which ends in `cf deploy`. See [CI/CD Plan](./CICD_PLAN.md) for the full flow.
 
 ---
 
@@ -240,7 +240,7 @@ Staging deploys automatically on every push to `master`. The CI workflow deploys
 
 | Resource    | URL                                     |
 | ----------- | --------------------------------------- |
-| Web         | `https://staging.hmziqblog.pages.dev`   |
+| Web         | `https://blog-staging.hmziq.rs`         |
 | API         | `https://hmziqblog-api-staging.hmziq.workers.dev` |
 | Subscribe   | `POST /api/newsletter/subscribe`        |
 | Unsubscribe | `POST /api/newsletter/unsubscribe`      |
@@ -308,7 +308,7 @@ CI uses **GitHub Environments** (`stage` / `prod`) — create both at **Settings
 | `R2_BUCKET_NAME`                  | stage | `blog-media-staging`                       |
 | `R2_PUBLIC_URL`                   | stage | Your staging R2 public URL                 |
 | `PUBLIC_TURNSTILE_SITE_KEY`       | stage | `1x00000000000000000000AA` (test key)      |
-| `SITE_URL`                        | stage | `https://staging.hmziqblog.pages.dev` (API Worker + scripts — not to be confused with `PUBLIC_SITE_URL` which is hardcoded inline in `deploy:web:staging` in `package.json`) |
+| `SITE_URL`                        | stage | `https://blog-staging.hmziq.rs` (API Worker + scripts — not to be confused with `PUBLIC_SITE_URL` which is hardcoded inline in `deploy:web:staging` in `package.json`) |
 | `D1_DATABASE_ID`                  | stage | `72adfed4-d696-4b04-88a6-9ae61cc21ce1`    |
 | `PUBLIC_FIREBASE_API_KEY`         | stage | — (analytics optional in staging)          |
 | `PUBLIC_FIREBASE_AUTH_DOMAIN`     | stage | — (analytics optional in staging)          |

@@ -1,9 +1,6 @@
 ---
-/*
- * The unsubscribe link from each email lands here with ?token=. One h1 (the
- * page), then one of three panels the script picks: working, done, failed.
- */
 import { CircleCheck, Mail, OctagonAlert } from "@lucide/astro";
+import OutlineCard from "#brand/blocks/site/outline-card.astro";
 import SitePage from "#brand/blocks/site/site-page.astro";
 import ButtonLink from "#brand/blocks/site/button-link.astro";
 import StatusPanel from "#brand/blocks/site/status-panel.astro";
@@ -14,22 +11,22 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 
 const apiBase = import.meta.env.PUBLIC_API_BASE ?? "";
 const description = "Stop receiving newsletter emails. You can resubscribe anytime.";
-const panel = "rounded-card border border-border px-6 sm:px-8";
+const panel = "gap-0 py-0 sm:px-8";
 ---
 
 <BaseLayout head={{ title: pageTitle("Unsubscribe"), description, noindex: true }}>
   <SitePage title="Unsubscribe" lede={description}>
     <div class="max-w-lg" aria-live="polite">
-      <div id="loading" class={panel}>
+      <OutlineCard id="loading" class={panel}>
         <StatusPanel as="h2" title="Unsubscribing…" class="py-12">
           <Mail slot="icon" />
           <p class="text-sm text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4">
             Processing your request. This won't take long. You will stop receiving newsletter emails. <a href={site.link("/newsletter")} class={`rounded-control ${focusRing}`}>Re-subscribe anytime</a>.
           </p>
         </StatusPanel>
-      </div>
+      </OutlineCard>
 
-      <div id="success" class={panel} hidden>
+      <OutlineCard id="success" class={panel} hidden>
         <StatusPanel as="h2" tone="success" title="Successfully Unsubscribed" lede="You've been removed from the newsletter. Sorry to see you go." class="py-12">
           <CircleCheck slot="icon" />
           <Fragment slot="actions">
@@ -37,9 +34,9 @@ const panel = "rounded-card border border-border px-6 sm:px-8";
             <ButtonLink href={site.link("/contact")} size="sm" variant="outline">Contact us</ButtonLink>
           </Fragment>
         </StatusPanel>
-      </div>
+      </OutlineCard>
 
-      <div id="error" class={panel} hidden>
+      <OutlineCard id="error" class={panel} hidden>
         <StatusPanel as="h2" tone="destructive" title="Unsubscribe failed" class="py-12">
           <OctagonAlert slot="icon" />
           <p id="error-msg" class="text-sm text-destructive"></p>
@@ -49,64 +46,63 @@ const panel = "rounded-card border border-border px-6 sm:px-8";
             <ButtonLink href={site.link("/privacy")} size="sm" variant="ghost">Privacy policy</ButtonLink>
           </Fragment>
         </StatusPanel>
-      </div>
+      </OutlineCard>
     </div>
+    <div id="unsubscribe-api" data-api-base={apiBase} hidden></div>
   </SitePage>
-</BaseLayout>
 
-<div id="unsubscribe-api" data-api-base={apiBase} hidden></div>
+  <script>
+    import { onPage } from "@hmziqrs/brand-core/page";
 
-<script>
-  import { onPage } from "@hmziqrs/brand-core/page";
-
-  function show(panel: HTMLElement | null) {
-    for (const id of ["loading", "success", "error"]) {
-      const el = document.getElementById(id);
-      if (el) el.hidden = el !== panel;
-    }
-  }
-
-  function fail(message: string) {
-    show(document.getElementById("error"));
-    const msg = document.getElementById("error-msg");
-    if (msg) msg.textContent = message;
-  }
-
-  async function unsubscribe(apiBase: string, token: string, signal: AbortSignal) {
-    const res = await fetch(`${apiBase}/api/newsletter/unsubscribe?token=${encodeURIComponent(token)}`, { signal });
-    let data: { error?: string; retryAfter?: unknown } = {};
-    try {
-      data = (await res.json()) as typeof data;
-    } catch {
-      data = {};
-    }
-    if (signal.aborted) return;
-    if (res.ok) {
-      show(document.getElementById("success"));
-    } else if (res.status === 429) {
-      const retryAfter = Number(data.retryAfter) || 3600;
-      const m = Math.floor(retryAfter / 60);
-      const s = retryAfter % 60;
-      fail(`Too many attempts. Please try again in ${m > 0 ? `${m}m ${s}s` : `${s}s`}.`);
-    } else {
-      fail(data.error || (res.status >= 500 ? "Server error. Please try again later." : "Something went wrong."));
-    }
-  }
-
-  onPage(() => {
-    const config = document.getElementById("unsubscribe-api");
-    if (!config) return;
-
-    const token = new URLSearchParams(location.search).get("token");
-    if (!token) {
-      fail("No unsubscribe token provided.");
-      return;
+    function show(panel: HTMLElement | null) {
+      for (const id of ["loading", "success", "error"]) {
+        const el = document.getElementById(id);
+        if (el) el.hidden = el !== panel;
+      }
     }
 
-    const controller = new AbortController();
-    unsubscribe(config.dataset.apiBase ?? "", token, controller.signal).catch(() => {
-      if (!controller.signal.aborted) fail("Network error. Please try again.");
+    function fail(message: string) {
+      show(document.getElementById("error"));
+      const msg = document.getElementById("error-msg");
+      if (msg) msg.textContent = message;
+    }
+
+    async function unsubscribe(apiBase: string, token: string, signal: AbortSignal) {
+      const res = await fetch(`${apiBase}/api/newsletter/unsubscribe?token=${encodeURIComponent(token)}`, { signal });
+      let data: { error?: string; retryAfter?: unknown } = {};
+      try {
+        data = (await res.json()) as typeof data;
+      } catch {
+        data = {};
+      }
+      if (signal.aborted) return;
+      if (res.ok) {
+        show(document.getElementById("success"));
+      } else if (res.status === 429) {
+        const retryAfter = Number(data.retryAfter) || 3600;
+        const m = Math.floor(retryAfter / 60);
+        const s = retryAfter % 60;
+        fail(`Too many attempts. Please try again in ${m > 0 ? `${m}m ${s}s` : `${s}s`}.`);
+      } else {
+        fail(data.error || (res.status >= 500 ? "Server error. Please try again later." : "Something went wrong."));
+      }
+    }
+
+    onPage(() => {
+      const config = document.getElementById("unsubscribe-api");
+      if (!config) return;
+
+      const token = new URLSearchParams(location.search).get("token");
+      if (!token) {
+        fail("No unsubscribe token provided.");
+        return;
+      }
+
+      const controller = new AbortController();
+      unsubscribe(config.dataset.apiBase ?? "", token, controller.signal).catch(() => {
+        if (!controller.signal.aborted) fail("Network error. Please try again.");
+      });
+      return () => controller.abort();
     });
-    return () => controller.abort();
-  });
-</script>
+  </script>
+</BaseLayout>

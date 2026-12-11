@@ -217,20 +217,15 @@ If using a different domain, update the pattern accordingly.
 
 ---
 
-## 9. Create Production Pages Project
+## 9. Create Production Web Worker
 
-Dashboard → **Pages → Create project**:
-
-- **Project name**: `hmziqblog`
-- **Production branch**: `master`
-
-Or deploy the first time via CLI:
+The web app is a static-files-only Worker, `hmziqblog-web`, defined in `apps/web/cloudflare.config.ts`. The first deploy creates it:
 
 ```bash
 bun run deploy:web:prod
 ```
 
-> This is the single Pages project for both production and staging. Pushing to the `staging` branch creates a preview deployment at `staging.hmziqblog.pages.dev` — no separate project needed.
+> The config has no production domain yet. Until the cutover, `blog.hmziq.rs` is still served by the `hmziqblog` Pages project, and this deploy does not update it.
 
 ---
 

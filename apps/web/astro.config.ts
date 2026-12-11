@@ -3,10 +3,24 @@ import brand from "@hmziqrs/brand-astro/integration";
 import { defineConfig } from "astro/config";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { siteConfig } from "../../site.config.ts";
-import { ogMaker } from "./og-maker.plugin.ts";
+import { loadEnv } from "vite";
+import { ogLab } from "./og-lab/extension.ts";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
+
+function astroMode(argv: readonly string[]): string {
+  const at = argv.indexOf("--mode");
+  const mode = at === -1 ? argv.find((arg) => arg.startsWith("--mode="))?.slice("--mode=".length) : argv[at + 1];
+  return mode ?? (argv.includes("build") ? "production" : "development");
+}
+
+// why: site.config.ts reads PUBLIC_SITE_URL when it loads, before Vite reads the root .env; values set in the real environment still win.
+const rootEnv = loadEnv(astroMode(process.argv), path.resolve(__dirname, "../../"), "PUBLIC_");
+for (const [key, value] of Object.entries(rootEnv)) {
+  process.env[key] ??= value;
+}
+
+const { siteConfig } = await import("../../site.config.ts");
 const normalizeUrl = (url: string) => url.replace(/\/+$/, "");
 
 export default defineConfig({
@@ -18,7 +32,7 @@ export default defineConfig({
   integrations: [
     // The brand kit: Tailwind, the brand Markdown plugins (Astro's highlighter
     // off), the site config from src/site.ts, the icon pack and the brand check.
-    brand({ site: "./src/site.ts" }),
+    brand({ site: "./src/site.ts", check: "error", extensions: [ogLab()] }),
     sitemap({
       filter: (page) => {
         // Exclude utility/noindexed pages that shouldn't be in the sitemap
@@ -50,10 +64,8 @@ export default defineConfig({
   ],
   vite: {
     envDir: "../../",
-    plugins: [ogMaker()],
     resolve: {
       alias: {
-        "@": path.resolve(__dirname, "."),
         "@root": path.resolve(__dirname, "../../"),
       },
     },

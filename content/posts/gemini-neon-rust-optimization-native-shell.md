@@ -1,12 +1,12 @@
 ---
 title: "Gemini Neon sped up Native Shell up to 5,802x in Rust"
-description: "I made Gemini Neon ran a 28-hour multi model workflow on Native Shell with a simple prompt: 35 merged PRs, up to 5,802x faster, and a table-cache fix over Opus."
+description: "I made Gemini Neon run a 28-hour multi model workflow on Native Shell with a simple prompt: 35 merged PRs, up to 5,802x faster, and a table-cache fix over Opus."
 date: 2026-12-09
 category: "Engineering"
 tags: ["gemini", "opus", "deepseek", "rust", "nsh", "performance", "ai-agents", "benchmarks"]
 draft: false
 cover: "./media/gemini-neon-rust-optimization-native-shell.jpg"
-cover_alt: "Ethereal monochrome line art of a person working late at a laptop in a minimalist dark scene"
+cover_alt: "Monochrome line art of a glowing four-point star with fine streamlines bending around it on a dark background"
 cover_line_art: true
 ---
 > [!NOTE] TL;DR

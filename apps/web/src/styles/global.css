@@ -5,6 +5,7 @@
  * Prose (core's prose.css); covers invert through ThemedImage's lineArt.
  */
 @import "tailwindcss";
+@source not "../../og-lab";
 @import "#brand/styles/index.css";
 
 @layer base {

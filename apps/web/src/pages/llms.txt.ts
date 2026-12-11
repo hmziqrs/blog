@@ -84,8 +84,8 @@ export const GET: APIRoute = async () => {
     `- Site: ${siteConfig.publicSiteUrl}`,
     "- Built with: Astro 7, Tailwind v4",
     "- Deployed on: Cloudflare Pages",
-    `- RSS Feed: ${siteConfig.publicSiteUrl}/rss.xml`,
-    `- Atom Feed: ${siteConfig.publicSiteUrl}/atom.xml`,
+    `- RSS Feed: ${toAbsoluteUrl(siteConfig.publicSiteUrl, routes.rss)}`,
+    `- Atom Feed: ${toAbsoluteUrl(siteConfig.publicSiteUrl, routes.atom)}`,
     "",
   ];
 

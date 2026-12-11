@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { APIRoute } from "astro";
+import { getCollection } from "astro:content";
+import { extractMediaSubpath } from "../../utils/cover-image";
 import { mediaDir } from "../../utils/media-dir";
 
 export const prerender = true;
@@ -29,16 +31,21 @@ function collectFiles(root: string, current = root): string[] {
   return results;
 }
 
-/**
- * Serves post covers as `/media/<file>` in dev and emits the same files at
- * build, so a cover written as `./media/photo.jpg` (or `./media/sub/photo.jpg`)
- * works on the home page and under `/posts/<slug>` without copying anything
- * into `public/`.
- */
-export function getStaticPaths() {
+export async function getStaticPaths() {
   const dir = mediaDir();
   if (!fs.existsSync(dir)) return [];
-  return collectFiles(dir).map((file) => ({ params: { file } }));
+  const files = collectFiles(dir);
+  if (import.meta.env.DEV) return files.map((file) => ({ params: { file } }));
+
+  // why: a cover written as "./media/photo.jpg" is served from /media/photo.jpg; dev serves every file, a build emits only those a published post's string cover names, so a draft's media never ships.
+  const posts = await getCollection("posts", ({ data }) => !data.draft);
+  const needed = new Set(
+    posts.flatMap(({ data }) => {
+      const subpath = typeof data.cover === "string" ? extractMediaSubpath(data.cover) : undefined;
+      return subpath ? [subpath] : [];
+    }),
+  );
+  return files.filter((file) => needed.has(file)).map((file) => ({ params: { file } }));
 }
 
 export const GET: APIRoute = ({ params }) => {

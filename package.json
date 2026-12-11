@@ -4,7 +4,7 @@
     "@aws-sdk/client-s3": "^3.1179.0",
     "@blog/config": "workspace:*",
     "@cloudflare/workers-types": "catalog:",
-    "@hmziqrs/brand-check": "^0.2.2",
+    "@hmziqrs/brand-check": "catalog:",
     "@types/node": "^24.19.4",
     "bun-types": "^1.4.5",
     "image-size": "^2.2.0",
@@ -40,7 +40,7 @@
     "dev:newsletter-preview": "turbo -F newsletter-preview dev",
     "test": "turbo test && bun test scripts/__tests__",
     "test:coverage": "turbo -F web test -- --coverage",
-    "qa": "bun run lint && bun run fmt:check && bunx turbo -F web build && bun run brand:check && bun run check-types && bun run check-types:scripts && bun run test",
+    "qa": "bun run lint && bun run fmt:check && bunx turbo -F web build && bun run brand:check:source && bun run check-types && bun run check-types:scripts && bun run test",
     "media:upload": "bun run scripts/media-pipeline.ts upload",
     "media:rewrite": "bun run scripts/media-pipeline.ts rewrite",
     "newsletter:send": "bun run scripts/send-newsletter.ts",
@@ -55,18 +55,19 @@
     "db:console": "wrangler d1 execute blog-db --remote",
     "deploy:api:staging": "wrangler deploy --env staging --config apps/api/wrangler.toml",
     "deploy:api:prod": "wrangler deploy --config apps/api/wrangler.toml --env=\"\"",
-    "deploy:web:staging": "PUBLIC_SITE_URL=https://staging.hmziqblog.pages.dev MEDIA_CONTENT_DIR=content-staging CONTENT_DIR=$(bun run media:rewrite) turbo -F web build:staging && wrangler pages deploy apps/web/dist --project-name=hmziqblog --branch=staging",
-    "deploy:web:prod": "PUBLIC_SITE_URL=https://blog.hmziq.rs CONTENT_DIR=$(bun run media:rewrite) turbo -F web build:prod && wrangler pages deploy apps/web/dist --project-name=hmziqblog --branch=master",
+    "deploy:web:staging": "PUBLIC_SITE_URL=https://blog-staging.hmziq.rs PUBLIC_API_BASE=https://hmziqblog-api-staging.hmziq.workers.dev MEDIA_CONTENT_DIR=content-staging CONTENT_DIR=$(bun run media:rewrite) turbo -F web build:staging && bun run --cwd apps/web deploy:staging",
+    "deploy:web:prod": "PUBLIC_SITE_URL=https://blog.hmziq.rs CONTENT_DIR=$(bun run media:rewrite) turbo -F web build:prod && bun run --cwd apps/web deploy:prod",
     "deploy:staging": "bun run db:migrate:staging && bun run media:upload && bun run deploy:api:staging && bun run deploy:web:staging",
     "deploy:staging:nomedia": "bun run db:migrate:staging && bun run deploy:api:staging && bun run deploy:web:staging",
     "deploy:prod": "bun run db:migrate:prod && bun run media:upload && bun run deploy:api:prod && bun run deploy:web:prod",
     "deploy:prod:nomedia": "bun run db:migrate:prod && bun run deploy:api:prod && bun run deploy:web:prod",
-    "deploy:prod:web": "PUBLIC_SITE_URL=https://blog.hmziq.rs CONTENT_DIR=$(bun run media:rewrite) turbo -F web build:prod && wrangler pages deploy apps/web/dist --project-name=hmziqblog --branch=master",
+    "deploy:prod:web": "bun run deploy:web:prod",
     "deploy:prod:api": "bun run db:migrate:prod && bun run deploy:api:prod",
     "ci:staging": "gh workflow run ci.yml -f deploy-staging=true",
     "ci:web-prod": "gh workflow run ci.yml -f deploy-web-prod=true",
     "ci:api-prod": "gh workflow run ci.yml -f deploy-api-prod=true",
-    "brand:check": "hmziq-brand check"
+    "brand:check": "hmziq-brand check",
+    "brand:check:source": "hmziq-brand check --no-html"
   },
   "type": "module",
   "workspaces": {
@@ -78,7 +79,10 @@
       "zod": "^4.6.7",
       "typescript": "^6.0.3",
       "@cloudflare/workers-types": "^4.20260702.1",
-      "tailwindcss": "^4.3.5"
+      "tailwindcss": "^4.3.5",
+      "@hmziqrs/brand-astro": "^0.2.2",
+      "@hmziqrs/brand-core": "^0.2.2",
+      "@hmziqrs/brand-check": "^0.2.2"
     }
   }
 }

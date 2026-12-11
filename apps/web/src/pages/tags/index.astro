@@ -6,8 +6,9 @@ import Marker from "#brand/components/marker.astro";
 import { focusRing } from "@hmziqrs/brand-core/recipes";
 import { collectionPage } from "@hmziqrs/brand-core/structured-data";
 import { site } from "#brand/site.ts";
-import { pageTitle, siteConfig } from "../../config/site";
+import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../../config/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { countLabel, TAG_GROUP_THRESHOLD, tagsLede } from "../../utils/page-ledes";
 import { countSortedValues } from "../../utils/posts";
 
 const posts = await getCollection("posts", ({ data }) => !data.draft);
@@ -21,22 +22,18 @@ for (const entry of tags) {
   else groups.set(letter, [entry]);
 }
 
-// Letter groups only help once there are enough tags to scan; below that each
-// letter holds one or two tags and the page turns into a long, empty ladder.
-const grouped = tags.length > 24;
-
-const postLabel = (count: number) => `${count} ${count === 1 ? "post" : "posts"}`;
+const grouped = tags.length > TAG_GROUP_THRESHOLD;
 
 const collectionSchema = collectionPage({
   name: "All Tags",
   description: `Browse all blog topics and tags on ${siteConfig.name}`,
-  url: `${siteConfig.publicSiteUrl}/tags`,
+  url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.tags),
   isPartOf: { type: "WebSite", url: siteConfig.publicSiteUrl },
 });
 ---
 
 <BaseLayout head={{ title: pageTitle("Tags"), description: `All ${tags.length} tags on ${siteConfig.name}.`, structuredData: collectionSchema }}>
-  <SitePage title="Tags" lede={`${tags.length} topics across ${postLabel(posts.length)}${grouped ? ", grouped by letter" : ""}.`}>
+  <SitePage title="Tags" lede={tagsLede(tags.length, posts.length)}>
     {
       tags.length === 0 ? (
         <EmptyNote>No tags yet.</EmptyNote>
@@ -49,14 +46,14 @@ const collectionSchema = collectionPage({
                 {entries.map(([name, count]) => (
                   <li>
                     <a
-                      href={siteConfig.routes.tag(name)}
+                      href={site.tagHref?.(name) ?? siteConfig.routes.tag(name)}
                       class={`group flex items-baseline justify-between gap-4 border-b border-border/70 py-3 ${focusRing}`}
                     >
-                      <span class="flex min-w-0 items-baseline gap-2 text-base text-foreground transition-colors group-hover:text-primary">
-                        <Marker class="text-muted-foreground transition-colors group-hover:text-primary" />
+                      <span class="flex min-w-0 items-baseline gap-2 text-base text-foreground transition-colors group-hover:text-brand-ink">
+                        <Marker class="text-muted-foreground transition-colors group-hover:text-brand-ink" />
                         <span class="truncate">{site.tagLabel(name)}</span>
                       </span>
-                      <span class="shrink-0 text-xs text-muted-foreground">{postLabel(count)}</span>
+                      <span class="shrink-0 text-xs text-muted-foreground">{countLabel(count, "post")}</span>
                     </a>
                   </li>
                 ))}

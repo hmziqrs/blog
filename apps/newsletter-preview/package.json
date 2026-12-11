@@ -10,7 +10,7 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@hmziqrs/brand-core": "^0.2.2",
+    "@hmziqrs/brand-core": "catalog:",
     "marked": "^18.0.3",
     "react": "19.1.0",
     "react-dom": "19.1.0"

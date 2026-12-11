@@ -23,8 +23,8 @@ export function getOptionalPagePaths() {
     optionalPages.push({ page: "terms", config: siteConfig.pages.terms });
   }
 
-  return optionalPages.map(({ page, config }) => ({
-    params: { page },
-    props: { page, config },
+  return optionalPages.map((entry) => ({
+    params: { page: entry.page },
+    props: entry,
   }));
 }

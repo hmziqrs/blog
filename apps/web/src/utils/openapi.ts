@@ -2,7 +2,6 @@ import { z } from "zod";
 import type { ApiMeta } from "./api-schemas";
 import { siteConfig } from "../config/site";
 
-/** Recursively strip $schema and $id — not valid inside OpenAPI Schema Object */
 function stripMeta(obj: unknown): unknown {
   if (typeof obj !== "object" || obj === null) return obj;
   if (Array.isArray(obj)) return obj.map(stripMeta);
@@ -14,7 +13,7 @@ function stripMeta(obj: unknown): unknown {
   return result;
 }
 
-export function toOpenApiSchema(zodSchema: z.ZodTypeAny): unknown {
+export function toOpenApiSchema(zodSchema: z.ZodType): unknown {
   const jsonSchema = z.toJSONSchema(zodSchema);
   return stripMeta(jsonSchema);
 }

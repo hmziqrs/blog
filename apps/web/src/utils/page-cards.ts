@@ -2,13 +2,10 @@ import { getCollection } from "astro:content";
 import { siteConfig } from "../config/site";
 import { release } from "./release";
 import { site } from "#brand/site.ts";
+import { categoriesLede, categoryLede, changelogLede, newsletterLede, tagLede, tagsLede } from "./page-ledes";
 import { collectSortedValues } from "./posts";
 
-// The listing ledes repeat the sentences their pages build. Change one, change the other.
-
 export type PageCard = { path: string; heading: string; lede?: string };
-
-const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export async function pageCards(): Promise<PageCard[]> {
   const posts = await getCollection("posts", ({ data }) => !data.draft);
@@ -28,7 +25,7 @@ export async function pageCards(): Promise<PageCard[]> {
   cards.push({
     path: "/categories",
     heading: "Categories",
-    lede: `${categories.length} ${categories.length === 1 ? "category" : "categories"}, ${count(posts.length, "post")}. Pick a topic to see its posts.`,
+    lede: categoriesLede(categories.length, posts.length),
   });
   for (const category of categories) {
     const n = posts.filter((post) => post.data.category === category).length;
@@ -36,7 +33,7 @@ export async function pageCards(): Promise<PageCard[]> {
     cards.push({
       path: `/category/${encodeURIComponent(category.toLowerCase())}`,
       heading: name,
-      lede: `${count(n, "post")} in ${name}.`,
+      lede: categoryLede(n, name),
     });
   }
 
@@ -44,33 +41,28 @@ export async function pageCards(): Promise<PageCard[]> {
   cards.push({
     path: "/tags",
     heading: "Tags",
-    lede: `${tags.length} topics across ${count(posts.length, "post")}${tags.length > 24 ? ", grouped by letter" : ""}.`,
+    lede: tagsLede(tags.length, posts.length),
   });
   for (const tag of tags) {
     const n = posts.filter((post) => post.data.tags.includes(tag)).length;
-    const configured = siteConfig.tagDisplayNames?.[tag];
-    const name = configured !== undefined && configured !== "" ? configured : tag;
+    const name = site.tagLabel(tag);
     cards.push({
       path: `/tags/${encodeURIComponent(tag)}`,
       heading: name,
-      lede: `${count(n, "post")} tagged with ${name}.`,
+      lede: tagLede(n, name),
     });
   }
 
-  const { releases, changes } = release;
   cards.push({
     path: "/changelog",
     heading: "Changelog",
-    lede:
-      releases > 0
-        ? `Every release of ${siteConfig.name}, newest first: ${count(releases, "release")} and ${count(changes, "change")} so far.`
-        : `Release history for ${siteConfig.name}.`,
+    lede: changelogLede(siteConfig.name, release.releases, release.changes),
   });
 
   cards.push({
     path: "/newsletter",
     heading: "Newsletter",
-    lede: "New posts in your inbox when they go up. No spam, unsubscribe anytime.",
+    lede: newsletterLede,
   });
   for (const issue of await getCollection("newsletters")) {
     cards.push({

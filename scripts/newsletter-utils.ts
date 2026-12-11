@@ -59,7 +59,7 @@ export function parseNewsletterIssue(
   if (fm.posts.length > 0) {
     const baseUrl = siteUrl.replace(/\/+$/, "");
     const links = fm.posts
-      .map((p) => `<li><a href="${escapeAttr(`${baseUrl}/posts/${p}`)}">${escapeHTML(p)}</a></li>`)
+      .map((p) => `<li><a href="${escapeAttr(`${baseUrl}/posts/${p}`)}">${escapeAttr(p)}</a></li>`)
       .join("");
     htmlBody += `\n<h3>Featured Posts</h3>\n<ul>${links}</ul>`;
   }
@@ -128,13 +128,6 @@ export function listNewsletterIssues(dir = NEWSLETTERS_DIR, siteUrl?: string): N
 export async function getSentSlugs(): Promise<string[]> {
   const rows = await queryD1<{ issue_slug: string }>("SELECT issue_slug FROM newsletter_sent");
   return rows.map((r) => r.issue_slug);
-}
-
-function escapeHTML(raw: string): string {
-  return raw.replace(
-    /[&<>"']/g,
-    (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch] ?? ch,
-  );
 }
 
 export function escapeAttr(raw: string): string {
