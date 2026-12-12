@@ -3,26 +3,32 @@ import { archive } from "../utils/archive";
 import SitePage from "#brand/blocks/site/site-page.astro";
 import EmptyNote from "#brand/blocks/site/empty-note.astro";
 import TopicCards from "#brand/blocks/content/topic-cards.astro";
-import { collectionPage } from "@hmziqrs/brand-core/structured-data";
+import { breadcrumbList, collectionPage } from "@hmziqrs/brand-core/structured-data";
 import { site } from "#brand/site.ts";
 import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 const { categories } = await archive();
 
-const collectionSchema = collectionPage({
-  name: "Blog Categories",
-  description: `Browse all blog categories on ${siteConfig.name}`,
-  url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.categories),
-  isPartOf: { type: "WebSite", url: siteConfig.publicSiteUrl },
-});
+const structuredData = [
+  collectionPage({
+    name: "Blog Categories",
+    description: `Browse all blog categories on ${siteConfig.name}`,
+    url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.categories),
+    isPartOf: { type: "WebSite", url: siteConfig.publicSiteUrl },
+  }),
+  breadcrumbList([
+    { name: "Home", url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.home) },
+    { name: "Categories", url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.categories) },
+  ]),
+];
 ---
 
 <BaseLayout
   head={{
     title: pageTitle("Categories"),
     description: `All ${categories.length} categories on ${siteConfig.name}.`,
-    structuredData: collectionSchema,
+    structuredData,
   }}
 >
   <SitePage title="Categories">

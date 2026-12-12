@@ -18,7 +18,7 @@ export const siteConfig = defineSiteConfig({
   },
   primaryNav: [
     { page: "categories", label: "Categories", match: ["/category"] },
-    { page: "about", label: "About" },
+    { page: "contact", label: "Contact" },
   ],
   footerColumns: [
     {
@@ -33,7 +33,6 @@ export const siteConfig = defineSiteConfig({
     {
       title: "Site",
       links: [
-        { page: "about", label: "About" },
         { page: "contact", label: "Contact" },
         { page: "newsletter", label: "Newsletter" },
       ],
@@ -52,16 +51,6 @@ export const siteConfig = defineSiteConfig({
       "Software, tools, and whatever I learned the hard way. Rust, TypeScript, Flutter, and shipping real things.",
   },
   pages: {
-    about: {
-      title: "About",
-      description: "Building software for 9 years. Writing about the things I build, break, and fix.",
-      paragraphs: [
-        "Building software for 9 years. Mostly TypeScript and Rust on the backend, Flutter for cross-platform, whatever gets the job done.",
-        "Shipped vibekit.link, torii.tools, nutter.tools, and this blog. Each one taught me something I would have rather learned by reading someone else's post. So I write about it here.",
-      ],
-      focusAreas: [],
-      principles: [],
-    },
     contact: {
       title: "Contact",
       description: "Got a project or want to work together. Reach out on X or email.",

@@ -1,11 +1,4 @@
 ---
-/*
- * A post page: the kit's PostArticle (title, lede, facts, byline and tags,
- * the cover as a full-width band that pins under the header as a strip, the
- * body beside its contents rail, share bar and byline, related posts and
- * the newsletter band). The share image is the post's signed card at
- * /og/<slug>.png.
- */
 import { sizes } from "@hmziqrs/brand-core/social/settings";
 import type { CollectionEntry } from "astro:content";
 import PostArticle from "#brand/blocks/content/post-article.astro";
@@ -31,10 +24,7 @@ const url = toAbsoluteUrl(siteConfig.publicSiteUrl, routes.post(post.id));
 const absolute = (path: string) => toAbsoluteUrl(siteConfig.publicSiteUrl, path);
 
 const cover = item.cover;
-// The share image is the post's signed card from /og/<slug>.png: its title
-// and date, on its cover when it has one.
 const shareImage = { src: routes.postOg(post.id), ...sizes.blogOg, alt: data.title };
-// Structured data names the article's own picture: the cover, or the card.
 const coverSrc = typeof cover?.src === "string" ? cover.src : cover?.src.src;
 
 const structuredData = [
@@ -54,7 +44,7 @@ const structuredData = [
     isPartOf: { name: siteConfig.name, url: siteConfig.publicSiteUrl },
   }),
   breadcrumbList([
-    { name: "Home", url: siteConfig.publicSiteUrl },
+    { name: "Home", url: absolute(routes.home) },
     { name: data.category, url: absolute(routes.category(data.category)) },
     { name: data.title, url },
   ]),

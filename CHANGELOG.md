@@ -4,6 +4,19 @@ All notable changes to this blog are documented in this file. It follows [Keep a
 
 ## [Unreleased]
 
+## [0.0.8] - 2026-12-12
+
+_Drop About page with 301 to Contact and complete BreadcrumbList SEO markup_
+
+### Added
+
+- `BreadcrumbList` JSON-LD structured data across Categories, Tags, category/tag archives, Changelog, Contact, Privacy, and Terms pages (with canonical trailing-slash URLs across all pages including posts).
+- 301 redirect from `/about` and `/about/` to `/contact/` in `apps/web/public/_redirects`.
+
+### Removed
+
+- Removed `/about/` from site config, navigation, and footer.
+
 ## [0.0.7] - 2026-12-12
 
 _Remove oversized footer signature wordmark_
@@ -100,7 +113,8 @@ _Initial release_
 - Media pipeline with R2 upload and URL rewriting
 - CI/CD with file-based deploy gates and staging/production environments
 
-[Unreleased]: https://github.com/hmziqrs/blog/compare/v0.0.7...HEAD
+[Unreleased]: https://github.com/hmziqrs/blog/compare/v0.0.8...HEAD
+[0.0.8]: https://github.com/hmziqrs/blog/compare/v0.0.7...v0.0.8
 [0.0.7]: https://github.com/hmziqrs/blog/compare/v0.0.6...v0.0.7
 [0.0.6]: https://github.com/hmziqrs/blog/compare/v0.0.5...v0.0.6
 [0.0.5]: https://github.com/hmziqrs/blog/compare/v0.0.4...v0.0.5

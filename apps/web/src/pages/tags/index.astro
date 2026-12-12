@@ -4,7 +4,7 @@ import SitePage from "#brand/blocks/site/site-page.astro";
 import EmptyNote from "#brand/blocks/site/empty-note.astro";
 import Marker from "#brand/components/marker.astro";
 import { focusRing } from "@hmziqrs/brand-core/recipes";
-import { collectionPage } from "@hmziqrs/brand-core/structured-data";
+import { breadcrumbList, collectionPage } from "@hmziqrs/brand-core/structured-data";
 import { site } from "#brand/site.ts";
 import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../../config/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -23,15 +23,21 @@ for (const entry of tags) {
 
 const grouped = tags.length > TAG_GROUP_THRESHOLD;
 
-const collectionSchema = collectionPage({
-  name: "All Tags",
-  description: `Browse all blog topics and tags on ${siteConfig.name}`,
-  url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.tags),
-  isPartOf: { type: "WebSite", url: siteConfig.publicSiteUrl },
-});
+const structuredData = [
+  collectionPage({
+    name: "All Tags",
+    description: `Browse all blog topics and tags on ${siteConfig.name}`,
+    url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.tags),
+    isPartOf: { type: "WebSite", url: siteConfig.publicSiteUrl },
+  }),
+  breadcrumbList([
+    { name: "Home", url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.home) },
+    { name: "Tags", url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.tags) },
+  ]),
+];
 ---
 
-<BaseLayout head={{ title: pageTitle("Tags"), description: `All ${tags.length} tags on ${siteConfig.name}.`, structuredData: collectionSchema }}>
+<BaseLayout head={{ title: pageTitle("Tags"), description: `All ${tags.length} tags on ${siteConfig.name}.`, structuredData }}>
   <SitePage title="Tags">
     {
       tags.length === 0 ? (

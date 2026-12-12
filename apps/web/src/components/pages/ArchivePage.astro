@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { collectionPage } from "@hmziqrs/brand-core/structured-data";
+import { breadcrumbList, collectionPage } from "@hmziqrs/brand-core/structured-data";
 import SitePage from "#brand/blocks/site/site-page.astro";
 import { site } from "#brand/site.ts";
 import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../../config/site";
@@ -20,15 +20,22 @@ const title = category ? site.topicLabel(term) : site.tagLabel(term);
 const description = `${countLabel(posts.length, "post")} ${category ? "in" : "tagged with"} ${title} on ${siteConfig.name}.`;
 const back = category ? { label: "All categories", href: routes.categories } : { label: "All tags", href: routes.tags };
 const absolute = (path: string) => toAbsoluteUrl(siteConfig.publicSiteUrl, path);
-const structuredData = collectionPage({
-  name: category ? `${title} Articles & Tutorials` : `${title} Articles`,
-  description: category
-    ? `Browse all posts in the ${title} category on ${siteConfig.name}`
-    : `Browse all posts tagged with ${title} on ${siteConfig.name}`,
-  url: absolute(routes[kind](term)),
-  isPartOf: { type: "CollectionPage", url: absolute(back.href) },
-  items: posts.map((post) => ({ name: post.data.title, url: absolute(routes.post(post.id)) })),
-});
+const structuredData = [
+  collectionPage({
+    name: category ? `${title} Articles & Tutorials` : `${title} Articles`,
+    description: category
+      ? `Browse all posts in the ${title} category on ${siteConfig.name}`
+      : `Browse all posts tagged with ${title} on ${siteConfig.name}`,
+    url: absolute(routes[kind](term)),
+    isPartOf: { type: "CollectionPage", url: absolute(back.href) },
+    items: posts.map((post) => ({ name: post.data.title, url: absolute(routes.post(post.id)) })),
+  }),
+  breadcrumbList([
+    { name: "Home", url: absolute(routes.home) },
+    { name: category ? "Categories" : "Tags", url: absolute(back.href) },
+    { name: title, url: absolute(routes[kind](term)) },
+  ]),
+];
 ---
 
 <BaseLayout head={{ title: pageTitle(title), description, structuredData }}>

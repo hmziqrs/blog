@@ -3,12 +3,18 @@ import SitePage from "#brand/blocks/site/site-page.astro";
 import EmptyNote from "#brand/blocks/site/empty-note.astro";
 import ReleaseTimelinePage from "#brand/blocks/content/release-timeline-page.astro";
 import { changelogPage } from "@hmziqrs/brand-core/changelog";
-import { pageTitle, siteConfig } from "../config/site";
+import { breadcrumbList } from "@hmziqrs/brand-core/structured-data";
+import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { changelog, release } from "../utils/release";
+
+const structuredData = breadcrumbList([
+  { name: "Home", url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.home) },
+  { name: "Changelog", url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.changelog) },
+]);
 ---
 
-<BaseLayout head={{ title: pageTitle("Changelog"), description: `Release history for ${siteConfig.name}.` }}>
+<BaseLayout head={{ title: pageTitle("Changelog"), description: `Release history for ${siteConfig.name}.`, structuredData }}>
   <SitePage title="Changelog">
     {
       release.releases > 0 ? (
