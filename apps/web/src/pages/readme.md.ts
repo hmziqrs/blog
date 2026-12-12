@@ -1,33 +1,7 @@
 import type { APIRoute } from "astro";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import content from "@root/README.md?raw";
 
-function findReadme(): string | null {
-  const candidates = [
-    path.resolve(fileURLToPath(import.meta.url), "../../../../../README.md"),
-    path.resolve(fileURLToPath(import.meta.url), "../../../../../../README.md"),
-    path.resolve(fileURLToPath(import.meta.url), "../../../README.md"),
-  ];
-
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) return fs.readFileSync(candidate, "utf-8");
-  }
-
-  return null;
-}
-
-export const GET: APIRoute = () => {
-  const content = findReadme();
-
-  if (!content) {
-    return new Response("README.md not found", {
-      status: 404,
-      headers: { "Content-Type": "text/plain" },
-    });
-  }
-
-  return new Response(content, {
+export const GET: APIRoute = () =>
+  new Response(content, {
     headers: { "Content-Type": "text/markdown; charset=utf-8" },
   });
-};

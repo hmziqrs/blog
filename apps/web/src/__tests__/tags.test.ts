@@ -1,29 +1,25 @@
 import { describe, expect, test } from "bun:test";
+import { indexPosts } from "../utils/posts";
 
-function extractUniqueTags(posts: { data: { tags: string[] } }[]): string[] {
-  return [...new Set(posts.flatMap((p) => p.data.tags))].toSorted();
-}
-
-describe("Tag Extraction", () => {
-  test("extracts unique sorted tags", () => {
-    const posts = [{ data: { tags: ["typescript", "tooling"] } }, { data: { tags: ["typescript", "testing"] } }];
-    expect(extractUniqueTags(posts)).toEqual(["testing", "tooling", "typescript"]);
+describe("published archive", () => {
+  test("excludes drafts and groups each post once per term, newest first", () => {
+    const older = { data: { date: new Date("2026-01-01"), category: "Tools", tags: ["web dev", "astro", "astro"] } };
+    const newer = { data: { date: new Date("2026-03-01"), category: "Tools", tags: ["astro"] } };
+    const draft = { data: { ...older.data, draft: true, category: "Hidden", tags: ["secret"] } };
+    const untagged = { data: { ...older.data, category: "Notes", tags: [] } };
+    const archive = indexPosts([older, draft, newer, untagged]);
+    expect(archive.posts).toEqual([newer, older, untagged]);
+    expect(archive.tags).toEqual([
+      ["astro", [newer, older]],
+      ["web dev", [older]],
+    ]);
+    expect(archive.categories).toEqual([
+      ["Notes", [untagged]],
+      ["Tools", [newer, older]],
+    ]);
   });
 
-  test("handles empty tags", () => {
-    expect(extractUniqueTags([{ data: { tags: [] } }])).toEqual([]);
-  });
-
-  test("handles empty posts array", () => {
-    expect(extractUniqueTags([])).toEqual([]);
-  });
-
-  test("deduplicates tags across posts", () => {
-    const posts = [
-      { data: { tags: ["astro", "bun"] } },
-      { data: { tags: ["bun", "tailwind"] } },
-      { data: { tags: ["astro", "tailwind"] } },
-    ];
-    expect(extractUniqueTags(posts)).toEqual(["astro", "bun", "tailwind"]);
+  test("accepts an empty collection", () => {
+    expect(indexPosts([])).toEqual({ posts: [], tags: [], categories: [] });
   });
 });

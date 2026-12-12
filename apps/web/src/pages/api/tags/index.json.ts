@@ -1,4 +1,4 @@
-import { getCollection } from "astro:content";
+import { archive } from "../../../utils/archive";
 import type { APIRoute } from "astro";
 import { z } from "zod";
 import { type ApiMeta, TagSchema } from "../../../utils/api-schemas";
@@ -12,16 +12,10 @@ export const apiMeta = {
 } satisfies ApiMeta;
 
 export const GET: APIRoute = async () => {
-  const posts = await getCollection("posts", ({ data }) => !data.draft);
-
-  const tagMap = new Map<string, number>();
-  for (const post of posts) {
-    for (const tag of post.data.tags) {
-      tagMap.set(tag, (tagMap.get(tag) ?? 0) + 1);
-    }
-  }
-
-  const tags = [...tagMap.entries()].toSorted((a, b) => b[1] - a[1]).map(([tag, count]) => ({ tag, count }));
+  const { tags: groups } = await archive();
+  const tags = groups
+    .toSorted((a, b) => b[1].length - a[1].length)
+    .map(([tag, posts]) => ({ tag, count: posts.length }));
 
   return new Response(JSON.stringify({ tags }), {
     headers: { "Content-Type": "application/json" },

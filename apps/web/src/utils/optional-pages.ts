@@ -7,7 +7,7 @@ export type OptionalPageEntry =
   | { page: "privacy"; config: LegalPageConfig }
   | { page: "terms"; config: LegalPageConfig };
 
-export function getOptionalPagePaths() {
+export function getOptionalPages() {
   const optionalPages: OptionalPageEntry[] = [];
 
   if (siteConfig.pages.about) {
@@ -23,7 +23,11 @@ export function getOptionalPagePaths() {
     optionalPages.push({ page: "terms", config: siteConfig.pages.terms });
   }
 
-  return optionalPages.map((entry) => ({
+  return optionalPages;
+}
+
+export function getOptionalPagePaths() {
+  return getOptionalPages().map((entry) => ({
     params: { page: entry.page },
     props: entry,
   }));

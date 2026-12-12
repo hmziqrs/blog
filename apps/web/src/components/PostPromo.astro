@@ -1,19 +1,19 @@
 ---
+import { withBase } from "#brand/paths.ts";
 import Section from "#brand/blocks/site/section.astro";
 
 interface Props {
   placement: "side" | "end";
   tags?: readonly string[];
-  script?: boolean;
 }
 
-const { placement, tags = [], script = placement === "end" } = Astro.props;
-const promo = { feed: "/promo/feed.json", tags: tags.join(","), hidden: true };
+const { placement, tags = [] } = Astro.props;
+const promo = { feed: withBase("/promo/feed.json"), tags: tags.join(","), hidden: true };
 ---
 
 {
   placement === "side" ? (
-    <div class="absolute top-0 left-[calc(100%+4rem+46rem+3rem)] hidden w-48 xl:block min-[82rem]:left-[calc(100%+4rem+46rem+4rem)] min-[82rem]:w-52">
+    <div class="hidden xl:block">
       <hmziq-promo variant="sidebar" {...promo} />
     </div>
   ) : (
@@ -23,7 +23,7 @@ const promo = { feed: "/promo/feed.json", tags: tags.join(","), hidden: true };
   )
 }
 
-{script && <script is:inline type="module" src="/promo/embed.min.js"></script>}
+{placement === "end" && <script is:inline type="module" src={withBase("/promo/embed.min.js")}></script>}
 
 <style>
   hmziq-promo {

@@ -1,4 +1,4 @@
-import { getCollection } from "astro:content";
+import { categoryPaths } from "../../../utils/archive";
 import type { GetStaticPaths, APIRoute } from "astro";
 import { z } from "zod";
 import {
@@ -7,7 +7,6 @@ import {
   type SerializablePost,
   serializePostSummary,
 } from "../../../utils/api-schemas";
-import { sortByDateDesc } from "../../../utils/posts";
 
 export const apiMeta = {
   operationId: "getPostsByCategory",
@@ -23,17 +22,7 @@ export const apiMeta = {
   }),
 } satisfies ApiMeta;
 
-export const getStaticPaths = (async () => {
-  const posts = await getCollection("posts", ({ data }) => !data.draft);
-  const allCategories = new Set(posts.map((p) => p.data.category));
-  return [...allCategories].map((category) => ({
-    params: { category: encodeURIComponent(category.toLowerCase()) },
-    props: {
-      category,
-      posts: sortByDateDesc(posts.filter((p) => p.data.category === category)),
-    },
-  }));
-}) satisfies GetStaticPaths;
+export const getStaticPaths = categoryPaths satisfies GetStaticPaths;
 
 export const GET: APIRoute = ({ props }) => {
   const { category, posts } = props as {

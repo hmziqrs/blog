@@ -2,18 +2,29 @@ export function sortByDateDesc<T extends { data: { date: Date } }>(items: readon
   return items.toSorted((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
-export function collectSortedValues(values: Iterable<string>) {
-  return [...new Set(values)].toSorted((a, b) => a.localeCompare(b));
-}
+type ArchivePost = { data: { category: string; tags: readonly string[]; date: Date; draft?: boolean } };
 
-export function countSortedValues(values: Iterable<string>) {
-  const counts = new Map<string, number>();
+export function indexPosts<T extends ArchivePost>(entries: readonly T[]) {
+  const posts = sortByDateDesc(entries.filter(({ data }) => !data.draft));
+  const byCategory = new Map<string, T[]>();
+  const byTag = new Map<string, T[]>();
 
-  for (const value of values) {
-    counts.set(value, (counts.get(value) ?? 0) + 1);
+  function add(groups: Map<string, T[]>, key: string, post: T) {
+    const group = groups.get(key);
+    if (group) group.push(post);
+    else groups.set(key, [post]);
   }
 
-  return [...counts.entries()].toSorted(([left], [right]) => left.localeCompare(right));
+  for (const post of posts) {
+    add(byCategory, post.data.category, post);
+    for (const tag of new Set(post.data.tags)) add(byTag, tag, post);
+  }
+
+  function sortedGroups(groups: Map<string, T[]>) {
+    return [...groups].toSorted(([a], [b]) => a.localeCompare(b));
+  }
+
+  return { posts, categories: sortedGroups(byCategory), tags: sortedGroups(byTag) };
 }
 
 type RelatedCandidate = {

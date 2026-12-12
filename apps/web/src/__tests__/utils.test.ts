@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readingTime } from "../utils/reading-time";
-import { collectSortedValues, countSortedValues, sortByDateDesc } from "../utils/posts";
+import { sortByDateDesc } from "../utils/posts";
 
 describe("readingTime", () => {
   test("returns 1 for short content", () => {
@@ -46,16 +46,5 @@ describe("post utils", () => {
     ];
 
     expect(sortByDateDesc(posts).map((post) => post.id)).toEqual(["newer", "middle", "older"]);
-  });
-
-  test("collectSortedValues de-duplicates and sorts values", () => {
-    expect(collectSortedValues(["react", "astro", "react", "bun"])).toEqual(["astro", "bun", "react"]);
-  });
-
-  test("countSortedValues counts and sorts values", () => {
-    expect(countSortedValues(["astro", "bun", "astro"])).toEqual([
-      ["astro", 2],
-      ["bun", 1],
-    ]);
   });
 });

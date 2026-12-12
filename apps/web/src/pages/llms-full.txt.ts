@@ -1,10 +1,9 @@
+import { archive } from "../utils/archive";
 import type { APIRoute } from "astro";
-import { getCollection } from "astro:content";
 import { siteConfig } from "../config/site";
 
 export const GET: APIRoute = async () => {
-  const posts = await getCollection("posts", ({ data }) => !data.draft);
-  const sorted = posts.toSorted((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  const { posts } = await archive();
 
   const lines: string[] = [];
   lines.push(`# ${siteConfig.name}`);
@@ -12,7 +11,7 @@ export const GET: APIRoute = async () => {
   lines.push(`> ${siteConfig.blog.homeDescription}`);
   lines.push("");
 
-  for (const post of sorted) {
+  for (const post of posts) {
     lines.push(`## ${post.data.title}`);
     lines.push("");
     if (post.data.description) {

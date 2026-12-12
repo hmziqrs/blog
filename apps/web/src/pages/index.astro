@@ -1,5 +1,6 @@
 ---
-import { getCollection } from "astro:content";
+import * as recipes from "@hmziqrs/brand-core/recipes";
+import { archive } from "../utils/archive";
 import Section from "#brand/blocks/site/section.astro";
 import EmptyNote from "#brand/blocks/site/empty-note.astro";
 import PostList from "#brand/blocks/content/post-list.astro";
@@ -8,14 +9,13 @@ import NewsletterBand from "#brand/blocks/sections/newsletter-band.astro";
 import { blog, organization, webSite } from "@hmziqrs/brand-core/structured-data";
 import { site } from "#brand/site.ts";
 import { siteConfig, toAbsoluteUrl } from "../config/site";
+import PostGrid from "../components/PostGrid.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { postItem } from "../utils/post-item";
-import { countSortedValues, sortByDateDesc } from "../utils/posts";
 
-const posts = sortByDateDesc(await getCollection("posts", ({ data }) => !data.draft));
-const items = posts.map(postItem);
-const [lead, ...rest] = items;
-const categories = countSortedValues(posts.map((post) => post.data.category)).map(([topic, count]) => ({ topic, count }));
+const { posts, categories: groups } = await archive();
+const [lead, ...rest] = posts;
+const categories = groups.map(([topic, entries]) => ({ topic, count: entries.length }));
 
 const structuredData = [
   organization({
@@ -28,13 +28,13 @@ const structuredData = [
     name: siteConfig.name,
     url: siteConfig.publicSiteUrl,
     description: siteConfig.blog.homeDescription,
-    inLanguage: "en-US",
+    inLanguage: site.lang,
   }),
   blog({
     name: siteConfig.name,
     url: siteConfig.publicSiteUrl,
     description: siteConfig.blog.homeDescription,
-    inLanguage: "en-US",
+    inLanguage: site.lang,
     author: { name: siteConfig.author.name, url: siteConfig.author.url },
     isPartOf: { type: "WebSite", name: siteConfig.name, url: siteConfig.publicSiteUrl },
   }),
@@ -45,23 +45,28 @@ const structuredData = [
   rhythm="landing"
   head={{ title: siteConfig.blog.homeTitle, description: siteConfig.blog.homeDescription, structuredData }}
 >
-  <h1 class="sr-only">{siteConfig.blog.homeTitle}</h1>
-
   {
-    lead && (
+    lead ? (
       <Section>
-        <PostList posts={[lead]} variant="pictures" lead as="h2" pictureClass="w-full aspect-auto h-[clamp(12rem,22vw,16rem)]" />
+        <PostList posts={[postItem(lead)]} variant="pictures" lead leadAs="h1" pictureClass="w-full aspect-auto h-[clamp(12rem,22vw,16rem)]" />
+      </Section>
+    ) : (
+      <Section>
+        <h1 class={recipes.type.title}>{siteConfig.blog.homeTitle}</h1>
+        <EmptyNote>No posts yet. Check back soon.</EmptyNote>
       </Section>
     )
   }
 
-  <Section title="Latest" more={{ label: "Browse tags", href: site.link("/tags") }} rule>
-    {rest.length === 0 ? <EmptyNote>No posts yet. Check back soon.</EmptyNote> : <PostList posts={rest} variant="pictures" columns={2} pictureClass="w-full aspect-auto h-[clamp(11rem,20vw,13rem)]" />}
-  </Section>
+  {rest.length > 0 && (
+    <Section title="Latest" more={{ label: "Browse tags", href: siteConfig.routes.tags }} rule>
+      <PostGrid posts={rest} as="h3" />
+    </Section>
+  )}
 
   <Section title="Categories">
-    <TopicCards items={categories} href={(topic) => site.topicHref?.(topic) ?? site.link("/categories")} size="sm" />
+    <TopicCards items={categories} href={(topic) => site.topicHref?.(topic) ?? siteConfig.routes.categories} size="sm" />
   </Section>
 
-  <NewsletterBand title="Subscribe to the Newsletter" rss={{ label: "RSS feed", href: siteConfig.routes.rss }} />
+  <NewsletterBand />
 </BaseLayout>

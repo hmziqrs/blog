@@ -6,13 +6,15 @@
  * the newsletter band). The share image is the post's signed card at
  * /og/<slug>.png.
  */
+import { sizes } from "@hmziqrs/brand-core/social/settings";
 import type { CollectionEntry } from "astro:content";
 import PostArticle from "#brand/blocks/content/post-article.astro";
-import NewsletterBand from "#brand/blocks/sections/newsletter-band.astro";
+import { site } from "#brand/site.ts";
 import { tocFrom, type HeadingInfo } from "@hmziqrs/brand-core/scroll-spy";
 import { blogPosting, breadcrumbList } from "@hmziqrs/brand-core/structured-data";
 import PostPromo from "../components/PostPromo.astro";
 import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../config/site";
+import { archive } from "../utils/archive";
 import { postItem } from "../utils/post-item";
 import { relatedPosts } from "../utils/posts";
 import BaseLayout from "./BaseLayout.astro";
@@ -20,10 +22,9 @@ import BaseLayout from "./BaseLayout.astro";
 interface Props {
   post: CollectionEntry<"posts">;
   headings: readonly HeadingInfo[];
-  allPosts: readonly CollectionEntry<"posts">[];
 }
 
-const { post, headings, allPosts } = Astro.props;
+const { post, headings } = Astro.props;
 const { data } = post;
 const item = postItem(post);
 const url = toAbsoluteUrl(siteConfig.publicSiteUrl, routes.post(post.id));
@@ -32,7 +33,7 @@ const absolute = (path: string) => toAbsoluteUrl(siteConfig.publicSiteUrl, path)
 const cover = item.cover;
 // The share image is the post's signed card from /og/<slug>.png: its title
 // and date, on its cover when it has one.
-const shareImage = { src: routes.postOg(post.id), width: 1200, height: 630, alt: data.title };
+const shareImage = { src: routes.postOg(post.id), ...sizes.blogOg, alt: data.title };
 // Structured data names the article's own picture: the cover, or the card.
 const coverSrc = typeof cover?.src === "string" ? cover.src : cover?.src.src;
 
@@ -49,17 +50,18 @@ const structuredData = [
     publisherType: "organization",
     keywords: data.tags,
     articleSection: data.category,
-    inLanguage: "en-US",
+    inLanguage: site.lang,
     isPartOf: { name: siteConfig.name, url: siteConfig.publicSiteUrl },
   }),
   breadcrumbList([
     { name: "Home", url: siteConfig.publicSiteUrl },
-    { name: data.category, url: absolute(routes.category(data.category.toLowerCase())) },
+    { name: data.category, url: absolute(routes.category(data.category)) },
     { name: data.title, url },
   ]),
 ];
 
-const related = relatedPosts(allPosts, { id: post.id, tags: data.tags, category: data.category }).map(postItem);
+const { posts } = await archive();
+const related = relatedPosts(posts, { id: post.id, tags: data.tags, category: data.category }).map(postItem);
 ---
 
 <BaseLayout
@@ -83,12 +85,9 @@ const related = relatedPosts(allPosts, { id: post.id, tags: data.tags, category:
     contents="float"
     header={{ width: "wide", align: "start", coverMode: "band" }}
     related={related}
-    relatedTitle="Related Posts"
-    newsletter={false}
-    class="pb-0"
   >
     <slot />
-    <PostPromo slot="rail" placement="side" tags={data.tags} />
+    <PostPromo slot="aside" placement="side" tags={data.tags} />
     <Fragment slot="after">
       <div data-analytics-post data-slug={post.id} data-title={data.title} aria-hidden="true" hidden></div>
       {
@@ -106,7 +105,6 @@ const related = relatedPosts(allPosts, { id: post.id, tags: data.tags, category:
         )
       }
     </Fragment>
+    <PostPromo slot="before-newsletter" placement="end" tags={data.tags} />
   </PostArticle>
-  <PostPromo placement="end" tags={data.tags} />
-  <NewsletterBand title="Subscribe to the Newsletter" rss={{ label: "RSS feed", href: routes.rss }} class="mt-24 md:mt-32" />
 </BaseLayout>

@@ -21,14 +21,46 @@
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": ["dist/**", ".astro/**"]
     },
+    "web#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env*",
+        "$TURBO_ROOT$/.env*",
+        "$TURBO_ROOT$/site.config.ts",
+        "$TURBO_ROOT$/CHANGELOG.md",
+        "$TURBO_ROOT$/README.md",
+        "$TURBO_ROOT$/content/{posts,newsletters}/**",
+        "$TURBO_ROOT$/content/media-manifest.json"
+      ],
+      "outputs": ["dist/**", ".astro/**"]
+    },
     "build:staging": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env*",
+        "$TURBO_ROOT$/.env*",
+        "$TURBO_ROOT$/site.config.ts",
+        "$TURBO_ROOT$/CHANGELOG.md",
+        "$TURBO_ROOT$/README.md",
+        "$TURBO_ROOT$/content-staging/{posts,newsletters}/**",
+        "$TURBO_ROOT$/content-staging/media-manifest.json"
+      ],
       "outputs": ["dist/**", ".astro/**"]
     },
     "build:prod": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env*",
+        "$TURBO_ROOT$/.env*",
+        "$TURBO_ROOT$/site.config.ts",
+        "$TURBO_ROOT$/CHANGELOG.md",
+        "$TURBO_ROOT$/README.md",
+        "$TURBO_ROOT$/content/{posts,newsletters}/**",
+        "$TURBO_ROOT$/content/media-manifest.json"
+      ],
       "outputs": ["dist/**", ".astro/**"]
     },
     "check-types": {

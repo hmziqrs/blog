@@ -1,5 +1,5 @@
 ---
-import { getCollection } from "astro:content";
+import { archive } from "../utils/archive";
 import SitePage from "#brand/blocks/site/site-page.astro";
 import EmptyNote from "#brand/blocks/site/empty-note.astro";
 import TopicCards from "#brand/blocks/content/topic-cards.astro";
@@ -8,10 +8,8 @@ import { site } from "#brand/site.ts";
 import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { categoriesLede } from "../utils/page-ledes";
-import { countSortedValues } from "../utils/posts";
 
-const posts = await getCollection("posts", ({ data }) => !data.draft);
-const categories = countSortedValues(posts.map((post) => post.data.category));
+const { posts, categories } = await archive();
 
 const collectionSchema = collectionPage({
   name: "Blog Categories",
@@ -37,8 +35,8 @@ const collectionSchema = collectionPage({
         <EmptyNote>No categories yet.</EmptyNote>
       ) : (
         <TopicCards
-          items={categories.map(([topic, count]) => ({ topic, count }))}
-          href={(topic) => site.topicHref?.(topic) ?? site.link("/categories")}
+          items={categories.map(([topic, entries]) => ({ topic, count: entries.length }))}
+          href={(topic) => site.topicHref?.(topic) ?? routes.categories}
           size="sm"
         />
       )

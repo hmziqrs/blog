@@ -1,7 +1,7 @@
+import { archive } from "../../utils/archive";
 import fs from "node:fs";
 import path from "node:path";
 import type { APIRoute } from "astro";
-import { getCollection } from "astro:content";
 import { extractMediaSubpath } from "../../utils/cover-image";
 import { mediaDir } from "../../utils/media-dir";
 
@@ -38,7 +38,7 @@ export async function getStaticPaths() {
   if (import.meta.env.DEV) return files.map((file) => ({ params: { file } }));
 
   // why: a cover written as "./media/photo.jpg" is served from /media/photo.jpg; dev serves every file, a build emits only those a published post's string cover names, so a draft's media never ships.
-  const posts = await getCollection("posts", ({ data }) => !data.draft);
+  const { posts } = await archive();
   const needed = new Set(
     posts.flatMap(({ data }) => {
       const subpath = typeof data.cover === "string" ? extractMediaSubpath(data.cover) : undefined;

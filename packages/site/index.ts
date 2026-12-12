@@ -1,12 +1,14 @@
 export interface SiteNavItem {
   href: string;
   label: string;
+  match?: string[];
 }
 
 export interface SiteNavItemInput {
   label: string;
   href?: string;
-  page?: "about" | "contact" | "privacy" | "terms" | "tags" | "categories";
+  match?: string[];
+  page?: keyof SitePagesConfig | "tags" | "categories" | "home" | "newsletter" | "changelog";
 }
 
 export interface ContentSection {
@@ -90,6 +92,8 @@ export interface RoutesConfig {
   /** An inner page's 1200×630 link card, by the page's path. */
   pageOg: (path: string) => string;
   sitemapIndex: string;
+  newsletter: string;
+  issue: (slug: string) => string;
   changelog: string;
   post: (slug: string) => string;
   tag: (tag: string) => string;
@@ -107,15 +111,15 @@ export interface SiteConfigInput {
   tagDisplayNames?: Record<string, string>;
   blog: BlogConfig;
   primaryNav: SiteNavItemInput[];
-  footerNav: SiteNavItemInput[];
+  footerColumns: { title: string; links: SiteNavItemInput[] }[];
   pages: SitePagesConfig;
 }
 
-export interface SiteConfig extends Omit<SiteConfigInput, "primaryNav" | "footerNav"> {
+export interface SiteConfig extends Omit<SiteConfigInput, "primaryNav" | "footerColumns"> {
   basePath: string;
   publicSiteUrl: string;
   primaryNav: SiteNavItem[];
-  footerNav: SiteNavItem[];
+  footerColumns: { title: string; links: SiteNavItem[] }[];
   routes: RoutesConfig;
 }
 
@@ -144,14 +148,17 @@ export function encodeRouteSegment(value: string) {
 }
 
 export function createRoutes(basePath = "/"): RoutesConfig {
+  const page = (path: string) => withBasePath(basePath, path).replace(/\/+$/, "") + "/";
   return {
-    home: withBasePath(basePath, "/"),
-    about: withBasePath(basePath, "/about"),
-    contact: withBasePath(basePath, "/contact"),
-    privacy: withBasePath(basePath, "/privacy"),
-    terms: withBasePath(basePath, "/terms"),
-    tags: withBasePath(basePath, "/tags"),
-    categories: withBasePath(basePath, "/categories"),
+    home: page("/"),
+    newsletter: page("/newsletter"),
+    issue: (slug) => page(`/newsletter/${slug}`),
+    about: page("/about"),
+    contact: page("/contact"),
+    privacy: page("/privacy"),
+    terms: page("/terms"),
+    tags: page("/tags"),
+    categories: page("/categories"),
     rss: withBasePath(basePath, "/rss.xml"),
     atom: withBasePath(basePath, "/atom.xml"),
     robots: withBasePath(basePath, "/robots.txt"),
@@ -162,10 +169,10 @@ export function createRoutes(basePath = "/"): RoutesConfig {
     postOg: (slug) => withBasePath(basePath, `/og/${slug}.png`),
     pageOg: (path) => withBasePath(basePath, `/og/page/${path.replace(/^\/+|\/+$/g, "") || "index"}.png`),
     sitemapIndex: withBasePath(basePath, "/sitemap-index.xml"),
-    changelog: withBasePath(basePath, "/changelog"),
-    post: (slug) => withBasePath(basePath, `/posts/${slug}`),
-    tag: (tag) => withBasePath(basePath, `/tags/${encodeRouteSegment(tag)}`),
-    category: (category) => withBasePath(basePath, `/category/${encodeRouteSegment(category)}`),
+    changelog: page("/changelog"),
+    post: (slug) => page(`/posts/${slug}`),
+    tag: (tag) => page(`/tags/${encodeRouteSegment(tag)}`),
+    category: (category) => page(`/category/${encodeRouteSegment(category.toLowerCase())}`),
   };
 }
 
@@ -179,6 +186,7 @@ function resolveNavItem(
   pages: SitePagesConfig,
   basePath: string,
 ): SiteNavItem | null {
+  const match = item.match ? { match: item.match } : {};
   if (item.page) {
     if (
       (item.page === "about" || item.page === "contact" || item.page === "privacy" || item.page === "terms") &&
@@ -190,6 +198,7 @@ function resolveNavItem(
     return {
       label: item.label,
       href: routes[item.page],
+      ...match,
     };
   }
 
@@ -197,10 +206,8 @@ function resolveNavItem(
 
   return {
     label: item.label,
-    href:
-      item.href.startsWith("http://") || item.href.startsWith("https://")
-        ? item.href
-        : withBasePath(basePath, item.href),
+    href: withBasePath(basePath, item.href),
+    ...match,
   };
 }
 
@@ -219,7 +226,12 @@ export function defineSiteConfig(input: SiteConfigInput): SiteConfig {
     basePath,
     publicSiteUrl: toAbsoluteUrl(input.siteUrl, routes.home),
     primaryNav: resolveNav(input.primaryNav, routes, input.pages, basePath),
-    footerNav: resolveNav(input.footerNav, routes, input.pages, basePath),
+    footerColumns: input.footerColumns
+      .map(({ title, links }) => ({
+        title,
+        links: resolveNav(links, routes, input.pages, basePath),
+      }))
+      .filter(({ links }) => links.length > 0),
     routes,
   };
 }

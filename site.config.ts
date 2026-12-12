@@ -17,17 +17,34 @@ export const siteConfig = defineSiteConfig({
     ],
   },
   primaryNav: [
+    { page: "categories", label: "Categories", match: ["/category"] },
     { page: "about", label: "About" },
-    { page: "contact", label: "Contact" },
   ],
-  footerNav: [
-    { page: "tags", label: "Tags" },
-    { page: "categories", label: "Categories" },
-    { href: "/newsletter", label: "Newsletter" },
-    { page: "contact", label: "Contact" },
-    { page: "privacy", label: "Privacy" },
-    { page: "terms", label: "Terms" },
-    { href: "/changelog", label: "Changelog" },
+  footerColumns: [
+    {
+      title: "Read",
+      links: [
+        { page: "home", label: "All posts" },
+        { page: "tags", label: "Tags" },
+        { page: "categories", label: "Categories" },
+        { page: "changelog", label: "Changelog" },
+      ],
+    },
+    {
+      title: "Site",
+      links: [
+        { page: "about", label: "About" },
+        { page: "contact", label: "Contact" },
+        { page: "newsletter", label: "Newsletter" },
+      ],
+    },
+    {
+      title: "Small print",
+      links: [
+        { page: "privacy", label: "Privacy" },
+        { page: "terms", label: "Terms" },
+      ],
+    },
   ],
   blog: {
     homeTitle: "Hmziq blog",
