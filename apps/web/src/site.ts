@@ -54,6 +54,7 @@ export default defineSite({
   },
   preset: hmziq,
   credit: false,
+  signature: false,
   id: "blog",
   url: new URL(siteConfig.publicSiteUrl).origin,
   basePath: siteConfig.basePath,
