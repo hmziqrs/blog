@@ -22,7 +22,7 @@ const channels = config.methods.map((method) => ({
 }));
 ---
 
-<SitePage title={config.title} lede={config.description} layout="split">
+<SitePage title={config.title} layout="split">
   <Prose size="page" class={recipes.measure}>
     {config.paragraphs.map((paragraph) => (
       <p>{paragraph}</p>

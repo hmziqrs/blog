@@ -7,9 +7,8 @@ import { collectionPage } from "@hmziqrs/brand-core/structured-data";
 import { site } from "#brand/site.ts";
 import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { categoriesLede } from "../utils/page-ledes";
 
-const { posts, categories } = await archive();
+const { categories } = await archive();
 
 const collectionSchema = collectionPage({
   name: "Blog Categories",
@@ -26,10 +25,7 @@ const collectionSchema = collectionPage({
     structuredData: collectionSchema,
   }}
 >
-  <SitePage
-    title="Categories"
-    lede={categoriesLede(categories.length, posts.length)}
-  >
+  <SitePage title="Categories">
     {
       categories.length === 0 ? (
         <EmptyNote>No categories yet.</EmptyNote>

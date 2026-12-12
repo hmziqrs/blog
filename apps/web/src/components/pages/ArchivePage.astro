@@ -5,7 +5,7 @@ import SitePage from "#brand/blocks/site/site-page.astro";
 import { site } from "#brand/site.ts";
 import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../../config/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { categoryLede, countLabel, tagLede } from "../../utils/page-ledes";
+import { countLabel } from "../../utils/page-ledes";
 import PostGrid from "../PostGrid.astro";
 
 interface Props {
@@ -17,7 +17,6 @@ interface Props {
 const { kind, term, posts } = Astro.props;
 const category = kind === "category";
 const title = category ? site.topicLabel(term) : site.tagLabel(term);
-const lede = category ? categoryLede(posts.length, title) : tagLede(posts.length, title);
 const description = `${countLabel(posts.length, "post")} ${category ? "in" : "tagged with"} ${title} on ${siteConfig.name}.`;
 const back = category ? { label: "All categories", href: routes.categories } : { label: "All tags", href: routes.tags };
 const absolute = (path: string) => toAbsoluteUrl(siteConfig.publicSiteUrl, path);
@@ -33,7 +32,7 @@ const structuredData = collectionPage({
 ---
 
 <BaseLayout head={{ title: pageTitle(title), description, structuredData }}>
-  <SitePage title={title} lede={lede} back={back}>
+  <SitePage title={title} back={back}>
     <PostGrid posts={posts} as="h2" />
   </SitePage>
 </BaseLayout>

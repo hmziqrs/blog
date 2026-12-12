@@ -8,9 +8,9 @@ import { collectionPage } from "@hmziqrs/brand-core/structured-data";
 import { site } from "#brand/site.ts";
 import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../../config/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { countLabel, TAG_GROUP_THRESHOLD, tagsLede } from "../../utils/page-ledes";
+import { countLabel, TAG_GROUP_THRESHOLD } from "../../utils/page-ledes";
 
-const { posts, tags: tagGroups } = await archive();
+const { tags: tagGroups } = await archive();
 const tags = tagGroups.map(([tag, entries]): [string, number] => [tag, entries.length]);
 
 const groups = new Map<string, Array<[string, number]>>();
@@ -32,7 +32,7 @@ const collectionSchema = collectionPage({
 ---
 
 <BaseLayout head={{ title: pageTitle("Tags"), description: `All ${tags.length} tags on ${siteConfig.name}.`, structuredData: collectionSchema }}>
-  <SitePage title="Tags" lede={tagsLede(tags.length, posts.length)}>
+  <SitePage title="Tags">
     {
       tags.length === 0 ? (
         <EmptyNote>No tags yet.</EmptyNote>

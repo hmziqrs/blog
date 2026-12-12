@@ -8,14 +8,13 @@ import { cn } from "#brand/utils.ts";
 import { pageTitle, routes } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { sortByDateDesc } from "../utils/posts";
-import { newsletterLede } from "../utils/page-ledes";
 
 const issues = sortByDateDesc(await getCollection("newsletters"));
 const sectionTitle = cn(recipes.type.section, "text-foreground");
 ---
 
 <BaseLayout head={{ title: pageTitle("Newsletter"), description: "Subscribe to the Hmziq blog newsletter", noindex: true }}>
-  <SitePage title="Newsletter" lede={newsletterLede}>
+  <SitePage title="Newsletter">
     <div class="flex flex-col gap-16 md:gap-24">
       <NewsletterSignup uid="newsletter-page" title="Subscribe" prefill>One email per new post, plus the odd update. That's it.</NewsletterSignup>
 

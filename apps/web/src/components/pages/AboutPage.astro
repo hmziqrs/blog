@@ -21,7 +21,7 @@ const focusIcons = [PenLine, Layers, Compass, BookOpen];
 const sectionTitle = cn(recipes.type.section, "text-foreground");
 ---
 
-<SitePage title={config.title} lede={config.description}>
+<SitePage title={config.title}>
   <div class="flex flex-col gap-12 md:gap-16">
     {config.paragraphs.length > 0 && (
       <Prose size="page" class={recipes.measure}>
