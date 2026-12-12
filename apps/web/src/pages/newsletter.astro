@@ -1,37 +1,23 @@
 ---
 import { getCollection } from "astro:content";
-import OutlineCard from "#brand/blocks/site/outline-card.astro";
+import NewsletterSignup from "../components/NewsletterSignup.astro";
 import SitePage from "#brand/blocks/site/site-page.astro";
 import PostList from "#brand/blocks/content/post-list.astro";
-import NewsletterForm from "#brand/components/newsletter-form.astro";
 import * as recipes from "@hmziqrs/brand-core/recipes";
 import { cn } from "#brand/utils.ts";
-import { site } from "#brand/site.ts";
-import { pageTitle } from "../config/site";
+import { pageTitle, routes } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Turnstile from "#brand/components/turnstile.astro";
-import { newsletterMessages } from "../utils/newsletter";
+import { sortByDateDesc } from "../utils/posts";
 import { newsletterLede } from "../utils/page-ledes";
 
-const issues = (await getCollection("newsletters")).toSorted((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const issues = sortByDateDesc(await getCollection("newsletters"));
 const sectionTitle = cn(recipes.type.section, "text-foreground");
 ---
 
 <BaseLayout head={{ title: pageTitle("Newsletter"), description: "Subscribe to the Hmziq blog newsletter", noindex: true }}>
   <SitePage title="Newsletter" lede={newsletterLede}>
     <div class="flex flex-col gap-16 md:gap-24">
-      <section aria-labelledby="newsletter-signup" class={recipes.measure}>
-        <OutlineCard class="gap-0 sm:p-8">
-          <h2 id="newsletter-signup" class={sectionTitle}>Subscribe</h2>
-          <p class={cn("mt-3", recipes.type.small)}>One email per new post, plus the odd update. That's it.</p>
-          <NewsletterForm variant="stacked" uid="newsletter-page" note={false} prefill messages={newsletterMessages} class="mt-6">
-            <Turnstile slot="captcha" sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || ""} size="flexible" />
-          </NewsletterForm>
-          <p class={cn("mt-6", recipes.type.small)}>
-            By subscribing, you agree to the <a href={site.link("/privacy")} class={cn("rounded-control text-brand-ink underline decoration-brand-ink/40 underline-offset-3 hover:decoration-brand-ink", recipes.focusRing)}>privacy policy</a>.
-          </p>
-        </OutlineCard>
-      </section>
+      <NewsletterSignup uid="newsletter-page" title="Subscribe" prefill>One email per new post, plus the odd update. That's it.</NewsletterSignup>
 
       {
         issues.length > 0 && (
@@ -46,7 +32,7 @@ const sectionTitle = cn(recipes.type.section, "text-foreground");
                 title: issue.data.title,
                 summary: issue.data.description,
                 date: issue.data.date,
-                href: `/newsletter/${issue.id}`,
+                href: routes.issue(issue.id),
               }))}
             />
           </section>

@@ -1,5 +1,5 @@
 ---
-import { getCollection } from "astro:content";
+import { archive } from "../../utils/archive";
 import SitePage from "#brand/blocks/site/site-page.astro";
 import EmptyNote from "#brand/blocks/site/empty-note.astro";
 import Marker from "#brand/components/marker.astro";
@@ -9,10 +9,9 @@ import { site } from "#brand/site.ts";
 import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../../config/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { countLabel, TAG_GROUP_THRESHOLD, tagsLede } from "../../utils/page-ledes";
-import { countSortedValues } from "../../utils/posts";
 
-const posts = await getCollection("posts", ({ data }) => !data.draft);
-const tags = countSortedValues(posts.flatMap((post) => post.data.tags));
+const { posts, tags: tagGroups } = await archive();
+const tags = tagGroups.map(([tag, entries]): [string, number] => [tag, entries.length]);
 
 const groups = new Map<string, Array<[string, number]>>();
 for (const entry of tags) {

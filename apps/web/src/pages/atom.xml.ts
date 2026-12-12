@@ -1,17 +1,16 @@
-import { getCollection } from "astro:content";
+import { archive } from "../utils/archive";
 import type { APIRoute } from "astro";
 import { routes, siteConfig, toAbsoluteUrl } from "../config/site";
 
 export const GET: APIRoute = async () => {
-  const posts = await getCollection("posts", ({ data }) => !data.draft);
-  const sorted = posts.toSorted((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  const { posts } = await archive();
 
   const atomUrl = toAbsoluteUrl(siteConfig.publicSiteUrl, routes.atom);
   const siteUrl = siteConfig.publicSiteUrl;
 
-  const entries = sorted
+  const entries = posts
     .map((post) => {
-      const postUrl = toAbsoluteUrl(siteConfig.publicSiteUrl, `${routes.post(post.id)}/`);
+      const postUrl = toAbsoluteUrl(siteConfig.publicSiteUrl, routes.post(post.id));
       const updated = post.data.date.toISOString();
       const id = `tag:${new URL(siteUrl).hostname},${post.data.date.toISOString().slice(0, 10)}:${post.id}`;
       return `    <entry>
@@ -35,7 +34,7 @@ export const GET: APIRoute = async () => {
   <id>${atomUrl}</id>
   <icon>${toAbsoluteUrl(siteUrl, routes.logo)}</icon>
   <logo>${toAbsoluteUrl(siteUrl, routes.logo)}</logo>
-  <updated>${sorted[0]?.data.date.toISOString() ?? new Date().toISOString()}</updated>
+  <updated>${posts[0]?.data.date.toISOString() ?? new Date().toISOString()}</updated>
   <generator uri="https://astro.build/">Astro</generator>
 ${entries}
 </feed>`;

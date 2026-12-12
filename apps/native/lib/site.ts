@@ -9,13 +9,13 @@ export const SITE = {
   author: siteConfig.author,
   copyrightSiteName: siteConfig.copyrightSiteName,
   copyrightSiteURL: siteConfig.copyrightSiteURL,
-  footerNav: siteConfig.footerNav,
+  footerNav: siteConfig.footerColumns.flatMap(({ links }) => links),
   primaryNav: siteConfig.primaryNav,
   routes: siteConfig.routes,
 } as const;
 
 export function postUrl(slug: string) {
-  return `${SITE.url.replace(/\/$/, "")}/posts/${slug}`;
+  return new URL(SITE.routes.post(slug), SITE.siteUrl).href;
 }
 
 export function absoluteUrl(path: string) {

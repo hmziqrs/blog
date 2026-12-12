@@ -4,6 +4,15 @@ Recorded on 2026-12-11 after the brand-kit integration work on `chore/brand-inte
 
 Kit paths are relative to `node_modules/@hmziqrs/` at version 0.2.2. Line numbers were read on the date above.
 
+## Update on 2026-12-12
+
+The blog now uses kit 0.2.3. The findings below record the earlier 0.2.2 audit.
+
+- Page routes include a trailing slash, including dotted tags. Feed links use the same routes. Existing RSS GUIDs and Atom IDs stay stable. The signup endpoint keeps its slashless POST path.
+- The header and footer use the navigation in `site.config.ts`. The web adapter in `apps/web/src/site.ts` supplies the kit's unprefixed links, labels, and form messages. Signup reflects immediate activation.
+- The homepage lead is the visible h1 and gets high image priority. Post promos use the article's aside and before-newsletter slots. About and Newsletter share a signup component.
+- The archive index and page card map are reused during static builds. Development reloads them on request. Tags count each post once, even when frontmatter repeats a tag.
+
 ## 1. Deferred decisions
 
 ### 1.1 Trailing-slash policy

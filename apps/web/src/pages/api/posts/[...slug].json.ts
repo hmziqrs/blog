@@ -1,12 +1,8 @@
-import { getCollection } from "astro:content";
+import type { CollectionEntry } from "astro:content";
+import { postPaths } from "../../../utils/archive";
 import type { GetStaticPaths, APIRoute } from "astro";
 import { z } from "zod";
-import {
-  type ApiMeta,
-  PostDetailSchema,
-  type SerializablePost,
-  serializePostSummary,
-} from "../../../utils/api-schemas";
+import { type ApiMeta, PostDetailSchema, serializePostSummary } from "../../../utils/api-schemas";
 
 export const apiMeta = {
   operationId: "getPostBySlug",
@@ -19,19 +15,9 @@ export const apiMeta = {
   response: PostDetailSchema,
 } satisfies ApiMeta;
 
-export const getStaticPaths = (async () => {
-  const posts = await getCollection("posts", ({ data }) => !data.draft);
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: { post },
-  }));
-}) satisfies GetStaticPaths;
+export const getStaticPaths = postPaths satisfies GetStaticPaths;
 
-export const GET: APIRoute = ({ props }) => {
-  const { post } = props as {
-    post: SerializablePost & { body?: string };
-  };
-
+export const GET: APIRoute<{ post: CollectionEntry<"posts"> }> = ({ props: { post } }) => {
   return new Response(
     JSON.stringify({
       ...serializePostSummary(post),

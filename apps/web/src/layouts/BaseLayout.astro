@@ -1,8 +1,9 @@
 ---
+import { sizes } from "@hmziqrs/brand-core/social/settings";
 import SiteLayout, { type Props as SiteLayoutProps } from "#brand/blocks/site/site-layout.astro";
 import ConsentBanner from "#brand/components/consent-banner.astro";
 import { focusRing } from "@hmziqrs/brand-core/recipes";
-import { site } from "#brand/site.ts";
+import { stripBase } from "#brand/paths.ts";
 import { routes, siteConfig } from "../config/site";
 import { pageCards } from "../utils/page-cards";
 import { release } from "../utils/release";
@@ -15,10 +16,10 @@ const { head, rhythm = "page", nav, footer } = Astro.props;
 const hasMeasurementId = Boolean(import.meta.env.PUBLIC_FIREBASE_MEASUREMENT_ID);
 const latestVersion = release.latest?.v;
 // An inner page's own link card when it has one (see utils/page-cards), else the site's.
-const path = Astro.url.pathname.replace(/\/+$/, "");
-const card = head?.image ? undefined : (await pageCards()).find((entry) => entry.path === path);
-const image = head?.image ?? (card ? { src: routes.pageOg(card.path), width: 1200, height: 630, alt: card.heading } : undefined);
-const legalLink = `text-foreground transition-colors hover:text-primary rounded-control ${focusRing}`;
+const path = stripBase(Astro.url.pathname).replace(/\/+$/, "");
+const card = head?.image !== undefined ? undefined : (await pageCards()).get(path);
+const image = head?.image ?? (card ? { src: routes.pageOg(card.path), ...sizes.og, alt: card.heading } : undefined);
+const legalLink = `text-foreground transition-colors hover:text-brand-ink rounded-control ${focusRing}`;
 ---
 
 <SiteLayout
@@ -56,7 +57,7 @@ const legalLink = `text-foreground transition-colors hover:text-primary rounded-
     {latestVersion && (
       <>
         {" · "}
-        <a href={site.link("/changelog")} class={legalLink}>v{latestVersion}</a>
+        <a href={routes.changelog} class={legalLink}>v{latestVersion}</a>
       </>
     )}. Built with{" "}
     <a href="https://astro.build?ref=blog.hmziq.rs" class={legalLink} target="_blank" rel="noopener noreferrer">Astro</a>{" "}
@@ -67,11 +68,7 @@ const legalLink = `text-foreground transition-colors hover:text-primary rounded-
   {
     hasMeasurementId && (
       <Fragment slot="after">
-        <ConsentBanner
-          title={false}
-          lede="This site uses analytics to understand how content performs. No personal data is sold or shared."
-          labels={{ decline: "Decline", accept: "Accept" }}
-        />
+        <ConsentBanner title={false} />
         <script>
           import "../firebase/client";
         </script>

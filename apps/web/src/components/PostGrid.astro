@@ -1,0 +1,20 @@
+---
+import type { CollectionEntry } from "astro:content";
+import PostList from "#brand/blocks/content/post-list.astro";
+import { postItem } from "../utils/post-item";
+
+interface Props {
+  posts: readonly CollectionEntry<"posts">[];
+  as: "h2" | "h3";
+}
+
+const { posts, as } = Astro.props;
+---
+
+<PostList
+  posts={posts.map(postItem)}
+  variant="pictures"
+  columns={2}
+  as={as}
+  pictureClass="w-full aspect-auto h-[clamp(11rem,20vw,13rem)]"
+/>

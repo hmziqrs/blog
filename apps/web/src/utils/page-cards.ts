@@ -1,75 +1,46 @@
 import { getCollection } from "astro:content";
-import { siteConfig } from "../config/site";
-import { release } from "./release";
+import { oncePerBuild } from "./build-cache";
+import { createRoutes } from "@blog/site";
 import { site } from "#brand/site.ts";
+import { siteConfig } from "../config/site";
+import { archive } from "./archive";
+import { getOptionalPages } from "./optional-pages";
 import { categoriesLede, categoryLede, changelogLede, newsletterLede, tagLede, tagsLede } from "./page-ledes";
-import { collectSortedValues } from "./posts";
+import { release } from "./release";
 
 export type PageCard = { path: string; heading: string; lede?: string };
 
-export async function pageCards(): Promise<PageCard[]> {
-  const posts = await getCollection("posts", ({ data }) => !data.draft);
-  const cards: PageCard[] = [];
-
-  const { about, contact, privacy, terms } = siteConfig.pages;
-  for (const [page, config] of [
-    ["about", about],
-    ["contact", contact],
-    ["privacy", privacy],
-    ["terms", terms],
-  ] as const) {
-    if (config) cards.push({ path: `/${page}`, heading: config.title, lede: config.description });
+async function loadCards() {
+  const { posts, categories, tags } = await archive();
+  const paths = createRoutes();
+  const cards = new Map<string, PageCard>();
+  function add(url: string, heading: string, lede?: string) {
+    const path = url.replace(/\/+$/, "");
+    cards.set(path, { path, heading, lede });
   }
 
-  const categories = collectSortedValues(posts.map((post) => post.data.category));
-  cards.push({
-    path: "/categories",
-    heading: "Categories",
-    lede: categoriesLede(categories.length, posts.length),
-  });
-  for (const category of categories) {
-    const n = posts.filter((post) => post.data.category === category).length;
+  for (const { page, config } of getOptionalPages()) {
+    add(paths[page], config.title, config.description);
+  }
+
+  add(paths.categories, "Categories", categoriesLede(categories.length, posts.length));
+  for (const [category, entries] of categories) {
     const name = site.topicLabel(category);
-    cards.push({
-      path: `/category/${encodeURIComponent(category.toLowerCase())}`,
-      heading: name,
-      lede: categoryLede(n, name),
-    });
+    add(paths.category(category), name, categoryLede(entries.length, name));
   }
 
-  const tags = collectSortedValues(posts.flatMap((post) => post.data.tags));
-  cards.push({
-    path: "/tags",
-    heading: "Tags",
-    lede: tagsLede(tags.length, posts.length),
-  });
-  for (const tag of tags) {
-    const n = posts.filter((post) => post.data.tags.includes(tag)).length;
+  add(paths.tags, "Tags", tagsLede(tags.length, posts.length));
+  for (const [tag, entries] of tags) {
     const name = site.tagLabel(tag);
-    cards.push({
-      path: `/tags/${encodeURIComponent(tag)}`,
-      heading: name,
-      lede: tagLede(n, name),
-    });
+    add(paths.tag(tag), name, tagLede(entries.length, name));
   }
 
-  cards.push({
-    path: "/changelog",
-    heading: "Changelog",
-    lede: changelogLede(siteConfig.name, release.releases, release.changes),
-  });
-
-  cards.push({
-    path: "/newsletter",
-    heading: "Newsletter",
-    lede: newsletterLede,
-  });
+  add(paths.changelog, "Changelog", changelogLede(siteConfig.name, release.releases, release.changes));
+  add(paths.newsletter, "Newsletter", newsletterLede);
   for (const issue of await getCollection("newsletters")) {
-    cards.push({
-      path: `/newsletter/${issue.id}`,
-      heading: issue.data.title,
-      lede: issue.data.description,
-    });
+    add(paths.issue(issue.id), issue.data.title, issue.data.description);
   }
   return cards;
 }
+
+export const pageCards = oncePerBuild(loadCards);

@@ -1,22 +1,10 @@
-import { getCollection } from "astro:content";
+import type { CollectionEntry } from "astro:content";
+import { postPaths } from "../../utils/archive";
 import type { GetStaticPaths, APIRoute } from "astro";
 
-export const getStaticPaths = (async () => {
-  const posts = await getCollection("posts", ({ data }) => !data.draft);
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: { post },
-  }));
-}) satisfies GetStaticPaths;
+export const getStaticPaths = postPaths satisfies GetStaticPaths;
 
-export const GET: APIRoute = ({ props }) => {
-  const { post } = props as {
-    post: {
-      id: string;
-      body?: string;
-    };
-  };
-
+export const GET: APIRoute<{ post: CollectionEntry<"posts"> }> = ({ props: { post } }) => {
   return new Response(post.body ?? "", {
     headers: { "Content-Type": "text/markdown; charset=utf-8" },
   });

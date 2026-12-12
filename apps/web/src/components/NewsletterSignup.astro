@@ -1,0 +1,33 @@
+---
+import * as recipes from "@hmziqrs/brand-core/recipes";
+import OutlineCard from "#brand/blocks/site/outline-card.astro";
+import NewsletterForm from "#brand/components/newsletter-form.astro";
+import Turnstile from "#brand/components/turnstile.astro";
+import { site } from "#brand/site.ts";
+import { cn } from "#brand/utils.ts";
+import { routes, siteConfig } from "../config/site";
+
+interface Props {
+  uid: string;
+  title?: string;
+  prefill?: boolean;
+}
+
+const { uid, title = site.strings.newsletter.title, prefill = false } = Astro.props;
+const heading = `${uid}-title`;
+---
+
+<section aria-labelledby={heading} class={recipes.measure}>
+  <OutlineCard class="gap-0 sm:p-8">
+    <h2 id={heading} class={cn(recipes.type.section, "text-foreground")}>{title}</h2>
+    <p class={cn("mt-3", recipes.type.small)}><slot /></p>
+    <NewsletterForm variant="stacked" uid={uid} note={false} prefill={prefill} class="mt-6">
+      <Turnstile slot="captcha" sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || ""} size="flexible" />
+    </NewsletterForm>
+    {siteConfig.pages.privacy && (
+      <p class={cn("mt-6", recipes.type.small)}>
+        By subscribing, you agree to the <a href={routes.privacy} class={cn("rounded-control text-brand-ink underline decoration-brand-ink/40 underline-offset-3 hover:decoration-brand-ink", recipes.focusRing)}>privacy policy</a>.
+      </p>
+    )}
+  </OutlineCard>
+</section>

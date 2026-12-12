@@ -5,12 +5,16 @@ import { routes } from "../config/site";
 import { normalizeCover } from "./cover-image";
 import { readingTime } from "./reading-time";
 
+const items = new WeakMap<CollectionEntry<"posts">, PostItem>();
+
 /** A post as the kit's lists, cards and post page read it. */
 export function postItem(post: CollectionEntry<"posts">): PostItem {
+  const cached = items.get(post);
+  if (cached) return cached;
   const { data } = post;
   const minutes = readingTime(post.body ?? "");
   const cover = normalizeCover(data.cover);
-  return {
+  const item: PostItem = {
     title: data.title,
     summary: data.description,
     date: data.date,
@@ -30,4 +34,6 @@ export function postItem(post: CollectionEntry<"posts">): PostItem {
     },
     art: artFor(post.id),
   };
+  if (import.meta.env.PROD) items.set(post, item);
+  return item;
 }

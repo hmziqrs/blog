@@ -40,15 +40,21 @@ describe("site config", () => {
     expect(site.newsletter?.rename).toEqual({ "cf-turnstile-response": "token" });
   });
 
+  test("keeps signup messages and the API action consistent with immediate activation", () => {
+    expect(site.strings.newsletter.done).toBe("You're subscribed.");
+    expect(site.newsletter?.page).toBe("/newsletter/");
+    expect(site.link("/api/newsletter/subscribe")).toBe("/api/newsletter/subscribe");
+  });
+
   test("links topics and tags to their pages", () => {
-    expect(site.topicHref?.("Engineering")).toBe("/category/engineering");
+    expect(site.topicHref?.("Engineering")).toBe("/category/engineering/");
     expect(site.topicLabel("engineering")).toBe("Engineering");
-    expect(site.tagHref?.("web dev")).toBe("/tags/web%20dev");
+    expect(site.tagHref?.("web dev")).toBe("/tags/web%20dev/");
   });
 
   test("marks Categories current on a category page", () => {
     const categories = site.nav.find((item) => item.label === "Categories");
-    expect(categories && site.isCurrent(categories, "/category/engineering")).toBe(true);
+    expect(categories && site.isCurrent(categories, "/category/engineering/")).toBe(true);
   });
 
   test("writes dates with the long month", () => {

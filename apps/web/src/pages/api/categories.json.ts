@@ -1,4 +1,4 @@
-import { getCollection } from "astro:content";
+import { archive } from "../../utils/archive";
 import type { APIRoute } from "astro";
 import { z } from "zod";
 import { type ApiMeta, CategorySchema } from "../../utils/api-schemas";
@@ -12,16 +12,10 @@ export const apiMeta = {
 } satisfies ApiMeta;
 
 export const GET: APIRoute = async () => {
-  const posts = await getCollection("posts", ({ data }) => !data.draft);
-
-  const catMap = new Map<string, number>();
-  for (const post of posts) {
-    catMap.set(post.data.category, (catMap.get(post.data.category) ?? 0) + 1);
-  }
-
-  const categories = [...catMap.entries()]
-    .toSorted((a, b) => b[1] - a[1])
-    .map(([category, count]) => ({ category, count }));
+  const { categories: groups } = await archive();
+  const categories = groups
+    .toSorted((a, b) => b[1].length - a[1].length)
+    .map(([category, posts]) => ({ category, count: posts.length }));
 
   return new Response(JSON.stringify({ categories }), {
     headers: { "Content-Type": "application/json" },

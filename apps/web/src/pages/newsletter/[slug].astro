@@ -4,7 +4,7 @@ import SitePage from "#brand/blocks/site/site-page.astro";
 import Prose from "#brand/blocks/site/prose.astro";
 import { site } from "#brand/site.ts";
 import * as recipes from "@hmziqrs/brand-core/recipes";
-import { pageTitle } from "../../config/site";
+import { pageTitle, routes } from "../../config/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
 export async function getStaticPaths() {
@@ -25,7 +25,7 @@ const { Content } = await render(issue);
     size="headline"
     lede={issue.data.description}
     note={`Sent ${site.date(issue.data.date)}`}
-    back={{ label: "All issues", href: site.link("/newsletter") }}
+    back={{ label: "All issues", href: routes.newsletter }}
   >
     <Prose size="post" class={recipes.measure}>
       <Content />

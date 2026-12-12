@@ -1,3 +1,6 @@
+import { sizes } from "@hmziqrs/brand-core/social/settings";
+import { stripBase } from "@hmziqrs/brand-core/paths";
+import { createRoutes, type SiteNavItem } from "@blog/site";
 import { twitterHandle } from "@hmziqrs/brand-core/head";
 import { hmziq } from "@hmziqrs/brand-core/presets/hmziq";
 import { defineSite } from "@hmziqrs/brand-core/site";
@@ -25,7 +28,30 @@ const authorSocials: Social[] = (
   ] satisfies Social[]
 ).filter((entry) => Boolean(entry.href));
 
+// why: the kit adds the base path when rendering links, while native consumes resolved URLs.
+const paths = createRoutes();
+const kitLink = (item: SiteNavItem) => ({ ...item, href: stripBase(siteConfig.basePath, item.href) });
+
 export default defineSite({
+  lang: "en-US",
+  strings: {
+    post: { related: "Related posts" },
+    newsletter: {
+      title: "Subscribe to the newsletter",
+      rss: "RSS feed",
+      invalid: "Enter a valid email address.",
+      captcha: "Complete the check first.",
+      done: "You're subscribed.",
+      busy: "Too many attempts. Try again in {time}.",
+      failed: "Subscription failed. Try again.",
+      offline: "Something went wrong. Try again.",
+    },
+    consent: {
+      lede: "This site uses analytics to understand how content performs. No personal data is sold or shared.",
+      decline: "Decline",
+      accept: "Accept",
+    },
+  },
   preset: hmziq,
   credit: false,
   id: "blog",
@@ -34,47 +60,18 @@ export default defineSite({
   name: siteConfig.name,
   shortName: "Hmziq",
   tagline: siteConfig.blog.homeDescription,
-  nav: [
-    { label: "Categories", href: "/categories", match: ["/category"] },
-    { label: "About", href: "/about" },
-  ],
-  cta: { label: "Subscribe", href: "/newsletter", on: "phone" },
+  nav: siteConfig.primaryNav.map(kitLink),
+  cta: { label: "Subscribe", href: paths.newsletter, on: "phone" },
   github: socialHref("github"),
   footer: {
     variant: "calm",
-    columns: [
-      {
-        title: "Read",
-        links: [
-          { label: "All posts", href: "/" },
-          { label: "Tags", href: "/tags" },
-          { label: "Categories", href: "/categories" },
-          { label: "Changelog", href: "/changelog" },
-        ],
-      },
-      {
-        title: "Site",
-        links: [
-          { label: "About", href: "/about" },
-          { label: "Contact", href: "/contact" },
-          { label: "Newsletter", href: "/newsletter" },
-        ],
-      },
-      {
-        title: "Small print",
-        links: [
-          { label: "Privacy", href: "/privacy" },
-          { label: "Terms", href: "/terms" },
-        ],
-      },
-    ],
+    columns: siteConfig.footerColumns.map(({ title, links }) => ({ title, links: links.map(kitLink) })),
   },
   socials: authorSocials,
   newsletter: {
     action: `${apiBase}/api/newsletter/subscribe`,
     mode: "json",
-    page: "/newsletter",
-    rss: "/rss.xml",
+    page: paths.newsletter,
     note: "",
     // why: Turnstile posts its answer as cf-turnstile-response and the API reads token.
     rename: { "cf-turnstile-response": "token" },
@@ -88,18 +85,18 @@ export default defineSite({
   },
   topics: {
     label: categoryLabel,
-    href: (category) => `/category/${encodeURIComponent(category.toLowerCase())}`,
+    href: paths.category,
   },
   tags: {
     label: (tag) => siteConfig.tagDisplayNames?.[tag] ?? tag,
-    href: (tag) => `/tags/${encodeURIComponent(tag)}`,
+    href: paths.tag,
   },
   copyright: { holder: siteConfig.copyrightSiteName, href: siteConfig.copyrightSiteURL },
   dates: { month: "long" },
-  feeds: { rss: "/rss.xml", atom: "/atom.xml", title: siteConfig.name },
+  feeds: { rss: paths.rss, atom: paths.atom, title: siteConfig.name },
   og: {
-    image: { src: "/og.png", width: 1200, height: 630, alt: siteConfig.name },
-    xImage: { src: "/og-x.png", width: 1200, height: 675, alt: siteConfig.name },
+    image: { src: paths.ogDefault, ...sizes.og, alt: siteConfig.name },
+    xImage: { src: paths.ogX, ...sizes.xCard, alt: siteConfig.name },
   },
   icons: true,
 });

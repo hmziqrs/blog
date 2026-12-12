@@ -3,7 +3,7 @@ import { renderPageCard } from "../../../utils/og-card";
 import { pageCards, type PageCard } from "../../../utils/page-cards";
 
 export const getStaticPaths = (async () =>
-  (await pageCards()).map((card) => ({
+  [...(await pageCards()).values()].map((card) => ({
     params: { page: card.path.replace(/^\/+/, "") },
     props: { card },
   }))) satisfies GetStaticPaths;

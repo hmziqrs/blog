@@ -1,58 +1,10 @@
 ---
-import { getCollection } from "astro:content";
-import SitePage from "#brand/blocks/site/site-page.astro";
-import PostList from "#brand/blocks/content/post-list.astro";
-import { collectionPage } from "@hmziqrs/brand-core/structured-data";
-import { site } from "#brand/site.ts";
-import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../../config/site";
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import { countLabel, categoryLede } from "../../utils/page-ledes";
-import { postItem } from "../../utils/post-item";
-import { collectSortedValues, sortByDateDesc } from "../../utils/posts";
+import ArchivePage from "../../components/pages/ArchivePage.astro";
+import { categoryPaths } from "../../utils/archive";
 
-export async function getStaticPaths() {
-  const posts = await getCollection("posts", ({ data }) => !data.draft);
-  const categories = collectSortedValues(posts.map((post) => post.data.category));
-  return categories.map((category) => ({
-    params: { category: encodeURIComponent(category.toLowerCase()) },
-    props: {
-      posts: posts.filter((p) => p.data.category === category),
-      category,
-    },
-  }));
-}
+export const getStaticPaths = categoryPaths;
 
-interface Props {
-  posts: Awaited<ReturnType<typeof getCollection<"posts">>>;
-  category: string;
-}
-
-const { posts, category } = Astro.props as Props;
-const sortedPosts = sortByDateDesc(posts);
-const displayName = site.topicLabel(category);
-const description = `${countLabel(posts.length, "post")} in ${displayName} on ${siteConfig.name}.`;
-
-const categorySchema = collectionPage({
-  name: `${displayName} Articles & Tutorials`,
-  description: `Browse all posts in the ${displayName} category on ${siteConfig.name}`,
-  url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.category(category.toLowerCase())),
-  isPartOf: {
-    type: "CollectionPage",
-    url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.categories),
-  },
-  items: posts.map((post) => ({
-    name: post.data.title,
-    url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.post(post.id)),
-  })),
-});
+const { category, posts } = Astro.props;
 ---
 
-<BaseLayout head={{ title: pageTitle(displayName), description, structuredData: categorySchema }}>
-  <SitePage
-    title={displayName}
-    lede={categoryLede(posts.length, displayName)}
-    back={{ label: "All categories", href: siteConfig.routes.categories }}
-  >
-    <PostList posts={sortedPosts.map(postItem)} variant="pictures" columns={2} as="h2" pictureClass="w-full aspect-auto h-[clamp(11rem,20vw,13rem)]" empty="No posts in this category yet." />
-  </SitePage>
-</BaseLayout>
+<ArchivePage kind="category" term={category} posts={posts} />
