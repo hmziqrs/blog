@@ -80,9 +80,9 @@
       "typescript": "^6.0.3",
       "@cloudflare/workers-types": "^4.20260702.1",
       "tailwindcss": "^4.3.5",
-      "@hmziqrs/brand-astro": "^0.2.3",
-      "@hmziqrs/brand-core": "^0.2.3",
-      "@hmziqrs/brand-check": "^0.2.3"
+      "@hmziqrs/brand-astro": "^0.2.4",
+      "@hmziqrs/brand-core": "^0.2.4",
+      "@hmziqrs/brand-check": "^0.2.4"
     }
   }
 }
