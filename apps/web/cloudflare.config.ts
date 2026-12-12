@@ -7,7 +7,7 @@ export default defineConfig(({ mode }) => {
     worker: {
       name: staging ? "hmziqblog-web-staging" : "hmziqblog-web",
       compatibilityDate: "2026-11-01",
-      domains: staging ? ["blog-staging.hmziq.rs"] : [],
+      domains: [staging ? "blog-staging.hmziq.rs" : "blog.hmziq.rs"],
       workersDev: false,
       previewUrls: false,
       cache: { enabled: false },

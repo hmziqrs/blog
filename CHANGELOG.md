@@ -4,6 +4,31 @@ All notable changes to this blog are documented in this file. It follows [Keep a
 
 ## [Unreleased]
 
+## [0.0.4] - 2026-12-12
+
+_Brand kit 0.2.4, Cloudflare Workers migration, CSP headers, and canonical trailing slashes_
+
+### Added
+
+- Static Cloudflare Workers deployment via `cf` (`hmziqblog-web` on `blog.hmziq.rs`, `hmziqblog-web-staging` on `blog-staging.hmziq.rs`).
+- Content-Security-Policy, security headers, and `Cache-Control` rules in `apps/web/public/_headers` (with a dedicated `/api-docs*` block for Scalar).
+- Shared post archive index, page card cache, and `NewsletterSignup` component reused across About and Newsletter pages.
+- Nutter Tools promo card rendered through the kit's `PostArticle` `aside` and `before-newsletter` slots.
+- Skip-to-content link, keyboard-scrollable Markdown tables, and deterministic per-page element IDs from `@hmziqrs/brand-*` 0.2.4.
+
+### Changed
+
+- Upgraded `@hmziqrs/brand-core`, `@hmziqrs/brand-astro`, and `@hmziqrs/brand-check` to `0.2.4` via the root workspace catalog.
+- Aligned internal page routes and feeds to trailing-slash canonical URLs while keeping existing RSS GUIDs and Atom IDs stable.
+- Derived web and native navigation from `site.config.ts` and aligned newsletter signup copy with immediate activation.
+- Promoted the homepage lead post heading to the visible `<h1>` with high image fetch priority.
+- Moved the OG card lab (`apps/web/og-lab`) out of the production build into a dev-only brand extension, cutting shipped JS significantly.
+
+### Fixed
+
+- Kept draft posts and their media assets out of production builds.
+- Fixed `/api-docs` heading/description, light-mode link contrast, doubled slashes in `llms.txt` and JSON-LD, unsubscribe markup, and canonical links on error pages.
+
 ## [0.0.3] - 2026-12-09
 
 _The brand kit from npm, and this changelog in one file_
@@ -50,7 +75,8 @@ _Initial release_
 - Media pipeline with R2 upload and URL rewriting
 - CI/CD with file-based deploy gates and staging/production environments
 
-[Unreleased]: https://github.com/hmziqrs/blog/compare/v0.0.3...HEAD
+[Unreleased]: https://github.com/hmziqrs/blog/compare/v0.0.4...HEAD
+[0.0.4]: https://github.com/hmziqrs/blog/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/hmziqrs/blog/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/hmziqrs/blog/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/hmziqrs/blog/releases/tag/v0.0.1

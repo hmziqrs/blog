@@ -6,7 +6,7 @@ Kit paths are relative to `node_modules/@hmziqrs/` at version 0.2.2. Line number
 
 ## Update on 2026-12-12
 
-The blog now uses kit 0.2.3. The findings below record the earlier 0.2.2 audit.
+The blog now uses kit 0.2.4 (consistent oxide orange across themes and explicit light-mode contrast waivers). The findings below record the earlier 0.2.2 audit.
 
 - Page routes include a trailing slash, including dotted tags. Feed links use the same routes. Existing RSS GUIDs and Atom IDs stay stable. The signup endpoint keeps its slashless POST path.
 - The header and footer use the navigation in `site.config.ts`. The web adapter in `apps/web/src/site.ts` supplies the kit's unprefixed links, labels, and form messages. Signup reflects immediate activation.

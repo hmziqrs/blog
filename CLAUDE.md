@@ -1,6 +1,6 @@
 # Blog
 
-Bun monorepo. Astro 7 blog (SSG) + Expo native app. Cloudflare Pages.
+Bun monorepo. Astro 7 blog (SSG) + Expo native app. Cloudflare Workers.
 
 ## Stack
 

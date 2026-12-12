@@ -82,12 +82,12 @@ For emergencies, `workflow_dispatch` with an explicit env target bypasses the ga
 | DLQ       | `newsletter-dlq-staging`      | `newsletter-dlq`       |
 | KV        | `RATE_LIMIT_KV` (staging)     | `RATE_LIMIT_KV` (prod) |
 | Worker    | `hmziqblog-api-staging` (.workers.dev) | `hmziqblog-api` (route on zone) |
-| Web Worker | `hmziqblog-web-staging`      | `hmziqblog-web` (no domain until cutover) |
+| Web Worker | `hmziqblog-web-staging`      | `hmziqblog-web`        |
 | Turnstile | Test keys                     | Real keys              |
-| URL       | `blog-staging.hmziq.rs`       | `blog.hmziq.rs` (Pages until cutover) |
+| URL       | `blog-staging.hmziq.rs`       | `blog.hmziq.rs`        |
 | API       | `hmziqblog-api-staging.*.workers.dev` | `blog.hmziq.rs/api/*`  |
 
-Two static-files-only Workers, both defined in `apps/web/cloudflare.config.ts` and deployed with `cf deploy`. The API Worker and D1 migrations use Wrangler. Until the cutover, `blog.hmziq.rs` is still served by the `hmziqblog` Pages project. Secrets are scoped via GitHub Environments (`stage` / `prod`) — same secret names in each, no prefix needed.
+Two static-files-only Workers, both defined in `apps/web/cloudflare.config.ts` and deployed with `cf deploy`. The API Worker and D1 migrations use Wrangler. Secrets are scoped via GitHub Environments (`stage` / `prod`) — same secret names in each, no prefix needed.
 
 ## CI workflow shape
 

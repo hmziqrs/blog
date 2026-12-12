@@ -219,13 +219,11 @@ If using a different domain, update the pattern accordingly.
 
 ## 9. Create Production Web Worker
 
-The web app is a static-files-only Worker, `hmziqblog-web`, defined in `apps/web/cloudflare.config.ts`. The first deploy creates it:
+The web app is a static-files-only Worker, `hmziqblog-web`, defined in `apps/web/cloudflare.config.ts` with custom domain `blog.hmziq.rs`. The first deploy creates it:
 
 ```bash
 bun run deploy:web:prod
 ```
-
-> The config has no production domain yet. Until the cutover, `blog.hmziq.rs` is still served by the `hmziqblog` Pages project, and this deploy does not update it.
 
 ---
 

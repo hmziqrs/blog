@@ -15,7 +15,6 @@ const { head, rhythm = "page", nav, footer } = Astro.props;
 
 const hasMeasurementId = Boolean(import.meta.env.PUBLIC_FIREBASE_MEASUREMENT_ID);
 const latestVersion = release.latest?.v;
-// An inner page's own link card when it has one (see utils/page-cards), else the site's.
 const path = stripBase(Astro.url.pathname).replace(/\/+$/, "");
 const card = head?.image !== undefined ? undefined : (await pageCards()).get(path);
 const image = head?.image ?? (card ? { src: routes.pageOg(card.path), ...sizes.og, alt: card.heading } : undefined);
@@ -34,8 +33,7 @@ const legalLink = `text-foreground transition-colors hover:text-brand-ink rounde
     {
       hasMeasurementId && (
         <script is:inline>
-          // The consent used to be stored as analytics_consent = "true" | "false";
-          // the kit's consent module keeps {"analytics": bool} under "consent".
+          // why: migrate legacy analytics_consent localStorage key to the kit's consent format.
           try {
             var old = localStorage.getItem("analytics_consent");
             if (old !== null) {
@@ -62,7 +60,7 @@ const legalLink = `text-foreground transition-colors hover:text-brand-ink rounde
     )}. Built with{" "}
     <a href="https://astro.build?ref=blog.hmziq.rs" class={legalLink} target="_blank" rel="noopener noreferrer">Astro</a>{" "}
     and deployed on{" "}
-    <a href="https://pages.cloudflare.com?ref=blog.hmziq.rs" class={legalLink} target="_blank" rel="noopener noreferrer">Cloudflare Pages</a>.
+    <a href="https://workers.cloudflare.com?ref=blog.hmziq.rs" class={legalLink} target="_blank" rel="noopener noreferrer">Cloudflare Workers</a>.
   </Fragment>
 
   {
