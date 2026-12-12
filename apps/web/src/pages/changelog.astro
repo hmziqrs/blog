@@ -5,14 +5,11 @@ import ReleaseTimelinePage from "#brand/blocks/content/release-timeline-page.ast
 import { changelogPage } from "@hmziqrs/brand-core/changelog";
 import { pageTitle, siteConfig } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { changelogLede } from "../utils/page-ledes";
 import { changelog, release } from "../utils/release";
-
-const lede = changelogLede(siteConfig.name, release.releases, release.changes);
 ---
 
 <BaseLayout head={{ title: pageTitle("Changelog"), description: `Release history for ${siteConfig.name}.` }}>
-  <SitePage title="Changelog" lede={lede}>
+  <SitePage title="Changelog">
     {
       release.releases > 0 ? (
         <ReleaseTimelinePage {...changelogPage(changelog)} bare />

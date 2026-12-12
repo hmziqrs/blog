@@ -4,6 +4,15 @@ All notable changes to this blog are documented in this file. It follows [Keep a
 
 ## [Unreleased]
 
+## [0.0.5] - 2026-12-12
+
+_Cleaner footer and changelog header_
+
+### Removed
+
+- Removed the inline newsletter subscribe form from the site footer.
+- Removed the release-count lede line from the changelog page.
+
 ## [0.0.4] - 2026-12-12
 
 _Brand kit 0.2.4, Cloudflare Workers migration, CSP headers, and canonical trailing slashes_
@@ -75,7 +84,8 @@ _Initial release_
 - Media pipeline with R2 upload and URL rewriting
 - CI/CD with file-based deploy gates and staging/production environments
 
-[Unreleased]: https://github.com/hmziqrs/blog/compare/v0.0.4...HEAD
+[Unreleased]: https://github.com/hmziqrs/blog/compare/v0.0.5...HEAD
+[0.0.5]: https://github.com/hmziqrs/blog/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/hmziqrs/blog/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/hmziqrs/blog/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/hmziqrs/blog/compare/v0.0.1...v0.0.2

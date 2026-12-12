@@ -25,7 +25,7 @@ const legalLink = `text-foreground transition-colors hover:text-brand-ink rounde
   head={{ clientRouter: true, ...head, ...(image ? { image } : {}) }}
   rhythm={rhythm}
   nav={{ sticky: true, ...nav }}
-  footer={footer}
+  footer={footer === false ? false : { newsletter: false, ...footer }}
 >
   <Fragment slot="head">
     <meta name="generator" content={Astro.generator} />
