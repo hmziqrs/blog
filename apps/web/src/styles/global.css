@@ -1,9 +1,3 @@
-/*
- * The blog's main stylesheet: Tailwind, then the brand kit's one entry (the
- * fonts, core's theme.css, the kit's stylesheet and the kit files this site
- * uses, listed by the brand integration). Post text is styled by the kit's
- * Prose (core's prose.css); covers invert through ThemedImage's lineArt.
- */
 @import "tailwindcss";
 @source not "../../og-lab";
 @import "#brand/styles/index.css";
@@ -38,6 +32,14 @@
 
   [data-slot="prose"] blockquote:not([data-slot])::before {
     content: none;
+  }
+
+  [data-slot="prose"] table:not([data-slot]) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-slot="prose"] table:not([data-slot]) :is(th, td):last-child {
+    padding-right: 0;
   }
 }
 

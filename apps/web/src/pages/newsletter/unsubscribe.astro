@@ -35,6 +35,22 @@ const panel = "gap-0 py-0 sm:px-8";
         </StatusPanel>
       </OutlineCard>
 
+      <OutlineCard id="empty" class={panel} hidden>
+        <StatusPanel
+          as="h2"
+          title="Unsubscribe link required"
+          lede="Open the unsubscribe link at the bottom of any newsletter email to stop receiving updates."
+          class="py-12"
+        >
+          <Mail slot="icon" />
+          <Fragment slot="actions">
+            <ButtonLink href={routes.home} size="sm" variant="outline">Back to blog</ButtonLink>
+            <ButtonLink href={routes.newsletter} size="sm" variant="outline">Newsletter</ButtonLink>
+            <ButtonLink href={routes.contact} size="sm" variant="ghost">Contact</ButtonLink>
+          </Fragment>
+        </StatusPanel>
+      </OutlineCard>
+
       <OutlineCard id="error" class={panel} hidden>
         <StatusPanel as="h2" tone="destructive" title="Unsubscribe failed" class="py-12">
           <OctagonAlert slot="icon" />
@@ -54,7 +70,7 @@ const panel = "gap-0 py-0 sm:px-8";
     import { onPage } from "@hmziqrs/brand-core/page";
 
     function show(panel: HTMLElement | null) {
-      for (const id of ["loading", "success", "error"]) {
+      for (const id of ["loading", "empty", "success", "error"]) {
         const el = document.getElementById(id);
         if (el) el.hidden = el !== panel;
       }
@@ -93,7 +109,7 @@ const panel = "gap-0 py-0 sm:px-8";
 
       const token = new URLSearchParams(location.search).get("token");
       if (!token) {
-        fail("No unsubscribe token provided.");
+        show(document.getElementById("empty"));
         return;
       }
 

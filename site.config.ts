@@ -1,8 +1,10 @@
 import { defineSiteConfig, formatPageTitle } from "./packages/site/index.ts";
 
+const envSiteUrl = process.env.PUBLIC_SITE_URL?.trim();
+
 export const siteConfig = defineSiteConfig({
   name: "Hmziq blog",
-  siteUrl: process.env.PUBLIC_SITE_URL ?? "https://blog.hmziq.rs",
+  siteUrl: envSiteUrl && envSiteUrl.length > 0 ? envSiteUrl : "https://blog.hmziq.rs",
   copyrightSiteName: "hmziq.rs",
   copyrightSiteURL: "https://hmziq.rs",
   basePath: "/",
@@ -35,6 +37,7 @@ export const siteConfig = defineSiteConfig({
       links: [
         { page: "contact", label: "Contact" },
         { page: "newsletter", label: "Newsletter" },
+        { page: "apiDocs", label: "API Docs" },
       ],
     },
     {
@@ -53,11 +56,8 @@ export const siteConfig = defineSiteConfig({
   pages: {
     contact: {
       title: "Contact",
-      description: "Got a project or want to work together. Reach out on X or email.",
-      paragraphs: [
-        "Got a project? Want to collab on something? Need someone to build software with?",
-        "Fastest way to reach me is X. Email works too. I reply to both.",
-      ],
+      description: "Fastest way to reach me is X. Email works too.",
+      paragraphs: ["Fastest way to reach me is X."],
       methods: [
         {
           label: "X",
@@ -68,16 +68,6 @@ export const siteConfig = defineSiteConfig({
           label: "Email",
           value: "hmziqrs@gmail.com",
           href: "mailto:hmziqrs@gmail.com",
-        },
-        {
-          label: "GitHub",
-          value: "hmziqrs",
-          href: "https://github.com/hmziqrs?ref=blog.hmziq.rs",
-        },
-        {
-          label: "LinkedIn",
-          value: "hmziqrs",
-          href: "https://www.linkedin.com/in/hmziqrs?ref=blog.hmziq.rs",
         },
       ],
     },

@@ -3,13 +3,18 @@ import type { GetStaticPaths, APIRoute } from "astro";
 import { type ApiMeta } from "../../utils/api-schemas";
 import { getOptionalPagePaths, type OptionalPageEntry } from "../../utils/optional-pages";
 
+const enabledPages = getOptionalPagePaths().map((entry) => entry.props.page) as [
+  OptionalPageEntry["page"],
+  ...OptionalPageEntry["page"][],
+];
+
 export const apiMeta = {
   operationId: "getPageConfig",
   summary: "Page configuration",
-  description: "Returns the configuration for an optional page (about, contact, privacy, terms).",
+  description: `Returns the configuration for an optional page (${enabledPages.join(", ")}).`,
   tags: ["pages"],
   parameters: {
-    page: z.enum(["about", "contact", "privacy", "terms"]).describe("Page identifier."),
+    page: z.enum(enabledPages).describe("Page identifier."),
   },
   response: z.object({
     page: z.string(),

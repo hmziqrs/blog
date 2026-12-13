@@ -1,11 +1,17 @@
 ---
+import { ArrowUpRight } from "@lucide/astro";
 import * as recipes from "@hmziqrs/brand-core/recipes";
 import { platformOf } from "@hmziqrs/brand-core/social";
 import type { ContactPageConfig } from "@blog/site";
 import SitePage from "#brand/blocks/site/site-page.astro";
 import Prose from "#brand/blocks/site/prose.astro";
-import ContactChannels from "#brand/blocks/content/contact-channels.astro";
+import ButtonLink from "#brand/blocks/site/button-link.astro";
+import CopyButton from "#brand/components/copy-button.astro";
+import IconTile from "#brand/components/icon-tile.astro";
+import SocialIcon from "#brand/components/social-icon.astro";
+import { site } from "#brand/site.ts";
 import { cn } from "#brand/utils.ts";
+import { siteConfig } from "../../config/site";
 
 interface Props {
   config: ContactPageConfig;
@@ -13,23 +19,103 @@ interface Props {
 
 const { config } = Astro.props;
 
-/* why: the address behind Email opens the mail app and the contact page never prints it. */
-const channels = config.methods.map((method) => ({
-  name: method.label,
-  href: method.href,
-  handle: method.value,
-  platform: platformOf(method.label) ?? "link",
-}));
+const channels = config.methods.map((method) => {
+  const platform = platformOf(method.label) ?? "link";
+  const isMail = method.href.toLowerCase().startsWith("mailto:");
+  const tab = /^https?:\/\//i.test(method.href) && site.isExternal(method.href);
+  return {
+    name: method.label,
+    href: method.href,
+    handle: isMail ? undefined : method.value,
+    summary: isMail ? method.value : undefined,
+    copyText: isMail ? method.value : undefined,
+    platform,
+    tab,
+    oxide: platform === "x",
+  };
+});
+
+const socialUrl = (platform: string) =>
+  siteConfig.author.socials?.find((social) => social.platform === platform)?.url;
+
+const elsewhere = [
+  { label: "Website", href: siteConfig.author.url },
+  { label: "GitHub", href: socialUrl("github"), platform: "github" as const },
+  { label: "LinkedIn", href: socialUrl("linkedin"), platform: "linkedin" as const },
+].filter((item): item is { label: string; href: string; platform?: "github" | "linkedin" } =>
+  Boolean(item.href),
+);
 ---
 
-<SitePage title={config.title} layout="split">
-  <Prose size="page" class={recipes.measure}>
-    {config.paragraphs.map((paragraph) => (
-      <p>{paragraph}</p>
-    ))}
-  </Prose>
-  <section slot="aside" aria-labelledby="contact-channels">
-    <h2 id="contact-channels" class={cn("mb-4", recipes.type.item)}>Channels</h2>
-    <ContactChannels channels={channels} />
-  </section>
+<SitePage title={config.title}>
+  <div class={cn("flex flex-col gap-8", recipes.measure)}>
+    <Prose size="page">
+      {config.paragraphs.map((paragraph) => (
+        <p>{paragraph}</p>
+      ))}
+    </Prose>
+    <ul class="grid gap-4 sm:grid-cols-2">
+      {channels.map((c) => (
+        <li
+          class={cn(
+            "group/channel relative isolate flex h-full min-h-[11rem] flex-col gap-2 overflow-hidden rounded-card p-6 sm:min-h-[13.5rem]",
+            c.oxide
+              ? "band-brand"
+              : "ring-1 ring-foreground/10 transition-shadow hover:ring-primary/50 motion-reduce:transition-none",
+          )}
+        >
+          <span class="mb-auto flex items-start justify-between gap-3 pb-6 sm:pb-8">
+            <IconTile class="size-11 rounded-control">
+              <SocialIcon platform={c.platform} />
+            </IconTile>
+            <span class={cn("inline-flex items-center gap-1 group-hover/channel:text-foreground", recipes.type.small)}>
+              Open
+              {c.tab && <ArrowUpRight class="size-4" aria-hidden="true" />}
+            </span>
+          </span>
+          <div class="flex items-end justify-between gap-3">
+            <div class="flex min-w-0 flex-col gap-2">
+              <a
+                href={c.href}
+                target={c.tab ? "_blank" : undefined}
+                rel={c.tab ? "noopener noreferrer" : undefined}
+                class={cn(
+                  "text-xl font-medium text-foreground no-underline after:absolute after:inset-0 group-hover/channel:underline group-hover/channel:underline-offset-4",
+                  recipes.focusRing,
+                )}
+              >
+                {c.name}
+                {c.tab && <span class="sr-only"> (opens in a new tab)</span>}
+              </a>
+              {c.summary && <span class="truncate text-base text-muted-foreground">{c.summary}</span>}
+              {c.handle && <span class="truncate text-sm text-foreground">{c.handle}</span>}
+            </div>
+            {c.copyText && <CopyButton text={c.copyText} label="Copy" class="relative z-10" />}
+          </div>
+        </li>
+      ))}
+    </ul>
+    {
+      elsewhere.length > 0 && (
+        <section aria-labelledby="contact-elsewhere" class="pt-4">
+          <h2 id="contact-elsewhere" class={recipes.type.label}>Elsewhere</h2>
+          <div class="mt-3 flex flex-wrap gap-2">
+            {elsewhere.map((item) => (
+              <ButtonLink
+                href={item.href}
+                variant="outline"
+                size="sm"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {item.platform && <SocialIcon platform={item.platform} />}
+                {item.label}
+                {!item.platform && <ArrowUpRight class="size-4" aria-hidden="true" />}
+              </ButtonLink>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </div>
 </SitePage>

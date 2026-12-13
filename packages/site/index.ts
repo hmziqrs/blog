@@ -8,7 +8,7 @@ export interface SiteNavItemInput {
   label: string;
   href?: string;
   match?: string[];
-  page?: keyof SitePagesConfig | "tags" | "categories" | "home" | "newsletter" | "changelog";
+  page?: keyof SitePagesConfig | "tags" | "categories" | "home" | "newsletter" | "changelog" | "apiDocs";
 }
 
 export interface ContentSection {
@@ -81,20 +81,16 @@ export interface RoutesConfig {
   atom: string;
   robots: string;
   favicon: string;
-  /** The site mark as a square PNG, for structured data and feeds. */
   logo: string;
-  /** The site's 1200×630 link card. */
   ogDefault: string;
-  /** The site's 1200×675 X card. */
   ogX: string;
-  /** A post's 1200×630 link card, rendered at build time. */
   postOg: (slug: string) => string;
-  /** An inner page's 1200×630 link card, by the page's path. */
   pageOg: (path: string) => string;
   sitemapIndex: string;
   newsletter: string;
   issue: (slug: string) => string;
   changelog: string;
+  apiDocs: string;
   post: (slug: string) => string;
   tag: (tag: string) => string;
   category: (category: string) => string;
@@ -170,6 +166,7 @@ export function createRoutes(basePath = "/"): RoutesConfig {
     pageOg: (path) => withBasePath(basePath, `/og/page/${path.replace(/^\/+|\/+$/g, "") || "index"}.png`),
     sitemapIndex: withBasePath(basePath, "/sitemap-index.xml"),
     changelog: page("/changelog"),
+    apiDocs: page("/api-docs"),
     post: (slug) => page(`/posts/${slug}`),
     tag: (tag) => page(`/tags/${encodeRouteSegment(tag)}`),
     category: (category) => page(`/category/${encodeRouteSegment(category.toLowerCase())}`),
