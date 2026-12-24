@@ -2,7 +2,7 @@
 import { getCollection } from "astro:content";
 import NewsletterSignup from "../components/NewsletterSignup.astro";
 import SitePage from "#brand/blocks/site/site-page.astro";
-import PostList from "#brand/blocks/content/post-list.astro";
+import PostCard from "#brand/blocks/content/post-card.astro";
 import SectionHead from "#brand/blocks/sections/section-head.astro";
 import { pageTitle, routes } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -20,15 +20,20 @@ const issues = sortByDateDesc(await getCollection("newsletters"));
         issues.length > 0 && (
           <section aria-labelledby="past-issues" class="flex flex-col gap-12">
             <SectionHead id="past-issues" title="Past issues" />
-            <PostList
-              labels={{ read: "Read the issue" }}
-              posts={issues.map((issue) => ({
-                title: issue.data.title,
-                summary: issue.data.description,
-                date: issue.data.date,
-                href: routes.issue(issue.id),
-              }))}
-            />
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {issues.map((issue) => (
+                <PostCard
+                  as="h3"
+                  more="Read the issue"
+                  post={{
+                    title: issue.data.title,
+                    summary: issue.data.description,
+                    date: issue.data.date,
+                    href: routes.issue(issue.id),
+                  }}
+                />
+              ))}
+            </div>
           </section>
         )
       }
