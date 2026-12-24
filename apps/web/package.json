@@ -39,7 +39,6 @@
     "@hmziqrs/brand-core": "catalog:",
     "@hmziqrs/brand-textures": "catalog:",
     "@inlang/paraglide-js": "^3.5.1",
-    "@inlang/plugin-message-format": "^4.6.4",
     "@lucide/astro": "^1.48.0",
     "astro": "^7.5.2",
     "zod": "catalog:"
