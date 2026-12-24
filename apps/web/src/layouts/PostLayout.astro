@@ -72,8 +72,6 @@ const related = relatedPosts(posts, { id: post.id, tags: data.tags, category: da
     post={item}
     url={url}
     toc={tocFrom(headings)}
-    contents="float"
-    header={{ width: "wide", align: "start", coverMode: "band" }}
     related={related}
   >
     <slot />

@@ -11,7 +11,8 @@ type Props = Pick<SiteLayoutProps, "head" | "rhythm" | "nav" | "footer">;
 
 const { head, rhythm = "page", nav, footer } = Astro.props;
 
-const latestVersion = release.latest?.v;
+const latest = release.latest?.v;
+const status = latest ? { label: latest, href: routes.changelog } : undefined;
 const footerLink = "underline underline-offset-4 decoration-border hover:text-foreground hover:decoration-foreground transition-colors";
 const path = stripBase(Astro.url.pathname).replace(/\/+$/, "");
 const card = head?.image !== undefined ? undefined : (await pageCards()).get(path);
@@ -21,8 +22,8 @@ const image = head?.image ?? (card ? { src: routes.pageOg(card.path), ...sizes.o
 <SiteLayout
   head={{ clientRouter: true, ...head, ...(image ? { image } : {}) }}
   rhythm={rhythm}
-  nav={{ sticky: true, ...nav }}
-  footer={footer}
+  nav={nav}
+  footer={{ status, ...footer }}
 >
   <Fragment slot="head">
     <meta name="generator" content={Astro.generator} />
@@ -34,12 +35,6 @@ const image = head?.image ?? (card ? { src: routes.pageOg(card.path), ...sizes.o
 
   <Fragment slot="legalAfter">
     {" · "}
-    {latestVersion && (
-      <Fragment>
-        <a href={routes.changelog} class={footerLink}>{latestVersion}</a>
-        {". "}
-      </Fragment>
-    )}
     {"Built with "}
     <a href={`${routes.post("vibe-coding-astro-cloudflare")}#framework`} class={footerLink}>
       Astro and deployed on Cloudflare Workers

@@ -40,11 +40,10 @@ const kitLink = (item: SiteNavItem) => ({ ...item, href: stripBase(siteConfig.ba
 export default defineSite({
   lang: "en-US",
   preset: hmziq,
-  credit: false,
-  signature: false,
   id: "blog",
   url: new URL(siteConfig.publicSiteUrl).origin,
   basePath: siteConfig.basePath,
+  trailingSlash: "always",
   name: siteConfig.name,
   shortName: "Hmziq",
   tagline: siteConfig.blog.homeDescription,
@@ -52,7 +51,6 @@ export default defineSite({
   cta: { label: "Subscribe", href: paths.newsletter, on: "phone" },
   github: socialHref("github"),
   footer: {
-    variant: "calm",
     columns: siteConfig.footerColumns.map(({ title, links }) => ({ title, links: links.map(kitLink) })),
   },
   socials: authorSocials,
