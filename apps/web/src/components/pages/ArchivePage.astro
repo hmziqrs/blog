@@ -41,12 +41,6 @@ const structuredData = [
 
 <BaseLayout head={{ title: pageTitle(title), description, structuredData }}>
   <SitePage title={title} back={back}>
-    <PostList
-      posts={posts.map(postItem)}
-      variant="pictures"
-      columns={2}
-      as="h2"
-      pictureClass="w-full aspect-auto h-[clamp(11rem,20vw,13rem)]"
-    />
+    <PostList posts={posts.map(postItem)} variant="pictures" columns={2} as="h2" />
   </SitePage>
 </BaseLayout>

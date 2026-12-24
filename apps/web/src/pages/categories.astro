@@ -2,11 +2,16 @@
 import { archive } from "../utils/archive";
 import SitePage from "#brand/blocks/site/site-page.astro";
 import EmptyState from "#brand/blocks/site/empty-state.astro";
-import TopicCards from "#brand/blocks/content/topic-cards.astro";
+import PostList from "#brand/blocks/content/post-list.astro";
+import SectionHead from "#brand/blocks/sections/section-head.astro";
 import { breadcrumbList, collectionPage } from "@hmziqrs/brand-core/structured-data";
 import { site } from "#brand/site.ts";
 import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { countLabel } from "../utils/page-ledes";
+import { postItem } from "../utils/post-item";
+
+const POSTS_PER_CATEGORY = 2;
 
 const { categories } = await archive();
 
@@ -36,11 +41,18 @@ const structuredData = [
       categories.length === 0 ? (
         <EmptyState size="inline">No categories yet.</EmptyState>
       ) : (
-        <TopicCards
-          items={categories.map(([topic, entries]) => ({ topic, count: entries.length }))}
-          href={(topic) => site.topicHref?.(topic) ?? routes.categories}
-          size="sm"
-        />
+        <div class="flex flex-col gap-24">
+          {categories.map(([category, entries]) => (
+            <section aria-labelledby={`category-${category}`} class="flex flex-col gap-12">
+              <SectionHead
+                id={`category-${category}`}
+                title={site.topicLabel(category)}
+                more={{ label: `${countLabel(entries.length, "post")} in ${site.topicLabel(category)}`, href: site.topicHref?.(category) ?? routes.categories }}
+              />
+              <PostList posts={entries.slice(0, POSTS_PER_CATEGORY).map(postItem)} variant="pictures" columns={2} />
+            </section>
+          ))}
+        </div>
       )
     }
   </SitePage>
