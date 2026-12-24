@@ -3,6 +3,7 @@ import { sizes } from "@hmziqrs/brand-core/social/settings";
 import SiteLayout, { type Props as SiteLayoutProps } from "#brand/blocks/site/site-layout.astro";
 import { stripBase } from "#brand/paths.ts";
 import { routes } from "../config/site";
+import { archive } from "../utils/archive";
 import { pageCards } from "../utils/page-cards";
 import { release } from "../utils/release";
 import "../styles/global.css";
@@ -12,8 +13,10 @@ type Props = Pick<SiteLayoutProps, "head" | "rhythm" | "nav" | "footer">;
 const { head, rhythm = "page", nav, footer } = Astro.props;
 
 const latest = release.latest?.v;
-const status = latest ? { label: latest, href: routes.changelog } : undefined;
+const status = latest ? { label: `Latest release ${latest}`, href: routes.changelog } : undefined;
 const footerLink = "underline underline-offset-4 decoration-border hover:text-foreground hover:decoration-foreground transition-colors";
+const buildPostId = "vibe-coding-astro-cloudflare";
+const hasBuildPost = (await archive()).posts.some((post) => post.id === buildPostId);
 const path = stripBase(Astro.url.pathname).replace(/\/+$/, "");
 const card = head?.image !== undefined ? undefined : (await pageCards()).get(path);
 const image = head?.image ?? (card ? { src: routes.pageOg(card.path), ...sizes.og, alt: card.heading } : undefined);
@@ -36,9 +39,11 @@ const image = head?.image ?? (card ? { src: routes.pageOg(card.path), ...sizes.o
   <Fragment slot="legalAfter">
     {" · "}
     {"Built with "}
-    <a href={`${routes.post("vibe-coding-astro-cloudflare")}#framework`} class={footerLink}>
-      Astro and deployed on Cloudflare Workers
-    </a>
+    {hasBuildPost ? (
+      <a href={`${routes.post(buildPostId)}#framework`} class={footerLink}>Astro and deployed on Cloudflare Workers</a>
+    ) : (
+      "Astro and deployed on Cloudflare Workers"
+    )}
     {"."}
   </Fragment>
 </SiteLayout>
