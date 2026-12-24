@@ -43,7 +43,6 @@ export default defineSite({
   id: "blog",
   url: new URL(siteConfig.publicSiteUrl).origin,
   basePath: siteConfig.basePath,
-  trailingSlash: "always",
   name: siteConfig.name,
   shortName: "Hmziq",
   tagline: siteConfig.blog.homeDescription,
