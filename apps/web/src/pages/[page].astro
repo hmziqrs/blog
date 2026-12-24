@@ -14,6 +14,7 @@ type Props = OptionalPageEntry;
 
 const entry = Astro.props;
 const { config } = entry;
+const padsItself = entry.page === "contact";
 
 const breadcrumbs = breadcrumbList([
   { name: "Home", url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.home) },
@@ -21,7 +22,10 @@ const breadcrumbs = breadcrumbList([
 ]);
 ---
 
-<BaseLayout head={{ title: pageTitle(config.title), description: config.description, structuredData: breadcrumbs }}>
+<BaseLayout
+  rhythm={padsItself ? "flush" : "page"}
+  head={{ title: pageTitle(config.title), description: config.description, structuredData: breadcrumbs }}
+>
   {entry.page === "contact" && <ContactPage config={entry.config} />}
   {(entry.page === "privacy" || entry.page === "terms") && <LegalPage page={entry.page} config={entry.config} />}
 </BaseLayout>
