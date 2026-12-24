@@ -1,6 +1,6 @@
 ---
 import SitePage from "#brand/blocks/site/site-page.astro";
-import EmptyNote from "#brand/blocks/site/empty-note.astro";
+import EmptyState from "#brand/blocks/site/empty-state.astro";
 import ReleaseTimelinePage from "#brand/blocks/content/release-timeline-page.astro";
 import { changelogPage } from "@hmziqrs/brand-core/changelog";
 import { breadcrumbList } from "@hmziqrs/brand-core/structured-data";
@@ -20,7 +20,7 @@ const structuredData = breadcrumbList([
       release.releases > 0 ? (
         <ReleaseTimelinePage {...changelogPage(changelog)} bare />
       ) : (
-        <EmptyNote>No releases yet.</EmptyNote>
+        <EmptyState size="inline">No releases yet.</EmptyState>
       )
     }
   </SitePage>

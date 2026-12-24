@@ -1,5 +1,6 @@
 import { escapeHtml, renderEmailShell } from "@hmziqrs/brand-core/email";
 import { marked } from "marked";
+import { routes, siteConfig } from "../../../../site.config.ts";
 
 export interface NewsletterIssue {
   slug: string;
@@ -14,9 +15,13 @@ function generateEmailHTML(subject: string, htmlBody: string): string {
   return renderEmailShell({
     subject,
     siteName: "blog",
-    siteUrl: "https://blog.hmziq.rs",
-    unsubscribeUrl: "https://blog.hmziq.rs/newsletter/unsubscribe",
+    siteUrl: siteConfig.siteUrl,
+    unsubscribeUrl: new URL(`${routes.newsletter}unsubscribe`, siteConfig.publicSiteUrl).toString(),
     bodyHtml: htmlBody,
+    strings: {
+      reason: (siteName) => `You're receiving this because you subscribed to ${siteName}.`,
+      unsubscribe: "Unsubscribe",
+    },
   });
 }
 
@@ -49,7 +54,10 @@ export function parseNewsletterIssue(slug: string, content: string): NewsletterI
 
   if (posts.length > 0) {
     const links = posts
-      .map((p) => `<li><a href="${escapeHtml(`https://blog.hmziq.rs/posts/${p}`)}">${escapeHtml(p)}</a></li>`)
+      .map((p) => {
+        const postUrl = new URL(routes.post(p), siteConfig.publicSiteUrl).toString();
+        return `<li><a href="${escapeHtml(postUrl)}">${escapeHtml(p)}</a></li>`;
+      })
       .join("");
     renderedBody += `\n<h3>Featured Posts</h3>\n<ul>${links}</ul>`;
   }

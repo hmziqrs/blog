@@ -1,5 +1,4 @@
-import { Hono } from "hono";
-import type { Context } from "hono";
+import { Hono, type Context } from "hono";
 import { cors } from "hono/cors";
 import type { Bindings } from "./env";
 import newsletter from "./modules/newsletter";

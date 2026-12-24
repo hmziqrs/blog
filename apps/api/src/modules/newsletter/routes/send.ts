@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { z } from "zod";
 import type { Bindings } from "@/src/env";
+import { isJsonRequest } from "@/src/lib/http";
 import type { NewsletterMessage } from "../queue";
 
 export const sendSchema = z.object({
@@ -25,10 +26,6 @@ export async function timingSafeEqual(a: string, b: string): Promise<boolean> {
     crypto.subtle.digest("SHA-256", encoder.encode(b)),
   ]);
   return crypto.subtle.timingSafeEqual(new Uint8Array(hashA), new Uint8Array(hashB));
-}
-
-function isJsonRequest(header: string | undefined): boolean {
-  return ((header ?? "").split(";").at(0) ?? "").trim() === "application/json";
 }
 
 async function queueCampaign(c: SendContext, body: SendBody): Promise<Response> {
@@ -59,7 +56,9 @@ async function queueCampaign(c: SendContext, body: SendBody): Promise<Response> 
 async function rollbackCampaign(c: SendContext, slug: string): Promise<void> {
   try {
     await c.env.DB.prepare("DELETE FROM newsletter_sent WHERE issue_slug = ?").bind(slug).run();
-  } catch {}
+  } catch (rollbackError) {
+    console.error("Newsletter rollback error:", rollbackError instanceof Error ? rollbackError.message : "unknown");
+  }
 }
 
 const app = new Hono<{ Bindings: Bindings }>();
@@ -74,7 +73,7 @@ app.post("/", async (c) => {
     return c.json({ error: "Unauthorized" }, 401);
   }
 
-  if (!isJsonRequest(c.req.header("Content-Type"))) {
+  if (!isJsonRequest(c.req.header("Content-Type") ?? null)) {
     return c.json({ error: "Content-Type must be application/json" }, 415);
   }
 

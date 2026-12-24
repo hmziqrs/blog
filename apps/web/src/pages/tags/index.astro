@@ -1,7 +1,7 @@
 ---
 import { archive } from "../../utils/archive";
 import SitePage from "#brand/blocks/site/site-page.astro";
-import EmptyNote from "#brand/blocks/site/empty-note.astro";
+import EmptyState from "#brand/blocks/site/empty-state.astro";
 import Marker from "#brand/components/marker.astro";
 import { focusRing } from "@hmziqrs/brand-core/recipes";
 import { breadcrumbList, collectionPage } from "@hmziqrs/brand-core/structured-data";
@@ -41,7 +41,7 @@ const structuredData = [
   <SitePage title="Tags">
     {
       tags.length === 0 ? (
-        <EmptyNote>No tags yet.</EmptyNote>
+        <EmptyState size="inline">No tags yet.</EmptyState>
       ) : (
         <div class="flex flex-col gap-8">
           {[...(grouped ? groups : new Map([["", tags]]))].map(([letter, entries]) => (

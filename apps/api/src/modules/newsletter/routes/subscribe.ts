@@ -3,6 +3,7 @@ import type { Context } from "hono";
 import { z } from "zod";
 import type { Bindings } from "@/src/env";
 import { normalizeEmail } from "@/src/lib/email";
+import { isJsonRequest, requireClientIp } from "@/src/lib/http";
 import { checkSubscribeRateLimit } from "@/src/lib/rate-limit";
 import { deriveUnsubscribeToken, hashToken } from "@/src/lib/tokens";
 
@@ -16,10 +17,6 @@ const app = new Hono<{ Bindings: Bindings }>();
 
 type SubscribeContext = Context<{ Bindings: Bindings }>;
 type TurnstileResult = "ok" | "failed" | "unreachable";
-
-function isJsonRequest(header: string | undefined): boolean {
-  return ((header ?? "").split(";").at(0) ?? "").trim() === "application/json";
-}
 
 async function verifyTurnstile(secret: string, token: string, remoteIp: string): Promise<TurnstileResult> {
   const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
@@ -36,7 +33,7 @@ async function verifyTurnstile(secret: string, token: string, remoteIp: string):
 type PreparedRequest = { turnstileSecret: string; body: unknown };
 
 async function prepareRequest(c: SubscribeContext): Promise<PreparedRequest | Response> {
-  if (!isJsonRequest(c.req.header("Content-Type"))) {
+  if (!isJsonRequest(c.req.header("Content-Type") ?? null)) {
     return c.json({ error: "Content-Type must be application/json" }, 415);
   }
 
@@ -96,11 +93,8 @@ app.post("/", async (c) => {
       return c.json({ message: "Subscribed" }, 201);
     }
 
-    const ip = c.req.header("CF-Connecting-IP");
-    if (!ip && c.env.ENVIRONMENT === "production") {
-      return c.json({ error: "Missing required headers" }, 400);
-    }
-    const clientIp = ip ?? "unknown";
+    const clientIp = requireClientIp(c);
+    if (clientIp instanceof Response) return clientIp;
 
     const turnstile = await verifyTurnstile(prepared.turnstileSecret, validated.token, clientIp);
     if (turnstile !== "ok") {

@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Bindings } from "@/src/env";
+import { isJsonRequest, requireClientIp } from "@/src/lib/http";
 import { checkUnsubscribeRateLimit } from "@/src/lib/rate-limit";
 import { hashToken } from "@/src/lib/tokens";
 
@@ -39,11 +40,8 @@ app.get("/", async (c) => {
       return c.json({ error: "No unsubscribe token provided" }, 400);
     }
 
-    const ip = c.req.header("CF-Connecting-IP");
-    if (!ip && c.env.ENVIRONMENT === "production") {
-      return c.json({ error: "Missing required headers" }, 400);
-    }
-    const clientIp = ip ?? "unknown";
+    const clientIp = requireClientIp(c);
+    if (clientIp instanceof Response) return clientIp;
 
     const rateLimit = await checkUnsubscribeRateLimit(c.env.RATE_LIMIT_KV, clientIp);
     if (!rateLimit.allowed) {
@@ -62,17 +60,12 @@ app.get("/", async (c) => {
 
 app.post("/", async (c) => {
   try {
-    const contentType = c.req.header("Content-Type") ?? "";
-    const mimeType = contentType.split(";").at(0) ?? "";
-    if (mimeType.trim() !== "application/json") {
+    if (!isJsonRequest(c.req.header("Content-Type") ?? null)) {
       return c.json({ error: "Content-Type must be application/json" }, 415);
     }
 
-    const ip = c.req.header("CF-Connecting-IP");
-    if (!ip && c.env.ENVIRONMENT === "production") {
-      return c.json({ error: "Missing required headers" }, 400);
-    }
-    const clientIp = ip ?? "unknown";
+    const clientIp = requireClientIp(c);
+    if (clientIp instanceof Response) return clientIp;
 
     const rateLimit = await checkUnsubscribeRateLimit(c.env.RATE_LIMIT_KV, clientIp);
     if (!rateLimit.allowed) {

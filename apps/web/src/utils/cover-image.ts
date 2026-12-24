@@ -30,10 +30,6 @@ const mediaSearchDirs = [
 
 const MEDIA_PREFIX_RE = /^(?:\.\.?\/media\/|\/media\/|media\/)/;
 
-/**
- * Strips leading `./media/`, `../media/`, `/media/`, or `media/` while preserving
- * nested subdirectories (e.g. `vespervale/cover.jpg`). Returns undefined for remote URLs.
- */
 export function extractMediaSubpath(cover: string): string | undefined {
   if (MEDIA_PREFIX_RE.test(cover)) {
     return cover.replace(MEDIA_PREFIX_RE, "");
@@ -62,13 +58,9 @@ export function normalizeCover(
   if (cover == null) return undefined;
 
   if (typeof cover === "string") {
-    // A cover written as "./media/photo.jpg" is served from /media/photo.jpg
-    // by the media endpoint; it must be absolute so the same source works on
-    // the home page and under /posts/<slug>.
     const subpath = extractMediaSubpath(cover);
     const src = subpath ? `/media/${subpath}` : cover;
-    // The file's timestamp busts any stale 404 the browser cached for the
-    // same name while covers were broken.
+    // why: the file's mtime busts any stale 404 a browser cached for the same cover URL.
     const version = subpath ? coverVersion(subpath) : undefined;
     const dims = (manifest ?? mediaManifest)?.[cover] ?? (manifest ?? mediaManifest)?.[src];
     return {

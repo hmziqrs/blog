@@ -9,10 +9,10 @@ export default defineConfig(({ mode }) => {
       compatibilityDate: "2026-11-01",
       domains: [staging ? "blog-staging.hmziq.rs" : "blog.hmziq.rs"],
       workersDev: false,
-      previewUrls: false,
+      previewUrls: true,
       cache: { enabled: false },
       assets: {
-        htmlHandling: "auto-trailing-slash",
+        htmlHandling: "force-trailing-slash",
         notFoundHandling: "404-page",
         runWorkerFirst: false,
       },

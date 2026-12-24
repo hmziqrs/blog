@@ -1,3 +1,7 @@
+import type { AboutPageConfig, ContactMethod, ContactPageConfig, ContentSection, LegalPageConfig } from "@blog/site";
+
+export type { AboutPageConfig, ContactMethod, ContactPageConfig, ContentSection, LegalPageConfig };
+
 export interface CoverImage {
   src: string;
   width?: number;
@@ -50,41 +54,6 @@ export interface CategoriesResponse {
 export interface CategoryPostsResponse {
   category: string;
   posts: PostSummary[];
-}
-
-export interface ContentSection {
-  title: string;
-  body: string;
-}
-
-export interface ContactMethod {
-  label: string;
-  value: string;
-  href: string;
-}
-
-export interface AboutPageConfig {
-  title: string;
-  description: string;
-  paragraphs: string[];
-  focusAreas: ContentSection[];
-  principles: ContentSection[];
-}
-
-export interface ContactPageConfig {
-  title: string;
-  description?: string;
-  paragraphs: string[];
-  methods: ContactMethod[];
-}
-
-export interface LegalPageConfig {
-  title: string;
-  description: string;
-  badgeLabel: string;
-  effectiveDate: string;
-  preamble: string[];
-  sections: ContentSection[];
 }
 
 export interface PageConfigResponse {

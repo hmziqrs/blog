@@ -1,6 +1,5 @@
 ---
-import { breadcrumbList, person } from "@hmziqrs/brand-core/structured-data";
-import AboutPage from "../components/pages/AboutPage.astro";
+import { breadcrumbList } from "@hmziqrs/brand-core/structured-data";
 import ContactPage from "../components/pages/ContactPage.astro";
 import LegalPage from "../components/pages/LegalPage.astro";
 import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../config/site";
@@ -16,27 +15,13 @@ type Props = OptionalPageEntry;
 const entry = Astro.props;
 const { config } = entry;
 
-const personSchema =
-  entry.page === "about"
-    ? {
-        ...person({
-          name: siteConfig.author.name,
-          url: siteConfig.author.url,
-          sameAs: (siteConfig.author.socials ?? []).map((social) => social.url),
-        }),
-        jobTitle: "Full-Stack Software Engineer",
-        description: config.description,
-      }
-    : undefined;
 const breadcrumbs = breadcrumbList([
   { name: "Home", url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.home) },
   { name: config.title, url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes[entry.page]) },
 ]);
-const structuredData = personSchema ? [personSchema, breadcrumbs] : breadcrumbs;
 ---
 
-<BaseLayout head={{ title: pageTitle(config.title), description: config.description, structuredData }}>
-  {entry.page === "about" && <AboutPage config={entry.config} />}
+<BaseLayout head={{ title: pageTitle(config.title), description: config.description, structuredData: breadcrumbs }}>
   {entry.page === "contact" && <ContactPage config={entry.config} />}
   {(entry.page === "privacy" || entry.page === "terms") && <LegalPage page={entry.page} config={entry.config} />}
 </BaseLayout>

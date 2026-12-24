@@ -1,5 +1,3 @@
-export { escapeHtml as escapeHTML } from "@hmziqrs/brand-core/email";
-
 export function normalizeEmail(raw: string): string {
   const atIndex = raw.lastIndexOf("@");
   if (atIndex === -1) return raw.toLowerCase().trim();

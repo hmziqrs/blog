@@ -48,8 +48,6 @@ export function buildR2Key(filePath: string, hash: string): string {
   return `${cleanStem}-${hash.slice(0, 8)}${ext}`;
 }
 
-// "posts/foo-abc12345.jpg" → "content/posts/media/foo.jpg"
-// "posts/vespervale/cover-abc12345.jpg" → "content/posts/media/vespervale/cover.jpg"
 export function reverseR2Key(r2Key: string, contentDir = MEDIA_CONTENT_DIR): string | null {
   const ext = path.extname(r2Key);
   const withoutExt = r2Key.slice(0, r2Key.length - ext.length);
@@ -225,9 +223,7 @@ async function cleanup(client: S3Client): Promise<number> {
     if (!existsSync(absPath)) {
       try {
         await client.send(new DeleteObjectCommand({ Bucket: R2_BUCKET_NAME, Key: row.r2_key }));
-      } catch {
-        // best-effort
-      }
+      } catch {}
       await queryD1("DELETE FROM media WHERE local_path = ?", [row.local_path]);
       console.log(`  removed: ${row.local_path}`);
       deleted++;

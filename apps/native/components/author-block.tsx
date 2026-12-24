@@ -13,6 +13,7 @@ const SOCIAL_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   github: "logo-github",
   linkedin: "logo-linkedin",
   reddit: "logo-reddit",
+  discord: "logo-discord",
 };
 
 export function AuthorBlock() {

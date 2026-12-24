@@ -10,6 +10,7 @@ const PLATFORM_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   Email: "mail-outline",
   GitHub: "logo-github",
   LinkedIn: "logo-linkedin",
+  Discord: "logo-discord",
 };
 
 interface ContactMethodRowProps {

@@ -6,9 +6,7 @@ function findMonorepoRoot(): string {
   const candidates: string[] = [];
   try {
     candidates.push(path.dirname(fileURLToPath(import.meta.url)));
-  } catch {
-    // Non-file import.meta.url fallback to process.cwd()
-  }
+  } catch {}
   candidates.push(process.cwd());
 
   for (const start of candidates) {
@@ -35,11 +33,6 @@ export function isDevMode(): boolean {
   return process.env.NODE_ENV !== "production";
 }
 
-/**
- * Resolves the active content root directory.
- * Uses CONTENT_DIR (relative to monorepo root, or absolute) when set;
- * otherwise content-staging/ in dev and content/ in production.
- */
 export function resolveContentRoot(): string {
   const envDir = process.env.CONTENT_DIR;
   if (envDir) {

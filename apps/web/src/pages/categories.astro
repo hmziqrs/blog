@@ -1,7 +1,7 @@
 ---
 import { archive } from "../utils/archive";
 import SitePage from "#brand/blocks/site/site-page.astro";
-import EmptyNote from "#brand/blocks/site/empty-note.astro";
+import EmptyState from "#brand/blocks/site/empty-state.astro";
 import TopicCards from "#brand/blocks/content/topic-cards.astro";
 import { breadcrumbList, collectionPage } from "@hmziqrs/brand-core/structured-data";
 import { site } from "#brand/site.ts";
@@ -34,7 +34,7 @@ const structuredData = [
   <SitePage title="Categories">
     {
       categories.length === 0 ? (
-        <EmptyNote>No categories yet.</EmptyNote>
+        <EmptyState size="inline">No categories yet.</EmptyState>
       ) : (
         <TopicCards
           items={categories.map(([topic, entries]) => ({ topic, count: entries.length }))}

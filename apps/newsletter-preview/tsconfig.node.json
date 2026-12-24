@@ -1,11 +1,9 @@
 {
+  "extends": "@blog/config/tsconfig.base.json",
   "compilerOptions": {
     "composite": true,
-    "skipLibCheck": true,
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "allowSyntheticDefaultImports": true,
-    "strict": true
+    "noEmit": false,
+    "allowSyntheticDefaultImports": true
   },
   "include": ["vite.config.ts", "plugins/newsletters.ts"]
 }

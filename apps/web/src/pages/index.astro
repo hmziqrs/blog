@@ -2,14 +2,13 @@
 import * as recipes from "@hmziqrs/brand-core/recipes";
 import { archive } from "../utils/archive";
 import Section from "#brand/blocks/site/section.astro";
-import EmptyNote from "#brand/blocks/site/empty-note.astro";
+import EmptyState from "#brand/blocks/site/empty-state.astro";
 import PostList from "#brand/blocks/content/post-list.astro";
 import TopicCards from "#brand/blocks/content/topic-cards.astro";
 import NewsletterBand from "#brand/blocks/sections/newsletter-band.astro";
 import { blog, organization, webSite } from "@hmziqrs/brand-core/structured-data";
 import { site } from "#brand/site.ts";
 import { siteConfig, toAbsoluteUrl } from "../config/site";
-import PostGrid from "../components/PostGrid.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { postItem } from "../utils/post-item";
 
@@ -53,14 +52,20 @@ const structuredData = [
     ) : (
       <Section>
         <h1 class={recipes.type.title}>{siteConfig.blog.homeTitle}</h1>
-        <EmptyNote>No posts yet. Check back soon.</EmptyNote>
+        <EmptyState size="inline">No posts yet. Check back soon.</EmptyState>
       </Section>
     )
   }
 
   {rest.length > 0 && (
     <Section title="Latest" more={{ label: "Browse tags", href: siteConfig.routes.tags }} rule>
-      <PostGrid posts={rest} as="h3" />
+      <PostList
+        posts={rest.map(postItem)}
+        variant="pictures"
+        columns={2}
+        as="h3"
+        pictureClass="w-full aspect-auto h-[clamp(11rem,20vw,13rem)]"
+      />
     </Section>
   )}
 

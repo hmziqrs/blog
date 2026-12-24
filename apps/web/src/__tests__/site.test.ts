@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { twitterHandle } from "@hmziqrs/brand-core/head";
+import brandMessages from "../../messages/brand/en.json";
 import site from "../site";
 import { relatedPosts } from "../utils/posts";
 
@@ -41,7 +42,7 @@ describe("site config", () => {
   });
 
   test("keeps signup messages and the API action consistent with immediate activation", () => {
-    expect(site.strings.newsletter.done).toBe("You're subscribed.");
+    expect(brandMessages.brandkit_kit_newsletter_done).toBe("You're subscribed.");
     expect(site.newsletter?.page).toBe("/newsletter/");
     expect(site.link("/api/newsletter/subscribe")).toBe("/api/newsletter/subscribe");
   });

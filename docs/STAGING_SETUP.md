@@ -7,7 +7,7 @@ Complete checklist for setting up the **staging** environment. Every resource is
 ## Prerequisites
 
 - Cloudflare account with domain added
-- `wrangler` CLI installed and authenticated (`wrangler login`)
+- `cf` CLI installed and authenticated (`cf auth login`)
 - R2 plan enabled (free tier ok)
 - API token with the permissions below
 
@@ -23,7 +23,6 @@ Create a token at **My Profile → API Tokens → Create Token** → start with 
 | ------------------ | ------ |
 | Workers Scripts    | Edit   |
 | D1                 | Edit   |
-| Cloudflare Pages   | Edit   |
 | Queues             | Edit   |
 | Workers R2 Storage | Edit   |
 | Workers KV Storage | Edit   |
@@ -41,10 +40,10 @@ Create a token at **My Profile → API Tokens → Create Token** → start with 
 ## 1. Create Staging D1 Database
 
 ```bash
-wrangler d1 create blog-db-staging
+cf d1 create --name blog-db-staging
 ```
 
-Copy the `database_id` into `apps/api/wrangler.toml` under `[[env.staging.d1_databases]]`.
+Copy the `database_id` into `apps/api/cloudflare.config.ts` under the staging branch of `DB: bindings.d1({ ... })`.
 
 ---
 
@@ -53,18 +52,12 @@ Copy the `database_id` into `apps/api/wrangler.toml` under `[[env.staging.d1_dat
 Rate limiting uses Cloudflare Workers KV with TTL-based expiry.
 
 ```bash
-wrangler kv namespace create RATE_LIMIT_KV --env staging
+cf kv namespaces create --title RATE_LIMIT_KV_STAGING
 ```
 
-Copy the returned `id` into `apps/api/wrangler.toml` under `[[env.staging.kv_namespaces]]`.
+Copy the returned `id` into `apps/api/cloudflare.config.ts` under the staging branch of `RATE_LIMIT_KV: bindings.kv({ ... })`.
 
-> Also create a preview namespace for local development:
->
-> ```bash
-> wrangler kv namespace create RATE_LIMIT_KV --preview
-> ```
->
-> Copy the returned `id` as `preview_id` in the top-level `[[kv_namespaces]]` block.
+> Local development (`cf dev`) simulates KV locally in `.cloudflare/state`, so no `preview_id` is needed.
 
 ---
 
@@ -73,8 +66,8 @@ Copy the returned `id` into `apps/api/wrangler.toml` under `[[env.staging.kv_nam
 The main queue and its dead letter queue (DLQ) must both be created:
 
 ```bash
-wrangler queues create newsletter-send-staging
-wrangler queues create newsletter-dlq-staging
+cf queues create --queue-name newsletter-send-staging
+cf queues create --queue-name newsletter-dlq-staging
 ```
 
 Messages that fail after max retries are automatically routed to the DLQ instead of being deleted.
@@ -86,7 +79,7 @@ Messages that fail after max retries are automatically routed to the DLQ instead
 ## 4. Create Staging R2 Bucket
 
 ```bash
-wrangler r2 bucket create blog-media-staging
+cf r2 buckets create --name blog-media-staging
 ```
 
 Generate S3-compatible tokens:
@@ -154,20 +147,20 @@ Use these as `PUBLIC_TURNSTILE_SITE_KEY` (Astro) and `TURNSTILE_SECRET_KEY` (Wor
 
 ## 7. Configure Environment Variables
 
-### Worker Secrets (via `wrangler secret put --env staging`)
+### Worker Secrets (via `cf workers secrets update`)
 
 These are encrypted in Cloudflare — never stored in files.
 
 ```bash
-wrangler secret put TURNSTILE_SECRET_KEY --env staging --config apps/api/wrangler.toml
+cf workers secrets update TURNSTILE_SECRET_KEY --worker hmziqblog-api-staging --type secret_text --text "1x0000000000000000000000000000000AA"
 # → 1x0000000000000000000000000000000AA (test key)
-wrangler secret put NEWSLETTER_SEND_SECRET --env staging --config apps/api/wrangler.toml
+cf workers secrets update NEWSLETTER_SEND_SECRET --worker hmziqblog-api-staging --type secret_text --text "<random-secret>"
 # → generate a random secret (e.g. openssl rand -hex 32)
-wrangler secret put EMAIL_FROM_ADDRESS --env staging --config apps/api/wrangler.toml
+cf workers secrets update EMAIL_FROM_ADDRESS --worker hmziqblog-api-staging --type secret_text --text "no-reply@<your-domain>"
 # → no-reply@<your-domain> (must use a domain with Email Routing enabled)
 ```
 
-### Worker Vars (in `wrangler.toml` `env.staging.vars`)
+### Worker Vars (in `apps/api/cloudflare.config.ts` `env`)
 
 Already configured — no action needed.
 
@@ -333,12 +326,11 @@ Newsletter delivery is handled asynchronously via **Cloudflare Queues**:
 
 ## Related Files
 
-- `apps/api/wrangler.toml` — Cloudflare Workers config
+- `apps/api/cloudflare.config.ts` — Cloudflare Workers config
 - `apps/api/migrations/0001_initial.sql` — Database schema
 - `apps/api/src/modules/newsletter/` — API endpoints (subscribe, unsubscribe, send) + queue consumer
 - `apps/api/src/lib/mailer.ts` — `send_email` binding wrapper
 - `apps/api/src/lib/rate-limit.ts` — KV-based rate limiting
-- `apps/web/src/components/NewsletterForm.astro` — Subscription form
-- `apps/web/src/components/NewsletterModal.astro` — Scroll modal
+- `apps/web/src/components/NewsletterSignup.astro` — Subscription form
 - `scripts/send-newsletter.ts` — Newsletter trigger script (calls Worker endpoint)
 - `.github/workflows/send-newsletter.yml` — CI/CD workflow

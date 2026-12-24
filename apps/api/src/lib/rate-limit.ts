@@ -15,9 +15,7 @@ async function checkAndRecord(kv: KVNamespace, key: string, limit: number): Prom
     try {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) timestamps = parsed;
-    } catch {
-      // corrupt value — treat as empty so a bad write can't permanently 500
-    }
+    } catch {}
   }
 
   const pruned = timestamps.filter((t) => now - t < WINDOW_MS);
@@ -31,7 +29,7 @@ async function checkAndRecord(kv: KVNamespace, key: string, limit: number): Prom
   try {
     await kv.put(key, JSON.stringify(pruned), { expirationTtl: WINDOW_SECONDS });
   } catch {
-    // KV enforces 1 write/second/key — treat a rejected write as rate-limited
+    // why: Cloudflare KV enforces 1 write/second/key, so a rejected write is treated as rate-limited.
     return { allowed: false, retryAfterSec: 1 };
   }
   return { allowed: true };

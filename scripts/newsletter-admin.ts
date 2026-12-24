@@ -1,9 +1,3 @@
-// Usage:
-//   bun run scripts/newsletter-admin.ts stats
-//   bun run scripts/newsletter-admin.ts subscribers
-//   bun run scripts/newsletter-admin.ts sends
-//   bun run scripts/newsletter-admin.ts status
-
 import { queryD1, listNewsletterIssues, getSentSlugs } from "./newsletter-utils.ts";
 
 async function stats() {

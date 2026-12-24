@@ -3,8 +3,8 @@ import * as recipes from "@hmziqrs/brand-core/recipes";
 import OutlineCard from "#brand/blocks/site/outline-card.astro";
 import NewsletterForm from "#brand/components/newsletter-form.astro";
 import Turnstile from "#brand/components/turnstile.astro";
-import { site } from "#brand/site.ts";
-import { cn } from "#brand/utils.ts";
+import { cn } from "#brand/brand-utils.ts";
+import { brandkit_kit_newsletter_title } from "$paraglide/messages/brandkit_kit_newsletter_title.js";
 import { routes, siteConfig } from "../config/site";
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
   prefill?: boolean;
 }
 
-const { uid, title = site.strings.newsletter.title, prefill = false } = Astro.props;
+const { uid, title = brandkit_kit_newsletter_title(), prefill = false } = Astro.props;
 const heading = `${uid}-title`;
 ---
 

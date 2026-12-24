@@ -10,7 +10,7 @@
     "ios": "expo run:ios",
     "prebuild": "expo prebuild",
     "web": "expo start --web",
-    "check-types": "tsc --noEmit"
+    "check-types": "bun check --no-script -p tsconfig.json"
   },
   "dependencies": {
     "@blog/site": "workspace:*",
