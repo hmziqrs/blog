@@ -39,7 +39,7 @@ packages/site/     Shared config types, routes, and helpers
 - Containers: one page-level `Container size="wide"` (`max-w-[82rem] px-6`) per section, aligned to the header/footer. Reading text gets `max-w-[46rem]` on the text element, never on the page wrapper. Legal/contents pages use `lg:grid-cols-[12rem_minmax(0,46rem)] lg:gap-x-16`. Never nest containers.
 - Full-page embeds inside `BaseLayout` (e.g. `/api-docs`) must use `min-height` rather than fixed `height: 100vh` so `SiteFooter` never overlaps overflowing content.
 - Visually verify layout, spacing, typography weights, and dark/light modes across desktop and mobile after UI changes.
-- Update the brand by changing the three `@hmziqrs/*` entries in the root `package.json` catalog together, run `bun install`, then run `bun run qa` and build `apps/web`.
+- Update the brand by setting the four `@hmziqrs/brand-*` entries in the root `package.json` catalog to the same exact version, run `bun install`, then run `bun run qa` and build `apps/web`.
 
 ## Commands
 
