@@ -16,6 +16,7 @@ export const siteConfig = defineSiteConfig({
       { platform: "github", url: "https://github.com/hmziqrs?ref=blog.hmziq.rs" },
       { platform: "linkedin", url: "https://www.linkedin.com/in/hmziqrs?ref=blog.hmziq.rs" },
       { platform: "reddit", url: "https://www.reddit.com/user/hmziq_rs?ref=blog.hmziq.rs" },
+      { platform: "discord", url: "https://discord.com/users/hmziqrs" },
     ],
   },
   primaryNav: [
@@ -41,7 +42,7 @@ export const siteConfig = defineSiteConfig({
       ],
     },
     {
-      title: "Small print",
+      title: "Legal",
       links: [
         { page: "privacy", label: "Privacy" },
         { page: "terms", label: "Terms" },
@@ -68,6 +69,11 @@ export const siteConfig = defineSiteConfig({
           label: "Email",
           value: "hmziqrs@gmail.com",
           href: "mailto:hmziqrs@gmail.com",
+        },
+        {
+          label: "Discord",
+          value: "hmziqrs",
+          href: "https://discord.com/users/hmziqrs",
         },
       ],
     },

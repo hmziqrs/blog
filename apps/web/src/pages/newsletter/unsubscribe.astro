@@ -2,7 +2,7 @@
 import { CircleCheck, Mail, OctagonAlert } from "@lucide/astro";
 import OutlineCard from "#brand/blocks/site/outline-card.astro";
 import SitePage from "#brand/blocks/site/site-page.astro";
-import ButtonLink from "#brand/blocks/site/button-link.astro";
+import Button from "#brand/starwind/button/Button.astro";
 import StatusPanel from "#brand/blocks/site/status-panel.astro";
 import { focusRing } from "@hmziqrs/brand-core/recipes";
 import { pageTitle, routes } from "../../config/site";
@@ -29,8 +29,8 @@ const panel = "gap-0 py-0 sm:px-8";
         <StatusPanel as="h2" tone="success" title="Successfully Unsubscribed" lede="You've been removed from the newsletter. Sorry to see you go." class="py-12">
           <CircleCheck slot="icon" />
           <Fragment slot="actions">
-            <ButtonLink href={routes.home} size="sm">Back to blog</ButtonLink>
-            <ButtonLink href={routes.contact} size="sm" variant="outline">Contact us</ButtonLink>
+            <Button href={routes.home} size="sm">Back to blog</Button>
+            <Button href={routes.contact} size="sm" variant="outline">Contact us</Button>
           </Fragment>
         </StatusPanel>
       </OutlineCard>
@@ -44,9 +44,9 @@ const panel = "gap-0 py-0 sm:px-8";
         >
           <Mail slot="icon" />
           <Fragment slot="actions">
-            <ButtonLink href={routes.home} size="sm" variant="outline">Back to blog</ButtonLink>
-            <ButtonLink href={routes.newsletter} size="sm" variant="outline">Newsletter</ButtonLink>
-            <ButtonLink href={routes.contact} size="sm" variant="ghost">Contact</ButtonLink>
+            <Button href={routes.home} size="sm" variant="outline">Back to blog</Button>
+            <Button href={routes.newsletter} size="sm" variant="outline">Newsletter</Button>
+            <Button href={routes.contact} size="sm" variant="ghost">Contact</Button>
           </Fragment>
         </StatusPanel>
       </OutlineCard>
@@ -56,9 +56,9 @@ const panel = "gap-0 py-0 sm:px-8";
           <OctagonAlert slot="icon" />
           <p id="error-msg" class="text-sm text-destructive"></p>
           <Fragment slot="actions">
-            <ButtonLink href={routes.home} size="sm" variant="outline">Back to blog</ButtonLink>
-            <ButtonLink href={routes.contact} size="sm" variant="outline">Contact support</ButtonLink>
-            <ButtonLink href={routes.privacy} size="sm" variant="ghost">Privacy policy</ButtonLink>
+            <Button href={routes.home} size="sm" variant="outline">Back to blog</Button>
+            <Button href={routes.contact} size="sm" variant="outline">Contact support</Button>
+            <Button href={routes.privacy} size="sm" variant="ghost">Privacy policy</Button>
           </Fragment>
         </StatusPanel>
       </OutlineCard>

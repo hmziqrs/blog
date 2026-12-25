@@ -52,7 +52,7 @@ function SegmentedControl<T extends string>({
             key={option.value}
             onClick={() => onChange(option.value)}
             className={`px-3 py-1.5 text-sm rounded-md transition-colors ${
-              value === option.value ? "bg-accent text-white" : "text-text-secondary hover:text-text-primary"
+              value === option.value ? "bg-accent text-text-on-accent" : "text-text-secondary hover:text-text-primary"
             }`}
           >
             {option.label}

@@ -58,9 +58,7 @@ function handleMarkdownLink(url: string, appRouter: typeof router) {
         return false;
       }
     }
-  } catch {
-    /* fall through */
-  }
+  } catch {}
 
   Linking.openURL(resolved).catch(() => {});
   return false;

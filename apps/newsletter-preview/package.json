@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "bun check --no-script -p tsconfig.json && vite build",
     "preview": "vite preview",
-    "check-types": "tsc --noEmit"
+    "check-types": "bun check --no-script -p tsconfig.json"
   },
   "dependencies": {
     "@hmziqrs/brand-core": "catalog:",

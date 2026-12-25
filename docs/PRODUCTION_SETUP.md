@@ -7,7 +7,7 @@ Complete checklist for setting up the **production** environment. Every resource
 ## Prerequisites
 
 - Cloudflare account with domain added
-- `wrangler` CLI installed and authenticated (`wrangler login`)
+- `cf` CLI installed and authenticated (`cf auth login`)
 - R2 plan enabled (free tier ok)
 - API token with the permissions below
 
@@ -23,7 +23,6 @@ Create a token at **My Profile → API Tokens → Create Token** → start with 
 | ------------------ | ------ |
 | Workers Scripts    | Edit   |
 | D1                 | Edit   |
-| Cloudflare Pages   | Edit   |
 | Queues             | Edit   |
 | Workers R2 Storage | Edit   |
 | Workers KV Storage | Edit   |
@@ -41,10 +40,10 @@ Create a token at **My Profile → API Tokens → Create Token** → start with 
 ## 1. Create Production D1 Database
 
 ```bash
-wrangler d1 create blog-db
+cf d1 create --name blog-db
 ```
 
-Copy the `database_id` into `apps/api/wrangler.toml` under `[[d1_databases]]`.
+Copy the `database_id` into `apps/api/cloudflare.config.ts` under `DB: bindings.d1({ ... })`.
 
 ---
 
@@ -53,18 +52,12 @@ Copy the `database_id` into `apps/api/wrangler.toml` under `[[d1_databases]]`.
 Rate limiting uses Cloudflare Workers KV with TTL-based expiry.
 
 ```bash
-wrangler kv namespace create RATE_LIMIT_KV
+cf kv namespaces create --title RATE_LIMIT_KV
 ```
 
-Copy the returned `id` into `apps/api/wrangler.toml` under `[[kv_namespaces]]`.
+Copy the returned `id` into `apps/api/cloudflare.config.ts` under `RATE_LIMIT_KV: bindings.kv({ ... })`.
 
-> Also create a preview namespace for local development:
->
-> ```bash
-> wrangler kv namespace create RATE_LIMIT_KV --preview
-> ```
->
-> Copy the returned `id` as `preview_id` in the same block. Without `preview_id`, `wrangler dev` writes to the production namespace.
+> Local development (`cf dev`) simulates KV locally in `.cloudflare/state`, so no `preview_id` is needed.
 
 ---
 
@@ -73,8 +66,8 @@ Copy the returned `id` into `apps/api/wrangler.toml` under `[[kv_namespaces]]`.
 The main queue and its dead letter queue (DLQ) must both be created:
 
 ```bash
-wrangler queues create newsletter-send
-wrangler queues create newsletter-dlq
+cf queues create --queue-name newsletter-send
+cf queues create --queue-name newsletter-dlq
 ```
 
 Messages that fail after max retries are automatically routed to the DLQ instead of being deleted.
@@ -86,7 +79,7 @@ Messages that fail after max retries are automatically routed to the DLQ instead
 ## 4. Create Production R2 Bucket
 
 ```bash
-wrangler r2 bucket create blog-media
+cf r2 buckets create --name blog-media
 ```
 
 Generate S3-compatible tokens:
@@ -149,20 +142,20 @@ The newsletter is outbound-only (no-reply). You only need Email Routing enabled 
 
 ## 7. Configure Environment Variables
 
-### Worker Secrets (via `wrangler secret put`)
+### Worker Secrets (via `cf workers secrets update`)
 
 These are encrypted in Cloudflare — never stored in files.
 
 ```bash
-wrangler secret put TURNSTILE_SECRET_KEY --env=""  --config apps/api/wrangler.toml
-# → paste your production Turnstile secret key (from step 5)
-wrangler secret put NEWSLETTER_SEND_SECRET --env=""  --config apps/api/wrangler.toml
+cf workers secrets update TURNSTILE_SECRET_KEY --worker hmziqblog-api --type secret_text --text "<your-prod-turnstile-secret-key>"
+# → paste your production Turnstile secret key (from step 6)
+cf workers secrets update NEWSLETTER_SEND_SECRET --worker hmziqblog-api --type secret_text --text "<random-secret>"
 # → generate a random secret (e.g. openssl rand -hex 32)
-wrangler secret put EMAIL_FROM_ADDRESS --env=""  --config apps/api/wrangler.toml
+cf workers secrets update EMAIL_FROM_ADDRESS --worker hmziqblog-api --type secret_text --text "no-reply@<your-domain>"
 # → no-reply@<your-domain> (must use a domain with Email Routing enabled)
 ```
 
-### Worker Vars (in `wrangler.toml` `[vars]`)
+### Worker Vars (in `apps/api/cloudflare.config.ts` `env`)
 
 Already configured — no action needed.
 
@@ -203,15 +196,16 @@ Also update `site.config.ts` and any domain-specific URLs.
 
 ## 8. Configure Custom Domain Routes
 
-Production uses custom domain routes. The routes are already configured in `wrangler.toml`:
+Production uses custom domain routes. The routes are already configured in `apps/api/cloudflare.config.ts`:
 
-```toml
-[[routes]]
-pattern = "blog.hmziq.rs/api/newsletter/*"
-zone_name = "hmziq.rs"
+```ts
+triggers.fetch({
+  pattern: "blog.hmziq.rs/api/newsletter/*",
+  zone: "hmziq.rs",
+})
 ```
 
-When routes are set, `workers_dev` is automatically inferred as `false` — no separate `*.workers.dev` subdomain is created.
+In production mode, `workersDev` is set to `false` — no separate `*.workers.dev` subdomain is created.
 
 If using a different domain, update the pattern accordingly.
 
@@ -305,12 +299,11 @@ Newsletter delivery is handled asynchronously via **Cloudflare Queues**:
 
 ## Related Files
 
-- `apps/api/wrangler.toml` — Cloudflare Workers config
+- `apps/api/cloudflare.config.ts` — Cloudflare Workers config
 - `apps/api/migrations/0001_initial.sql` — Database schema
 - `apps/api/src/modules/newsletter/` — API endpoints (subscribe, unsubscribe, send) + queue consumer
 - `apps/api/src/lib/mailer.ts` — `send_email` binding wrapper
 - `apps/api/src/lib/rate-limit.ts` — KV-based rate limiting
-- `apps/web/src/components/NewsletterForm.astro` — Subscription form
-- `apps/web/src/components/NewsletterModal.astro` — Scroll modal
+- `apps/web/src/components/NewsletterSignup.astro` — Subscription form
 - `scripts/send-newsletter.ts` — Newsletter trigger script (calls Worker endpoint)
 - `.github/workflows/send-newsletter.yml` — CI/CD workflow

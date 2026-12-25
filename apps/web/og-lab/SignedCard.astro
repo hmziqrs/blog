@@ -21,9 +21,7 @@ export type CardLayout =
 export type CardArt = "rings" | "rings-big" | "ring-field" | "horizon" | "material" | "material-rings" | "material-sharp";
 
 export interface Frost {
-  variant?: "frost" | "smoke" | "tint";
   fill?: string;
-  blur?: string;
   grain?: boolean;
   zoom?: number;
   focus?: string;
@@ -85,7 +83,7 @@ const titleSize = (() => {
 })();
 const trim = "[text-box:trim-both_cap_alphabetic]";
 
-const glassStyle = `--glass-fill: ${frost.fill ?? "48%"}; --glass-blur: ${frost.blur ?? "28px"}`;
+const glassStyle = `--frost-fill: ${frost.fill ?? "48%"}`;
 const coverStyle = frost.zoom ? `transform: scale(${frost.zoom}); object-position: ${frost.focus ?? "center"}` : "";
 const fadeMask = `mask-image: linear-gradient(to right, black ${fade.from}%, transparent ${fade.to}%)`;
 const windowBox = { top: 112, right: 56, bottom: 152, left: 640 };
@@ -98,7 +96,7 @@ const withMaterial = art === "material" || art === "material-rings" || art === "
   {frosted && <img src={image.src} alt="" class="absolute inset-0 size-full scale-110 object-cover" style={coverStyle} />}
   {
     frosted && (
-      <Glass variant={frost.variant ?? "frost"} grain={frost.grain} class="absolute inset-0 rounded-none border-0" style={glassStyle} />
+      <Glass grain={frost.grain} class="absolute inset-0 rounded-none border-0" style={glassStyle} />
     )
   }
   {
@@ -119,7 +117,6 @@ const withMaterial = art === "material" || art === "material-rings" || art === "
         <img src={image.src} alt={image.alt} class="absolute inset-0 size-full object-cover" style={coverStyle} />
         {fade.kind !== "veil" && (
           <Glass
-            variant={frost.variant ?? "frost"}
             grain={frost.grain}
             class="absolute inset-0 rounded-none border-0"
             style={`${glassStyle}; ${fadeMask}`}
@@ -138,7 +135,7 @@ const withMaterial = art === "material" || art === "material-rings" || art === "
   {withMaterial && <ShaderMaterial preset={material} rendering="image" controls={false} loading="eager" class="absolute inset-0" />}
   {
     (art === "material" || art === "material-rings") && (
-      <Glass variant="frost" class="absolute inset-0 rounded-none border-0" style={glassStyle} />
+      <Glass class="absolute inset-0 rounded-none border-0" style={glassStyle} />
     )
   }
   {
@@ -181,7 +178,7 @@ const withMaterial = art === "material" || art === "material-rings" || art === "
       {
         date &&
           (datePill ? (
-            <Glass variant="smoke" class="rounded-full px-4 py-2.5">
+            <Glass class="rounded-full px-4 py-2.5">
               <span class={`block text-[20px] leading-none text-foreground ${trim}`}>{date}</span>
             </Glass>
           ) : (

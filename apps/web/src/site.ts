@@ -19,12 +19,17 @@ const socialHref = (platform: SocialPlatform) =>
 const xHref = socialHref("x");
 const xHandle = twitterHandle(xHref)?.slice(1);
 
+const contactEmail = siteConfig.pages.contact?.methods
+  .find((method) => method.label.toLowerCase() === "email")
+  ?.href.replace(/^mailto:/i, "");
+
 const authorSocials: Social[] = (
   [
     { platform: "github", href: socialHref("github") },
     { platform: "x", href: xHref, ...(xHandle ? { handle: xHandle } : {}) },
     { platform: "linkedin", href: socialHref("linkedin") },
     { platform: "reddit", href: socialHref("reddit"), footer: false },
+    { platform: "discord", href: socialHref("discord"), footer: false },
   ] satisfies Social[]
 ).filter((entry) => Boolean(entry.href));
 
@@ -34,27 +39,7 @@ const kitLink = (item: SiteNavItem) => ({ ...item, href: stripBase(siteConfig.ba
 
 export default defineSite({
   lang: "en-US",
-  strings: {
-    post: { related: "Related posts" },
-    newsletter: {
-      title: "Subscribe to the newsletter",
-      rss: "RSS feed",
-      invalid: "Enter a valid email address.",
-      captcha: "Complete the check first.",
-      done: "You're subscribed.",
-      busy: "Too many attempts. Try again in {time}.",
-      failed: "Subscription failed. Try again.",
-      offline: "Something went wrong. Try again.",
-    },
-    consent: {
-      lede: "This site uses analytics to understand how content performs. No personal data is sold or shared.",
-      decline: "Decline",
-      accept: "Accept",
-    },
-  },
   preset: hmziq,
-  credit: false,
-  signature: false,
   id: "blog",
   url: new URL(siteConfig.publicSiteUrl).origin,
   basePath: siteConfig.basePath,
@@ -65,10 +50,10 @@ export default defineSite({
   cta: { label: "Subscribe", href: paths.newsletter, on: "phone" },
   github: socialHref("github"),
   footer: {
-    variant: "calm",
     columns: siteConfig.footerColumns.map(({ title, links }) => ({ title, links: links.map(kitLink) })),
   },
   socials: authorSocials,
+  ...(contactEmail ? { contactEmail } : {}),
   newsletter: {
     action: `${apiBase}/api/newsletter/subscribe`,
     mode: "json",
@@ -83,6 +68,7 @@ export default defineSite({
     href: siteConfig.author.url,
     symbol: "Hq",
     socials: authorSocials,
+    ...(contactEmail ? { contactEmail } : {}),
   },
   topics: {
     label: categoryLabel,
@@ -99,5 +85,6 @@ export default defineSite({
     image: { src: paths.ogDefault, ...sizes.og, alt: siteConfig.name },
     xImage: { src: paths.ogX, ...sizes.xCard, alt: siteConfig.name },
   },
-  icons: true,
+  icons: { dir: "./icons" },
+  sitemap: paths.sitemapIndex,
 });

@@ -5,8 +5,9 @@ import SitePage from "#brand/blocks/site/site-page.astro";
 import { site } from "#brand/site.ts";
 import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../../config/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import PostList from "#brand/blocks/content/post-list.astro";
 import { countLabel } from "../../utils/page-ledes";
-import PostGrid from "../PostGrid.astro";
+import { postItem } from "../../utils/post-item";
 
 interface Props {
   kind: "category" | "tag";
@@ -40,6 +41,6 @@ const structuredData = [
 
 <BaseLayout head={{ title: pageTitle(title), description, structuredData }}>
   <SitePage title={title} back={back}>
-    <PostGrid posts={posts} as="h2" />
+    <PostList posts={posts.map(postItem)} variant="pictures" columns={2} as="h2" />
   </SitePage>
 </BaseLayout>

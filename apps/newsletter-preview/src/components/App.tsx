@@ -50,7 +50,7 @@ function AppHeader({ metadata }: { metadata: EmailMetadata | null }) {
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 bg-accent rounded-lg flex items-center justify-center">
-            <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-5 h-5 text-text-on-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -142,9 +142,9 @@ function PreviewArea({
         {newsletter && deviceType === "desktop" && (
           <div className="desktop-frame w-full max-w-[800px]">
             <div className="desktop-header">
-              <div className="desktop-dot bg-red-500" />
-              <div className="desktop-dot bg-yellow-500" />
-              <div className="desktop-dot bg-green-500" />
+              <div className="desktop-dot bg-danger" />
+              <div className="desktop-dot bg-warning" />
+              <div className="desktop-dot bg-success" />
               <span className="text-xs text-text-muted ml-2">
                 {getClientName(client)} — {newsletter.title}
               </span>
@@ -261,9 +261,9 @@ export function App() {
   }, [selectedNewsletter]);
 
   const previewWidth = deviceType === "mobile" ? 375 : 600;
-  let desktopWrapperBg = "bg-white";
+  let desktopWrapperBg = "bg-surface-preview-light";
   if (darkMode) {
-    desktopWrapperBg = client === "outlook" ? "bg-[#1e1e1e]" : "bg-[#1a1a1a]";
+    desktopWrapperBg = client === "outlook" ? "bg-surface-preview-dark-outlook" : "bg-surface-preview-dark-gmail";
   }
 
   useEffect(() => {

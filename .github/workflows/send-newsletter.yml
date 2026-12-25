@@ -5,19 +5,24 @@ on:
     paths:
       - "content/newsletters/**"
 
+permissions:
+  contents: read
+
 jobs:
   detect:
     runs-on: ubuntu-latest
     outputs:
       added: ${{ steps.f.outputs.added_files }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       - id: f
+        env:
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
         run: |
-          BEFORE="${{ github.event.before }}"
-          SHA="${{ github.sha }}"
           if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
             RANGE="HEAD~1..HEAD"
           else
@@ -32,17 +37,17 @@ jobs:
     runs-on: ubuntu-latest
     environment: prod
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
         with:
-          node-version: 22
+          persist-credentials: false
       - uses: oven-sh/setup-bun@v2
-      - run: bun install
+      - run: bun install --frozen-lockfile
       - run: |
-          for slug in ${{ needs.detect.outputs.added }}; do
+          for slug in $ADDED_SLUGS; do
             ISSUE_SLUG="$slug" bun run newsletter:send
           done
         env:
+          ADDED_SLUGS: ${{ needs.detect.outputs.added }}
           ENVIRONMENT: production
           SITE_URL: ${{ vars.SITE_URL }}
           NEWSLETTER_SEND_SECRET: ${{ secrets.NEWSLETTER_SEND_SECRET }}

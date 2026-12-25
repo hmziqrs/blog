@@ -4,6 +4,21 @@ All notable changes to this blog are documented in this file. It follows [Keep a
 
 ## [Unreleased]
 
+### Added
+
+- The 404 page lists the latest posts.
+- 301 redirect from `/sitemap.xml` to `/sitemap-index.xml`.
+
+### Changed
+
+- `@hmziqrs/brand-*` is 0.5.4, with the family header and footer from the `hmziq` preset. The footer shows the newest version as a badge.
+- Home lists tags instead of category counts, and `/categories/` shows the latest posts in each category.
+- Quotes and notes in posts use the kit's own look.
+
+### Removed
+
+- The social icons in the footer. The contact page and each post still link them.
+
 ## [0.0.8] - 2026-12-12
 
 _Drop About page with 301 to Contact and complete BreadcrumbList SEO markup_

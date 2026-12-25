@@ -1,7 +1,6 @@
 import { defineConfig } from "@hmziqrs/brand-check";
 
 export default defineConfig({
-  since: "8772334",
   scopes: [
     {
       name: "web",
@@ -30,6 +29,7 @@ export default defineConfig({
         "apps/native",
         "apps/newsletter-preview/src",
         "apps/web/astro.config.ts",
+        "apps/web/cloudflare.config.ts",
         "packages",
         "scripts",
         "site.config.ts",

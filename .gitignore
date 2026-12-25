@@ -7,6 +7,7 @@ node_modules
 dist
 build
 *.tsbuildinfo
+.cloudflare/
 
 # Environment variables
 .env
@@ -18,11 +19,7 @@ build
 !.env.production
 
 # IDEs and editors
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
+.vscode/
 .idea
 *.swp
 *.swo
@@ -38,12 +35,6 @@ yarn-error.log*
 lerna-debug.log*
 .pnpm-debug.log*
 
-# Turbo
-.turbo
-
-# Better-T-Stack
-.alchemy
-
 # Testing
 coverage
 .nyc_output
@@ -54,9 +45,6 @@ coverage
 tmp
 temp
 
-# Wrangler
-.wrangler
-
 *.db
 
 .playwright-mcp/
@@ -66,5 +54,10 @@ temp
 # hmziq-brand writes a temp config here while it runs
 .hmziq-brand-*
 
-# agent worktrees
-.claude/worktrees/
+# Paraglide compiled message modules and cache
+apps/web/src/paraglide/
+**/project.inlang/cache/
+
+# agent directories and worktrees
+.agents/
+.claude/

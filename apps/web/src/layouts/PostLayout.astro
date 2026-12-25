@@ -72,14 +72,12 @@ const related = relatedPosts(posts, { id: post.id, tags: data.tags, category: da
     post={item}
     url={url}
     toc={tocFrom(headings)}
-    contents="float"
-    header={{ width: "wide", align: "start", coverMode: "band" }}
     related={related}
   >
     <slot />
     <PostPromo slot="aside" placement="side" tags={data.tags} />
     <Fragment slot="after">
-      <div data-analytics-post data-slug={post.id} data-title={data.title} aria-hidden="true" hidden></div>
+      <div data-analytics-post data-slug={post.id} data-topic={data.category} data-title={data.title} aria-hidden="true" hidden></div>
       {
         import.meta.env.PUBLIC_FIREBASE_MEASUREMENT_ID && (
           <script>
@@ -88,8 +86,8 @@ const related = relatedPosts(posts, { id: post.id, tags: data.tags, category: da
 
             onPage(() => {
               const el = document.querySelector<HTMLElement>("[data-analytics-post]");
-              const { slug, title } = el?.dataset ?? {};
-              if (slug && title) trackPostView(slug, title);
+              const { slug, topic } = el?.dataset ?? {};
+              if (slug) trackPostView(slug, topic);
             });
           </script>
         )

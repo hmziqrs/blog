@@ -1,0 +1,12 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "brandkit_kit_newsletter_busy": "Too many attempts. Try again in {time}.",
+  "brandkit_kit_newsletter_captcha": "Complete the check first.",
+  "brandkit_kit_newsletter_done": "You're subscribed.",
+  "brandkit_kit_newsletter_failed": "Subscription failed. Try again.",
+  "brandkit_kit_newsletter_invalid": "Enter a valid email address.",
+  "brandkit_kit_newsletter_offline": "Something went wrong. Try again.",
+  "brandkit_kit_newsletter_rss": "RSS feed",
+  "brandkit_kit_newsletter_title": "Subscribe to the newsletter",
+  "brandkit_kit_post_related": "Related posts"
+}

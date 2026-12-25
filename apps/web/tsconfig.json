@@ -1,10 +1,11 @@
 {
   "extends": ["astro/tsconfigs/strict", "@hmziqrs/brand-check/tsconfig.strict.json"],
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "public"],
+  "exclude": ["dist", "public", "src/paraglide"],
   "compilerOptions": {
     "paths": {
-      "@root/*": ["../../*"]
+      "@root/*": ["../../*"],
+      "$paraglide/*": ["./src/paraglide/*"]
     },
     "types": ["bun-types"]
   }

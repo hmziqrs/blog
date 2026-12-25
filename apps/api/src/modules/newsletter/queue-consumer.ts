@@ -15,6 +15,10 @@ function generateHTML(message: NewsletterMessage, unsubscribeToken: string, site
     siteUrl,
     unsubscribeUrl,
     bodyHtml: message.htmlBody,
+    strings: {
+      reason: (siteName) => `You're receiving this because you subscribed to ${siteName}.`,
+      unsubscribe: "Unsubscribe",
+    },
   });
 }
 

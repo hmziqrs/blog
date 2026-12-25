@@ -1,10 +1,9 @@
 ---
 import { sizes } from "@hmziqrs/brand-core/social/settings";
 import SiteLayout, { type Props as SiteLayoutProps } from "#brand/blocks/site/site-layout.astro";
-import ConsentBanner from "#brand/components/consent-banner.astro";
-import { focusRing } from "@hmziqrs/brand-core/recipes";
 import { stripBase } from "#brand/paths.ts";
-import { routes, siteConfig } from "../config/site";
+import { routes } from "../config/site";
+import { archive } from "../utils/archive";
 import { pageCards } from "../utils/page-cards";
 import { release } from "../utils/release";
 import "../styles/global.css";
@@ -13,64 +12,38 @@ type Props = Pick<SiteLayoutProps, "head" | "rhythm" | "nav" | "footer">;
 
 const { head, rhythm = "page", nav, footer } = Astro.props;
 
-const hasMeasurementId = Boolean(import.meta.env.PUBLIC_FIREBASE_MEASUREMENT_ID);
-const latestVersion = release.latest?.v;
+const latest = release.latest?.v;
+const status = latest ? { label: `Latest release ${latest}`, href: routes.changelog } : undefined;
+const footerLink = "underline underline-offset-4 decoration-border hover:text-foreground hover:decoration-foreground transition-colors";
+const buildPostId = "vibe-coding-astro-cloudflare";
+const hasBuildPost = (await archive()).posts.some((post) => post.id === buildPostId);
 const path = stripBase(Astro.url.pathname).replace(/\/+$/, "");
 const card = head?.image !== undefined ? undefined : (await pageCards()).get(path);
 const image = head?.image ?? (card ? { src: routes.pageOg(card.path), ...sizes.og, alt: card.heading } : undefined);
-const legalLink = `text-foreground transition-colors hover:text-brand-ink rounded-control ${focusRing}`;
 ---
 
 <SiteLayout
   head={{ clientRouter: true, ...head, ...(image ? { image } : {}) }}
   rhythm={rhythm}
-  nav={{ sticky: true, ...nav }}
-  footer={footer === false ? false : { newsletter: false, ...footer }}
+  nav={nav}
+  footer={{ status, ...footer }}
 >
   <Fragment slot="head">
     <meta name="generator" content={Astro.generator} />
     <meta name="yandex-verification" content="2c30efbb908a334d" />
-    {
-      hasMeasurementId && (
-        <script is:inline>
-          // why: migrate legacy analytics_consent localStorage key to the kit's consent format.
-          try {
-            var old = localStorage.getItem("analytics_consent");
-            if (old !== null) {
-              if (localStorage.getItem("consent") === null) localStorage.setItem("consent", JSON.stringify({ analytics: old === "true" }));
-              localStorage.removeItem("analytics_consent");
-            }
-          } catch (e) {}
-        </script>
-      )
-    }
     <slot name="head" />
   </Fragment>
 
   <slot />
 
-  <Fragment slot="legal">
-    © {new Date().getFullYear()}{" "}
-    <a href={siteConfig.copyrightSiteURL} class={legalLink} target="_blank" rel="noopener noreferrer">{siteConfig.copyrightSiteName}</a>
-    {latestVersion && (
-      <>
-        {" · "}
-        <a href={routes.changelog} class={legalLink}>v{latestVersion}</a>
-      </>
-    )}. Built with{" "}
-    <a href="https://astro.build?ref=blog.hmziq.rs" class={legalLink} target="_blank" rel="noopener noreferrer">Astro</a>{" "}
-    and deployed on{" "}
-    <a href="https://workers.cloudflare.com?ref=blog.hmziq.rs" class={legalLink} target="_blank" rel="noopener noreferrer">Cloudflare Workers</a>.
+  <Fragment slot="legalAfter">
+    {" · "}
+    {"Built with "}
+    {hasBuildPost ? (
+      <a href={`${routes.post(buildPostId)}#framework`} class={footerLink}>Astro and deployed on Cloudflare Workers</a>
+    ) : (
+      "Astro and deployed on Cloudflare Workers"
+    )}
+    {"."}
   </Fragment>
-
-  {
-    hasMeasurementId && (
-      <Fragment slot="after">
-        <ConsentBanner title={false} variant="bar" />
-        <script>
-          import "../firebase/client";
-        </script>
-      </Fragment>
-    )
-  }
 </SiteLayout>

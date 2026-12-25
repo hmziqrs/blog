@@ -4,9 +4,6 @@ function getKeyMaterial(secret: string): string {
   return `${TOKEN_VERSION}:${secret}`;
 }
 
-/**
- * Derive a deterministic unsubscribe token from a secret and subscriber ID.
- */
 export async function deriveUnsubscribeToken(secret: string, subscriberId: string): Promise<string> {
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey(

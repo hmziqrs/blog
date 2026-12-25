@@ -5,7 +5,7 @@ const { wrapWithReanimatedMetroConfig } = require("react-native-reanimated/metro
 /** @type {import('expo/metro-config').MetroConfig} */
 const config = getDefaultConfig(__dirname);
 
-// markdown-it needs the browser punycode polyfill, not Node's built-in.
+// why: markdown-it needs the browser punycode polyfill, not Node's built-in.
 config.resolver.unstable_conditionNames = ["browser", "require", "default"];
 
 const uniwindConfig = withUniwindConfig(wrapWithReanimatedMetroConfig(config), {

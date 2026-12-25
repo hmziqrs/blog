@@ -7,7 +7,6 @@ import { readingTime } from "./reading-time";
 
 const items = new WeakMap<CollectionEntry<"posts">, PostItem>();
 
-/** A post as the kit's lists, cards and post page read it. */
 export function postItem(post: CollectionEntry<"posts">): PostItem {
   const cached = items.get(post);
   if (cached) return cached;
@@ -25,7 +24,6 @@ export function postItem(post: CollectionEntry<"posts">): PostItem {
     href: routes.post(post.id),
     tags: data.tags,
     cover: cover && {
-      // An imported image keeps its metadata, so ThemedImage optimises it.
       src: typeof data.cover === "string" ? cover.src : (data.cover ?? cover.src),
       width: cover.width,
       height: cover.height,

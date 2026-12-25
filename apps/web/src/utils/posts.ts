@@ -21,7 +21,7 @@ export function indexPosts<T extends ArchivePost>(entries: readonly T[]) {
   }
 
   function sortedGroups(groups: Map<string, T[]>) {
-    return [...groups].toSorted(([a], [b]) => a.localeCompare(b));
+    return [...groups].toSorted(([a], [b]) => a.localeCompare(b, "en-US"));
   }
 
   return { posts, categories: sortedGroups(byCategory), tags: sortedGroups(byTag) };
@@ -32,11 +32,6 @@ type RelatedCandidate = {
   data: { draft?: boolean; tags?: readonly string[]; category: string; date: Date };
 };
 
-/**
- * Posts related to `current`: shared tags count double, a shared category
- * counts once. Posts with neither are left out. Highest score first, then
- * newest; at most `limit`.
- */
 export function relatedPosts<T extends RelatedCandidate>(
   posts: readonly T[],
   current: { id: string; tags: readonly string[]; category: string },

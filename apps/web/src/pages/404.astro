@@ -1,17 +1,29 @@
 ---
 import NotFoundPage from "#brand/blocks/content/not-found-page.astro";
+import { site } from "#brand/site.ts";
 import { pageTitle, routes } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { archive } from "../utils/archive";
+
+const SUGGESTED_POSTS = 2;
+
+const { posts } = await archive();
+const suggestions = posts.slice(0, SUGGESTED_POSTS).map((post) => ({
+  title: post.data.title,
+  dek: post.data.description,
+  meta: site.date(post.data.date),
+  href: routes.post(post.id),
+}));
 ---
 
 <BaseLayout head={{ title: pageTitle("404"), description: "Page not found.", noindex: true, canonical: false }}>
   <NotFoundPage
-    art="rings"
     data={{
       status: "404",
       title: "Page not found",
       lede: "The page you're looking for doesn't exist or has been moved.",
       home: { label: "Back to home", href: routes.home },
+      ...(suggestions.length > 0 ? { next: { title: "Latest posts", pages: suggestions } } : {}),
     }}
   />
 </BaseLayout>

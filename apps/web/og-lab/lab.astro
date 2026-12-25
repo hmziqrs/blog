@@ -87,7 +87,7 @@ const host = new URL(siteConfig.publicSiteUrl).host;
                 <>
                   <ShaderMaterial preset={variant === "material" ? "black-ice" : "oxide-bloom"} rendering="image" controls={false} loading="eager" class="absolute inset-0" />
                   <div class="relative flex h-full items-center p-[72px]">
-                    <Glass variant="smoke" class="flex w-full flex-col gap-8 rounded-[28px] p-14">
+                    <Glass class="flex w-full flex-col gap-8 rounded-[28px] p-14">
                       <span class="flex items-baseline gap-3 text-[30px]">
                         <Wordmark name="blog" />
                         <span class="text-[0.72em] text-muted-foreground">by hmziq</span>
@@ -103,12 +103,12 @@ const host = new URL(siteConfig.publicSiteUrl).host;
                 <>
                   <ShaderMaterial preset="copper-sweep" rendering="image" controls={false} loading="eager" class="absolute inset-0" />
                   <div class="absolute top-1/2 right-[56px] w-[480px] -translate-y-1/2">
-                    <Glass variant="smoke" class="rounded-[28px] p-10">
+                    <Glass class="rounded-[28px] p-10">
                       <div class="relative aspect-[320/200] w-full"><LineArt kind={art} held /></div>
                     </Glass>
                   </div>
                   <div class="relative flex h-full max-w-[660px] flex-col justify-end p-[56px]">
-                    <Glass variant="smoke" class="flex flex-col gap-6 rounded-[28px] p-10">
+                    <Glass class="flex flex-col gap-6 rounded-[28px] p-10">
                       <h1 class="text-[54px] leading-[1.06] font-medium tracking-[-0.03em] text-balance">{post.title}</h1>
                       <span class="flex items-baseline gap-3 text-[26px]">
                         <Wordmark name="blog" />

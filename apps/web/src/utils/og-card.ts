@@ -35,7 +35,6 @@ const site = signedSite(
   blog.symbol,
 );
 
-/** `kind` picks the card size: og:image or X's 16:9. */
 export function renderSiteCard(kind: "og" | "x", title: string, lede: string, seed: string): Buffer {
   const { width, height } = kind === "og" ? sizes.og : sizes.xCard;
   return signedCard(ctx, page, { width, height, site, title, accent: true, lede, rings: seed });
@@ -58,10 +57,7 @@ const coverTypes: Record<string, string> = {
   ".png": "image/png",
 };
 
-/** Only JPEG and PNG covers can be drawn on the card. */
 export function coverFile(cover: unknown, dir = mediaDir()): { data: Uint8Array; mime: string } | undefined {
-  // An imported cover carries its file as a hidden fsPath; a plain "./media/…"
-  // string lives in the media folder.
   const imported = typeof cover === "object" && cover !== null ? (cover as { fsPath?: unknown }).fsPath : undefined;
   let file: string | undefined;
   if (typeof imported === "string") {

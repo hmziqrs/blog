@@ -16,10 +16,8 @@ export type Variant = (typeof variants)[number];
 
 export const postCards = {
   frosted: { layout: "frosted" },
-  "frosted-clear": { layout: "frosted", frost: { fill: "26%", blur: "18px" } },
-  "frosted-deep": { layout: "frosted", frost: { fill: "62%", blur: "48px" } },
-  "frosted-smoke": { layout: "frosted", frost: { variant: "smoke", fill: "56%", blur: "32px" } },
-  "frosted-tint": { layout: "frosted", frost: { variant: "tint", fill: "62%", blur: "32px" } },
+  "frosted-clear": { layout: "frosted", frost: { fill: "26%" } },
+  "frosted-deep": { layout: "frosted", frost: { fill: "62%" } },
   "frosted-grain": { layout: "frosted", frost: { grain: true } },
   "frosted-detail": { layout: "frosted", frost: { zoom: 1.8, focus: "70% 40%" } },
   "frosted-window": { layout: "frosted-window" },
@@ -29,11 +27,6 @@ export const postCards = {
   "fade-short": { layout: "fade", fade: { from: 28, to: 55, kind: "frost" } },
   "fade-both": { layout: "fade", fade: { from: 38, to: 72, kind: "both" } },
   "fade-veil": { layout: "fade", fade: { from: 36, to: 72, kind: "veil" } },
-  "fade-smoke": {
-    layout: "fade",
-    frost: { variant: "smoke", fill: "60%", blur: "36px" },
-    fade: { from: 38, to: 70, kind: "frost" },
-  },
   "inset-right": { layout: "inset-right" },
   "bleed-right": { layout: "bleed-right" },
 } as const;
