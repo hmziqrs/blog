@@ -11,7 +11,7 @@ All notable changes to this blog are documented in this file. It follows [Keep a
 
 ### Changed
 
-- `@hmziqrs/brand-*` is 0.5.3, with the family header and footer from the `hmziq` preset. The footer shows the newest version as a badge.
+- `@hmziqrs/brand-*` is 0.5.4, with the family header and footer from the `hmziq` preset. The footer shows the newest version as a badge.
 - Home lists tags instead of category counts, and `/categories/` shows the latest posts in each category.
 - Quotes and notes in posts use the kit's own look.
 

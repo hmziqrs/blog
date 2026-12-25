@@ -77,10 +77,10 @@
       "typescript": "^6.0.3",
       "@cloudflare/workers-types": "^4.20260702.1",
       "tailwindcss": "^4.3.5",
-      "@hmziqrs/brand-astro": "0.5.3",
-      "@hmziqrs/brand-core": "0.5.3",
-      "@hmziqrs/brand-check": "0.5.3",
-      "@hmziqrs/brand-textures": "0.5.3"
+      "@hmziqrs/brand-astro": "0.5.4",
+      "@hmziqrs/brand-core": "0.5.4",
+      "@hmziqrs/brand-check": "0.5.4",
+      "@hmziqrs/brand-textures": "0.5.4"
     }
   }
 }
