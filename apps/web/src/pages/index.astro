@@ -11,6 +11,7 @@ import { site } from "#brand/site.ts";
 import { absoluteUrl, siteConfig } from "#src/config/site";
 import BaseLayout from "#src/layouts/BaseLayout.astro";
 import { postItem } from "#src/utils/post-item";
+import { profileUrls } from "#src/utils/profile-urls";
 
 const { posts, tags } = await archive();
 const [lead, ...rest] = posts;
@@ -20,7 +21,7 @@ const structuredData = [
     name: siteConfig.name,
     url: siteConfig.publicSiteUrl,
     logo: absoluteUrl(siteConfig.routes.logo),
-    sameAs: (siteConfig.author.socials ?? []).map((social) => social.url),
+    sameAs: profileUrls,
   }),
   webSite({
     name: siteConfig.name,

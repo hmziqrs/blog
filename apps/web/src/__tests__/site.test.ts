@@ -3,6 +3,7 @@ import { twitterHandle } from "@hmziqrs/brand-core/head";
 import brandMessages from "#root/messages/brand/en.json";
 import site from "#src/site";
 import { relatedPosts } from "#src/utils/posts";
+import { profileUrls } from "#src/utils/profile-urls";
 
 describe("twitterHandle", () => {
   test("extracts the handle from an x.com URL", () => {
@@ -26,6 +27,11 @@ describe("twitterHandle", () => {
 });
 
 describe("site config", () => {
+  test("names profiles without the referral query", () => {
+    expect(profileUrls).toContain("https://github.com/hmziqrs");
+    expect(profileUrls.filter((url) => url.includes("?"))).toEqual([]);
+  });
+
   test("reads the X handle from the socials", () => {
     expect(site.handle("x")).toBe("hmziqrs");
   });

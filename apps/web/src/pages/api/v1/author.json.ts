@@ -3,6 +3,7 @@ import { siteConfig } from "#src/config/site";
 import { toAbsoluteUrl, withBasePath } from "@blog/site";
 import { site } from "#brand/site.ts";
 import { type ApiMeta, AuthorSchema } from "#src/utils/api-schemas";
+import { profileUrls } from "#src/utils/profile-urls";
 
 export const apiMeta = {
   operationId: "getAuthor",
@@ -41,7 +42,7 @@ export const GET: APIRoute = () => {
           platform: social.platform,
           url: social.url,
         })),
-        sameAs: [siteConfig.copyrightSiteURL, siteConfig.siteUrl, ...socials.map((social) => social.url)],
+        sameAs: [siteConfig.copyrightSiteURL, siteConfig.siteUrl, ...profileUrls],
       },
     }),
     { headers: { "Content-Type": "application/json" } },
