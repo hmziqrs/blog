@@ -30,7 +30,7 @@ Bun workspace: `apps/web` (Astro 7, static), `apps/api` (Hono Worker for `/api/n
 - Every new shared component needs a family or a job and a docs entry; run `bunx hmziq-brand find` first so it does not copy a kit piece.
 - Framework: astro (auto-detected by hmziq-brand find/show).
 - Load the `brand-ui` skill before UI work. Import kit pieces from `#brand/components/*` and `#brand/blocks/*`, and classes from `@hmziqrs/brand-core/recipes`. Never edit `node_modules/@hmziqrs`; fix the kit in `hmziqrs/brand` and release it.
-- Tokens only: no daisyUI, no `base-*`, no hex, no numbered Tailwind palette. Spacing on the kit's steps, radii by role (`rounded-control`, `rounded-card`).
+- Tokens only in `apps/web` (the native app has its own palette in `apps/native/global.css`): no daisyUI, no `base-*`, no hex, no numbered Tailwind palette. Spacing on the kit's steps, radii by role (`rounded-control`, `rounded-card`).
 - Upgrade the kit by setting the four `@hmziqrs/brand-*` catalog entries in the root `package.json` to one exact version, then `bun install` and `bun run qa`.
 - `brand.config.ts` has three scopes: `web` (source, built `dist`, stylesheet), `repo` (comments and suppressions) and `i18n`. There is no `since` ratchet.
 - Social cards render with `@hmziqrs/brand-core/social/*`, its fonts, and the tokens in `palette.css` and `system.css`. The brand integration serves the icons in `apps/web/icons/` and `site.webmanifest`, so `public/` has no favicons.
@@ -39,7 +39,7 @@ Bun workspace: `apps/web` (Astro 7, static), `apps/api` (Hono Worker for `/api/n
 ## Visual rules
 
 - Nothing sits above a page's `h1`: no label, kicker, facts line or repeat of the page name. Counts, dates and versions go below it.
-- Utility pages (Contact, Categories, Tags, Changelog, Newsletter, Unsubscribe, Privacy, Terms) show no lede; the description stays in `<head>`. Only posts and newsletter issues show one.
+- Utility pages (Contact, Categories, Tags, Changelog, Newsletter, Unsubscribe, Privacy, Terms) show no lede; the description stays in `<head>`. Only posts, newsletter issues and error pages show one.
 - Dark is the default and light mode must work. Nothing moves on hover, press or focus; feedback is color only.
 - One `Container size="wide"` per section, aligned with the header and footer, never nested. Reading width (`max-w-[46rem]`) goes on the text element, not the page wrapper.
 - Full-page embeds in `BaseLayout` (such as `/api-docs`) use `min-height`, never a fixed `100vh`, so the footer does not overlap them.

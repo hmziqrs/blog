@@ -72,7 +72,7 @@ bunx cf workers secrets update NEWSLETTER_SEND_SECRET --worker hmziqblog-api --t
 bunx cf workers secrets update EMAIL_FROM_ADDRESS --worker hmziqblog-api --type secret_text --text "no-reply@<your-domain>"
 ```
 
-The API rejects signups with 503 if the Turnstile secret is missing or is a Cloudflare test key.
+The API rejects signups with 503 if the Turnstile secret is missing or is a Cloudflare test key; only staging accepts test keys.
 
 The other Worker variables (`ENVIRONMENT`, `ALLOWED_ORIGIN`, `SITE_URL`) are set in `apps/api/cloudflare.config.ts`.
 

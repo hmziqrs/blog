@@ -2,6 +2,7 @@ import type { ImageMetadata } from "astro";
 import fs from "node:fs";
 import path from "node:path";
 import { isDevMode, monorepoRoot, resolveContentRoot } from "./content-dir";
+import { mediaDir } from "./media-dir";
 
 export interface CoverImage {
   readonly src: string;
@@ -9,8 +10,7 @@ export interface CoverImage {
   readonly height: number;
 }
 
-const contentRoot = resolveContentRoot();
-const manifestPath = path.resolve(contentRoot, "media-manifest.json");
+const manifestPath = path.resolve(resolveContentRoot(), "media-manifest.json");
 
 const mediaManifest: Record<string, { width: number; height: number }> = fs.existsSync(manifestPath)
   ? JSON.parse(fs.readFileSync(manifestPath, "utf-8"))
@@ -18,7 +18,7 @@ const mediaManifest: Record<string, { width: number; height: number }> = fs.exis
 
 const mediaSearchDirs = [
   ...new Set([
-    path.join(contentRoot, "posts", "media"),
+    mediaDir(),
     ...(isDevMode()
       ? [
           path.join(monorepoRoot, "content-staging", "posts", "media"),
