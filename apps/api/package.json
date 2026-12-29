@@ -17,6 +17,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@blog/site": "workspace:*",
     "@hmziqrs/brand-core": "catalog:",
     "hono": "^4.13.23",
     "zod": "catalog:"

@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { NewsletterIssue } from "../newsletter-utils.ts";
-import { escapeAttr, parseNewsletterIssue, listNewsletterIssues } from "../newsletter-utils.ts";
+import { parseNewsletterIssue, listNewsletterIssues } from "../newsletter-utils.ts";
 import { siteConfig } from "@blog/site/config";
 
 function parsed(slug: string, dir: string): NewsletterIssue {
@@ -169,8 +169,13 @@ describe("listNewsletterIssues", () => {
   });
 });
 
-describe("escapeAttr", () => {
+describe("featured posts escaping", () => {
   test("escapes HTML attribute metacharacters including quotes", () => {
-    expect(escapeAttr(`a&b<c>d"e'f`)).toBe("a&amp;b&lt;c&gt;d&quot;e&#39;f");
+    withTempIssue("escaping.md", `---\ntitle: "Digest"\nposts:\n  - a&b<c>d'f\n---\n\nBody.`, (dir) => {
+      const issue = parseNewsletterIssue("escaping", dir, 'https://example.com/"q');
+      expect(issue?.htmlBody).toBe(
+        '<p>Body.</p>\n\n<h3>Featured Posts</h3>\n<ul><li><a href="https://example.com/&quot;q/posts/a&amp;b&lt;c&gt;d&#39;f">a&amp;b&lt;c&gt;d&#39;f</a></li></ul>',
+      );
+    });
   });
 });

@@ -225,7 +225,7 @@ function SidePanel({ newsletters, selectedSlug, onSelect, report, client, metada
 export function App() {
   const parsedNewsletters = useMemo(() => {
     return rawNewsletters
-      .map((n) => parseNewsletterIssue(n.slug, n.content))
+      .flatMap((n) => parseNewsletterIssue(n.slug, n.content) ?? [])
       .toSorted((a, b) => parseDateTimestamp(a.date) - parseDateTimestamp(b.date));
   }, []);
 

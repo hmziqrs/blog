@@ -2,12 +2,9 @@ import { env, createExecutionContext } from "cloudflare:test";
 import { describe, expect, it, beforeEach, afterEach } from "vitest";
 import app from "#src/app";
 import { deriveUnsubscribeToken, hashToken } from "#src/lib/tokens";
+import { req } from "./helpers";
 
 const ctx = createExecutionContext();
-
-function req(path: string, init?: RequestInit) {
-  return new Request(`http://localhost${path}`, init);
-}
 
 async function createSubscriber(email: string): Promise<string> {
   const id = crypto.randomUUID();

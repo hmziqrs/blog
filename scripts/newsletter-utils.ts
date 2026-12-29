@@ -1,8 +1,8 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { marked } from "marked";
 import { siteConfig } from "@blog/site/config";
+import { parseNewsletter } from "@blog/site/newsletter";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(__dirname, "..");
@@ -15,23 +15,6 @@ export interface NewsletterIssue {
   date: Date;
   posts: string[];
   htmlBody: string;
-}
-
-type NewsletterFrontmatter = { title: string; subject: string; date: Date; posts: string[] };
-
-function parseFrontmatter(text: string): NewsletterFrontmatter {
-  const titleMatch = text.match(/title:\s*["'](.+?)["']/);
-  const subjectMatch = text.match(/subject:\s*["'](.+?)["']/);
-  const dateMatch = text.match(/date:\s*["']?(.+?)["']?(?:\n|$)/);
-  const postsMatch = text.match(/posts:\s*\n((?:\s+-\s+.+\n?)+)/);
-  const title = titleMatch?.[1] ?? "Newsletter";
-  const posts = postsMatch?.[1] ? [...postsMatch[1].matchAll(/-\s+"?([^"\n]+)"?/g)].map((m) => m[1]?.trim() ?? "") : [];
-  return {
-    title,
-    subject: subjectMatch?.[1] ?? title,
-    date: dateMatch?.[1] ? new Date(dateMatch[1].trim()) : new Date(),
-    posts,
-  };
 }
 
 function defaultSiteUrl(): string {
@@ -47,27 +30,13 @@ export function parseNewsletterIssue(
   const filePath = path.join(dir, `${slug}.md`);
   if (!fs.existsSync(filePath)) return null;
 
-  const content = fs.readFileSync(filePath, "utf-8");
-  const fmMatch = content.match(/^---\n([\s\S]*?)\n---/);
-  if (!fmMatch) return null;
-
-  const fm = parseFrontmatter(fmMatch[1] ?? "");
-
-  const body = content.slice(fmMatch[0].length).trim();
-  let htmlBody = marked.parse(body) as string;
-
-  if (fm.posts.length > 0) {
-    const baseUrl = siteUrl.replace(/\/+$/, "");
-    const links = fm.posts
-      .map((p) => `<li><a href="${escapeAttr(`${baseUrl}/posts/${p}`)}">${escapeAttr(p)}</a></li>`)
-      .join("");
-    htmlBody += `\n<h3>Featured Posts</h3>\n<ul>${links}</ul>`;
-  }
+  const parsed = parseNewsletter(fs.readFileSync(filePath, "utf-8"), siteUrl);
+  if (!parsed) return null;
 
   return {
     slug,
-    ...fm,
-    htmlBody,
+    ...parsed,
+    date: parsed.date === undefined ? new Date() : new Date(parsed.date),
   };
 }
 
@@ -128,11 +97,4 @@ export function listNewsletterIssues(dir = NEWSLETTERS_DIR, siteUrl?: string): N
 export async function getSentSlugs(): Promise<string[]> {
   const rows = await queryD1<{ issue_slug: string }>("SELECT issue_slug FROM newsletter_sent");
   return rows.map((r) => r.issue_slug);
-}
-
-export function escapeAttr(raw: string): string {
-  return raw.replace(
-    /[&<>"']/g,
-    (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch] ?? ch,
-  );
 }

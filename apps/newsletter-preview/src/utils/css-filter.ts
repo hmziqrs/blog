@@ -1,18 +1,24 @@
-import type { ClientConfig, CssRestriction } from "#src/clients/types";
+import type { ClientConfig } from "#src/clients/types";
+import {
+  AT_IMPORT,
+  findRestriction,
+  parseDeclaration,
+  splitDeclarations,
+  STYLE_BLOCK,
+  STYLE_DECLARATION,
+  STYLESHEET_LINK,
+} from "./css-rules";
 
-export interface FilterResult {
+interface FilterResult {
   html: string;
   warnings: string[];
 }
 
-function isRestricted(property: string, value: string, restriction: CssRestriction): boolean {
-  if (restriction.property !== property) return false;
-  if (!restriction.unsupportedValues) return true;
-  const normalizedValue = value.trim().toLowerCase();
-  return restriction.unsupportedValues.some((v) => normalizedValue.startsWith(v));
+function mapStyleBlocks(html: string, transform: (css: string) => string): string {
+  return html.replace(STYLE_BLOCK, (_match, attrs: string, css: string) => `<style${attrs}>${transform(css)}</style>`);
 }
 
-export function filterInlineStyles(html: string, config: ClientConfig): FilterResult {
+function filterInlineStyles(html: string, config: ClientConfig): FilterResult {
   const warnings: string[] = [];
 
   let result = html.replace(/style\s*=\s*"([^"]*)"/gi, (_match, styleStr: string) => {
@@ -30,25 +36,21 @@ export function filterInlineStyles(html: string, config: ClientConfig): FilterRe
   return { html: result, warnings };
 }
 
-export function filterStyleBlocks(html: string, config: ClientConfig): FilterResult {
+function filterStyleBlocks(html: string, config: ClientConfig): FilterResult {
   const warnings: string[] = [];
 
-  const result = html.replace(/<style([^>]*)>([\s\S]*?)<\/style>/gi, (_match, attrs: string, blockContent: string) => {
-    const filtered = blockContent.replace(
-      /([a-z-]+)\s*:\s*([^;}\n]+)/gi,
-      (declMatch, property: string, value: string) => {
-        const prop = property.trim().toLowerCase();
-        const val = value.trim();
-        const restriction = config.cssRestrictions.find((r) => isRestricted(prop, val, r));
-        if (restriction) {
-          warnings.push(`[newsletter-preview] ${config.name}: removed "${prop}: ${val}" — ${restriction.reason}`);
-          return "";
-        }
-        return declMatch;
-      },
-    );
-    return `<style${attrs}>${filtered}</style>`;
-  });
+  const result = mapStyleBlocks(html, (css) =>
+    css.replace(STYLE_DECLARATION, (declMatch, property: string, value: string) => {
+      const prop = property.trim().toLowerCase();
+      const val = value.trim();
+      const restriction = findRestriction(config, prop, val);
+      if (restriction) {
+        warnings.push(`[newsletter-preview] ${config.name}: removed "${prop}: ${val}" — ${restriction.reason}`);
+        return "";
+      }
+      return declMatch;
+    }),
+  );
 
   return { html: result, warnings };
 }
@@ -58,7 +60,7 @@ function stripExternalStylesheets(html: string, config: ClientConfig): FilterRes
     return { html, warnings: [] };
   }
   const warnings: string[] = [];
-  const result = html.replace(/<link[^>]+rel\s*=\s*["']stylesheet["'][^>]*\/?>/gi, () => {
+  const result = html.replace(STYLESHEET_LINK, () => {
     warnings.push(
       `[newsletter-preview] ${config.name}: removed external stylesheet (<link rel="stylesheet">) — ${config.name} strips external stylesheets`,
     );
@@ -72,13 +74,12 @@ function stripAtImport(html: string, config: ClientConfig): FilterResult {
     return { html, warnings: [] };
   }
   const warnings: string[] = [];
-  const result = html.replace(/<style([^>]*)>([\s\S]*?)<\/style>/gi, (_match, attrs: string, blockContent: string) => {
-    const filtered = blockContent.replace(/@import\s+[^;]+;/gi, () => {
+  const result = mapStyleBlocks(html, (css) =>
+    css.replace(AT_IMPORT, () => {
       warnings.push(`[newsletter-preview] ${config.name}: removed @import rule — ${config.name} strips @import rules`);
       return "";
-    });
-    return `<style${attrs}>${filtered}</style>`;
-  });
+    }),
+  );
   return { html: result, warnings };
 }
 
@@ -87,15 +88,14 @@ function stripFontFace(html: string, config: ClientConfig): FilterResult {
     return { html, warnings: [] };
   }
   const warnings: string[] = [];
-  const result = html.replace(/<style([^>]*)>([\s\S]*?)<\/style>/gi, (_match, attrs: string, blockContent: string) => {
-    const filtered = blockContent.replace(/@font-face\s*\{[^}]*\}/gi, () => {
+  const result = mapStyleBlocks(html, (css) =>
+    css.replace(/@font-face\s*\{[^}]*\}/gi, () => {
       warnings.push(
         `[newsletter-preview] ${config.name}: removed @font-face — ${config.name} strips web font declarations`,
       );
       return "";
-    });
-    return `<style${attrs}>${filtered}</style>`;
-  });
+    }),
+  );
   return { html: result, warnings };
 }
 
@@ -184,10 +184,7 @@ function stripMediaQueries(html: string, config: ClientConfig): FilterResult {
     return { html, warnings: [] };
   }
   const warnings: string[] = [];
-  const result = html.replace(/<style([^>]*)>([\s\S]*?)<\/style>/gi, (_match, attrs: string, blockContent: string) => {
-    const filtered = stripAtMediaFromCss(blockContent, config.name, warnings);
-    return `<style${attrs}>${filtered}</style>`;
-  });
+  const result = mapStyleBlocks(html, (css) => stripAtMediaFromCss(css, config.name, warnings));
   return { html: result, warnings };
 }
 
@@ -197,7 +194,7 @@ function enforceStyleBlockLimit(html: string, config: ClientConfig): FilterResul
   }
   const limit = config.styleBlockCharLimit;
   const warnings: string[] = [];
-  const result = html.replace(/<style([^>]*)>([\s\S]*?)<\/style>/gi, (match, _attrs: string, blockContent: string) => {
+  const result = html.replace(STYLE_BLOCK, (match, _attrs: string, blockContent: string) => {
     if (blockContent.length > limit) {
       warnings.push(
         `[newsletter-preview] ${config.name}: removed <style> block (${blockContent.length} chars exceeds ${limit} char limit)`,
@@ -237,25 +234,16 @@ export function filterHtml(html: string, config: ClientConfig): FilterResult {
 }
 
 function filterDeclarations(styleStr: string, config: ClientConfig): { kept: string[]; newWarnings: string[] } {
-  const declarations = styleStr
-    .split(";")
-    .map((d) => d.trim())
-    .filter(Boolean);
   const kept: string[] = [];
   const newWarnings: string[] = [];
 
-  for (const decl of declarations) {
-    const colonIdx = decl.indexOf(":");
-    if (colonIdx === -1) {
-      kept.push(decl);
-      continue;
-    }
-    const property = decl.slice(0, colonIdx).trim().toLowerCase();
-    const value = decl.slice(colonIdx + 1).trim();
-
-    const restriction = config.cssRestrictions.find((r) => isRestricted(property, value, r));
-    if (restriction) {
-      newWarnings.push(`[newsletter-preview] ${config.name}: removed "${property}: ${value}" — ${restriction.reason}`);
+  for (const decl of splitDeclarations(styleStr)) {
+    const parsed = parseDeclaration(decl);
+    const restriction = parsed && findRestriction(config, parsed.property, parsed.value);
+    if (parsed && restriction) {
+      newWarnings.push(
+        `[newsletter-preview] ${config.name}: removed "${parsed.property}: ${parsed.value}" — ${restriction.reason}`,
+      );
     } else {
       kept.push(decl);
     }

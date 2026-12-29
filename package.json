@@ -17,8 +17,11 @@
       "@tailwindcss/vite": "^4.3.5",
       "@types/bun": "^1.5.0",
       "@types/node": "^24.19.5",
+      "@types/react": "~19.2.14",
       "cf": "1.1.0",
       "marked": "^18.3.0",
+      "react": "19.2.3",
+      "react-dom": "19.2.3",
       "tailwindcss": "^4.3.5",
       "typescript": "npm:tsrs@7.1.0",
       "vite": "^8.4.6",
@@ -56,7 +59,7 @@
     "newsletter:status": "bun run scripts/newsletter-admin.ts status",
     "db:create": "cf d1 create --name blog-db",
     "db:create:staging": "cf d1 create --name blog-db-staging",
-    "db:migrate:local": "cf d1 migrations apply 66bfbc09-3aa2-4ede-88d3-4e06f280d2bb --local --dir apps/api/migrations",
+    "db:migrate:local": "cd apps/api && cf d1 migrations apply 66bfbc09-3aa2-4ede-88d3-4e06f280d2bb --local",
     "db:migrate:staging": "cf d1 migrations apply 72adfed4-d696-4b04-88a6-9ae61cc21ce1 --dir apps/api/migrations",
     "db:migrate:prod": "cf d1 migrations apply 66bfbc09-3aa2-4ede-88d3-4e06f280d2bb --dir apps/api/migrations",
     "db:query": "cf d1 query 66bfbc09-3aa2-4ede-88d3-4e06f280d2bb --sql",
@@ -87,7 +90,6 @@
     "@types/bun": "catalog:",
     "@types/node": "catalog:",
     "image-size": "^2.2.0",
-    "marked": "catalog:",
     "typescript": "catalog:"
   }
 }

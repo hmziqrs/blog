@@ -114,7 +114,6 @@ app.post("/", async (c) => {
     if (error instanceof z.ZodError) {
       return c.json({ error: error.issues[0]?.message ?? "Validation error" }, 400);
     }
-    // why: a subscriber email must never reach the logs.
     console.error("Subscribe error:", error instanceof Error ? error.message : "unknown");
     return c.json({ error: "Internal server error" }, 500);
   }

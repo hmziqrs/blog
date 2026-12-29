@@ -3,13 +3,10 @@ import { describe, expect, it, beforeAll, afterEach } from "vitest";
 import app from "#src/app";
 import type { NewsletterMessage } from "#src/modules/newsletter/queue";
 import type { D1Result, MessageSendRequest } from "@cloudflare/workers-types";
+import { req } from "./helpers";
 
 const ctx = createExecutionContext();
 type NewsletterQueueMessage = MessageSendRequest<NewsletterMessage>;
-
-function req(path: string, init?: RequestInit) {
-  return new Request(`http://localhost${path}`, init);
-}
 
 describe("POST /api/newsletter/send", () => {
   const AUTH_HEADER = { "x-send-secret": "local-dev-secret" };

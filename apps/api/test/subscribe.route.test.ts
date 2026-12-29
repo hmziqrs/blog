@@ -1,12 +1,9 @@
 import { env, createExecutionContext } from "cloudflare:test";
-import { describe, expect, it, afterEach, beforeEach } from "vitest";
+import { describe, expect, it, afterEach, beforeEach, vi } from "vitest";
 import app from "#src/app";
+import { req } from "./helpers";
 
 const ctx = createExecutionContext();
-
-function req(path: string, init?: RequestInit) {
-  return new Request(`http://localhost${path}`, init);
-}
 
 const FAKE_TURNSTILE_SECRET = "0x4AAAAAAAfakeSecretKeyForTesting";
 
@@ -65,11 +62,41 @@ afterEach(async () => {
     "rl:email:test-blacklisted@example.com",
     "rl:email:testblacklisted@gmail.com",
     "rl:email:test-blacklisted-unsub@example.com",
+    "rl:email:test-logs@example.com",
   ];
   await Promise.all(emailKeys.map((k) => env.RATE_LIMIT_KV.delete(k)));
 });
 
 describe("POST /api/newsletter/subscribe", () => {
+  it("logs a failed subscription without the subscriber email", async () => {
+    const email = "test-logs@example.com";
+    const logged: unknown[] = [];
+    const spies = (["debug", "error", "info", "log", "warn"] as const).map((method) =>
+      vi.spyOn(console, method).mockImplementation((...args: unknown[]) => void logged.push(...args)),
+    );
+    const originalPrepare = Reflect.get(env.DB, "prepare");
+    env.DB.prepare = () => {
+      throw Object.assign(new Error("D1 unavailable"), { boundValues: [email] });
+    };
+
+    try {
+      const res = await app.fetch(
+        req("/api/newsletter/subscribe", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ email, token: "abc123" }),
+        }),
+        env,
+        ctx,
+      );
+      expect(res.status).toBe(500);
+      expect(logged).toEqual(["Subscribe error:", "D1 unavailable"]);
+    } finally {
+      env.DB.prepare = originalPrepare;
+      for (const spy of spies) spy.mockRestore();
+    }
+  });
+
   it("rejects wrong Content-Type", async () => {
     const res = await app.fetch(
       req("/api/newsletter/subscribe", {

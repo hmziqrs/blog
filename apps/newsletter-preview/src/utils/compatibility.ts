@@ -1,6 +1,15 @@
-import type { ClientConfig, CssRestriction } from "#src/clients/types";
+import type { ClientConfig } from "#src/clients/types";
+import {
+  AT_IMPORT,
+  findRestriction,
+  parseDeclaration,
+  splitDeclarations,
+  STYLE_BLOCK,
+  STYLE_DECLARATION,
+  STYLESHEET_LINK,
+} from "./css-rules";
 
-export interface CompatibilityIssue {
+interface CompatibilityIssue {
   property: string;
   value: string;
   reason: string;
@@ -20,13 +29,7 @@ export interface CompatibilityReport {
 const PENALTY_EXTERNAL_STYLESHEET = 10;
 const PENALTY_AT_IMPORT = 8;
 const PENALTY_PER_ISSUE = 3;
-
-function isRestricted(property: string, value: string, restriction: CssRestriction): boolean {
-  if (restriction.property !== property) return false;
-  if (!restriction.unsupportedValues) return true;
-  const normalizedValue = value.trim().toLowerCase();
-  return restriction.unsupportedValues.some((v) => normalizedValue.startsWith(v));
-}
+const INLINE_STYLE = /style\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
 
 function calculateGrade(score: number): "A" | "B" | "C" | "D" | "F" {
   if (score >= 90) return "A";
@@ -58,16 +61,9 @@ class IssueTracker {
   }
 }
 
-const STYLE_BLOCK = /<style([^>]*)>([\s\S]*?)<\/style>/gi;
-const INLINE_STYLE = /style\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
-
-function findRestriction(config: ClientConfig, property: string, value: string): CssRestriction | undefined {
-  return config.cssRestrictions.find((restriction) => isRestricted(property, value, restriction));
-}
-
 function hasAtImportRule(html: string): boolean {
   for (const match of html.matchAll(STYLE_BLOCK)) {
-    if (match[2] && /@import\s+[^;]+;/i.test(match[2])) return true;
+    if (match[2] && match[2].search(AT_IMPORT) !== -1) return true;
   }
   return false;
 }
@@ -76,7 +72,7 @@ function scanStyleBlocks(html: string, config: ClientConfig, tracker: IssueTrack
   for (const match of html.matchAll(STYLE_BLOCK)) {
     const block = match[2];
     if (!block) continue;
-    for (const declaration of block.matchAll(/([a-z-]+)\s*:\s*([^;}\n]+)/gi)) {
+    for (const declaration of block.matchAll(STYLE_DECLARATION)) {
       const property = (declaration[1] ?? "").trim().toLowerCase();
       const value = (declaration[2] ?? "").trim();
       const restriction = findRestriction(config, property, value);
@@ -87,16 +83,18 @@ function scanStyleBlocks(html: string, config: ClientConfig, tracker: IssueTrack
 
 function scanInlineStyles(html: string, config: ClientConfig, tracker: IssueTracker): void {
   for (const match of html.matchAll(INLINE_STYLE)) {
-    const style = match[1] ?? match[2];
-    if (style) scanDeclarations(style, config, tracker, "inline");
+    for (const declaration of splitDeclarations(match[1] ?? match[2] ?? "")) {
+      const parsed = parseDeclaration(declaration);
+      const restriction = parsed && findRestriction(config, parsed.property, parsed.value);
+      if (parsed && restriction) tracker.add(parsed.property, parsed.value, restriction.reason, "inline");
+    }
   }
 }
 
 export function analyzeCompatibility(html: string, config: ClientConfig): CompatibilityReport {
   const tracker = new IssueTracker();
 
-  const hasExternalStylesheets =
-    config.stripExternalStylesheets === true && /<link[^>]+rel\s*=\s*["']stylesheet["'][^>]*\/?>/i.test(html);
+  const hasExternalStylesheets = config.stripExternalStylesheets === true && html.search(STYLESHEET_LINK) !== -1;
   const hasAtImport = config.stripAtImport === true && hasAtImportRule(html);
 
   scanStyleBlocks(html, config, tracker);
@@ -118,26 +116,4 @@ export function analyzeCompatibility(html: string, config: ClientConfig): Compat
     hasExternalStylesheets,
     hasAtImport,
   };
-}
-
-function scanDeclarations(
-  styleStr: string,
-  config: ClientConfig,
-  tracker: IssueTracker,
-  location: "inline" | "style-block",
-) {
-  const declarations = styleStr
-    .split(";")
-    .map((d) => d.trim())
-    .filter(Boolean);
-  for (const decl of declarations) {
-    const colonIdx = decl.indexOf(":");
-    if (colonIdx === -1) continue;
-    const property = decl.slice(0, colonIdx).trim().toLowerCase();
-    const value = decl.slice(colonIdx + 1).trim();
-    const restriction = config.cssRestrictions.find((r) => isRestricted(property, value, r));
-    if (restriction) {
-      tracker.add(property, value, restriction.reason, location);
-    }
-  }
 }

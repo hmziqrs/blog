@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import type { Plugin } from "vite";
 
-const NEWSLETTERS_DIR = path.resolve(__dirname, "../../../content/newsletters");
+const NEWSLETTERS_DIR = path.resolve(import.meta.dirname, "../../../content/newsletters");
 
 export function newslettersPlugin(): Plugin {
   const virtualModuleId = "virtual:newsletters";

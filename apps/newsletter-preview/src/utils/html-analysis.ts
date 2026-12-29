@@ -4,14 +4,14 @@ export interface EmailMetadata {
   fileSize: { bytes: number; formatted: string; isWarning: boolean };
 }
 
-export function extractSubject(html: string): string | null {
+function extractSubject(html: string): string | null {
   const match = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
   if (!match?.[1]) return null;
   const trimmed = match[1].trim();
   return trimmed.length > 0 ? trimmed : null;
 }
 
-export function extractPreviewText(html: string): string | null {
+function extractPreviewText(html: string): string | null {
   const spanPreheaderMatch = html.match(/<span[^>]*class="[^"]*preheader[^"]*"[^>]*>([\s\S]*?)<\/span>/i);
   if (spanPreheaderMatch?.[1]) {
     const text = cleanPreviewText(stripTags(spanPreheaderMatch[1]));
@@ -49,7 +49,7 @@ export function extractPreviewText(html: string): string | null {
   return null;
 }
 
-export function calculateFileSize(html: string): {
+function calculateFileSize(html: string): {
   bytes: number;
   formatted: string;
   isWarning: boolean;

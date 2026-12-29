@@ -1,7 +1,7 @@
 const WINDOW_MS = 60 * 60 * 1000;
 const WINDOW_SECONDS = 60 * 60;
 
-export interface RateLimitResult {
+interface RateLimitResult {
   allowed: boolean;
   retryAfterSec?: number;
 }

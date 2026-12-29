@@ -1,4 +1,4 @@
-import { renderEmailShell } from "@hmziqrs/brand-core/email";
+import { renderNewsletterEmail } from "@blog/site/newsletter-email";
 import type { Bindings } from "#src/env";
 import type { NewsletterMessage } from "./queue";
 import { sendMail } from "#src/lib/mailer";
@@ -7,18 +7,11 @@ import { deriveUnsubscribeToken } from "#src/lib/tokens";
 const MAX_RETRIES = 5;
 
 function generateHTML(message: NewsletterMessage, unsubscribeToken: string, siteUrl: string): string {
-  const unsubscribeUrl = `${siteUrl}/newsletter/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
-
-  return renderEmailShell({
+  return renderNewsletterEmail({
     subject: message.subject,
-    siteName: "blog",
     siteUrl,
-    unsubscribeUrl,
+    unsubscribeUrl: `${siteUrl}/newsletter/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`,
     bodyHtml: message.htmlBody,
-    strings: {
-      reason: (siteName) => `You're receiving this because you subscribed to ${siteName}.`,
-      unsubscribe: "Unsubscribe",
-    },
   });
 }
 

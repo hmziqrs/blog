@@ -1,12 +1,9 @@
 import { env, createExecutionContext } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import app from "#src/app";
+import { req } from "./helpers";
 
 const ctx = createExecutionContext();
-
-function req(path: string, init?: RequestInit) {
-  return new Request(`http://localhost${path}`, init);
-}
 
 describe("App-level", () => {
   it("returns 404 for unknown routes", async () => {
