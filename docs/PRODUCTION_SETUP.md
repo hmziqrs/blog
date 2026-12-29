@@ -54,7 +54,7 @@ Copy `.env.example` to `.env` and fill it in. Manual deploys and the newsletter 
 | `SITE_URL`                  | `https://blog.hmziq.rs`                          |
 | `NEWSLETTER_SEND_SECRET`    | The same value as the Worker secret              |
 
-The deploy scripts set `PUBLIC_SITE_URL` themselves. With `PUBLIC_ANALYTICS` unset, analytics run in production builds only. `true` or `false` overrides that, and an empty value turns them off.
+The deploy scripts set `PUBLIC_SITE_URL` themselves, and the staging one turns analytics off. With `PUBLIC_ANALYTICS` unset, analytics run in every build but not in the dev server. `true` or `false` overrides that, and an empty value turns them off.
 
 ## 4. First deploy
 
