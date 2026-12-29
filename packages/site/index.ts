@@ -4,7 +4,7 @@ export interface SiteNavItem {
   match?: string[];
 }
 
-export interface SiteNavItemInput {
+interface SiteNavItemInput {
   label: string;
   href?: string;
   match?: string[];
@@ -22,12 +22,12 @@ export interface ContactMethod {
   href: string;
 }
 
-export interface SiteAuthorSocial {
+interface SiteAuthorSocial {
   platform: string;
   url: string;
 }
 
-export interface SiteAuthor {
+interface SiteAuthor {
   name: string;
   url?: string;
   socials?: SiteAuthorSocial[];
@@ -57,19 +57,19 @@ export interface LegalPageConfig {
   sections: ContentSection[];
 }
 
-export interface BlogConfig {
+interface BlogConfig {
   homeTitle: string;
   homeDescription: string;
 }
 
-export interface SitePagesConfig {
+interface SitePagesConfig {
   about?: AboutPageConfig;
   contact?: ContactPageConfig;
   privacy?: LegalPageConfig;
   terms?: LegalPageConfig;
 }
 
-export interface RoutesConfig {
+interface RoutesConfig {
   home: string;
   about: string;
   contact: string;
@@ -96,7 +96,7 @@ export interface RoutesConfig {
   category: (category: string) => string;
 }
 
-export interface SiteConfigInput {
+interface SiteConfigInput {
   name: string;
   siteUrl: string;
   copyrightSiteURL: string;
@@ -111,7 +111,7 @@ export interface SiteConfigInput {
   pages: SitePagesConfig;
 }
 
-export interface SiteConfig extends Omit<SiteConfigInput, "primaryNav" | "footerColumns"> {
+interface SiteConfig extends Omit<SiteConfigInput, "primaryNav" | "footerColumns"> {
   basePath: string;
   publicSiteUrl: string;
   primaryNav: SiteNavItem[];
@@ -119,7 +119,7 @@ export interface SiteConfig extends Omit<SiteConfigInput, "primaryNav" | "footer
   routes: RoutesConfig;
 }
 
-export function normalizeBasePath(basePath = "/") {
+function normalizeBasePath(basePath = "/") {
   if (!basePath || basePath === "/") return "/";
   const withLeadingSlash = basePath.startsWith("/") ? basePath : `/${basePath}`;
   return withLeadingSlash.endsWith("/")
@@ -139,7 +139,7 @@ export function toAbsoluteUrl(siteUrl: string, path: string) {
   return new URL(path, normalizedSiteUrl).toString();
 }
 
-export function encodeRouteSegment(value: string) {
+function encodeRouteSegment(value: string) {
   return encodeURIComponent(value);
 }
 

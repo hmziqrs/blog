@@ -6,7 +6,7 @@ import PostList from "#brand/blocks/content/post-list.astro";
 import SectionHead from "#brand/blocks/sections/section-head.astro";
 import { breadcrumbList, collectionPage } from "@hmziqrs/brand-core/structured-data";
 import { site } from "#brand/site.ts";
-import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "#src/config/site";
+import { absoluteUrl, pageTitle, routes, siteConfig } from "#src/config/site";
 import BaseLayout from "#src/layouts/BaseLayout.astro";
 import { countLabel } from "#src/utils/page-ledes";
 import { postItem } from "#src/utils/post-item";
@@ -19,12 +19,12 @@ const structuredData = [
   collectionPage({
     name: "Blog Categories",
     description: `Browse all blog categories on ${siteConfig.name}`,
-    url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.categories),
+    url: absoluteUrl(routes.categories),
     isPartOf: { type: "WebSite", url: siteConfig.publicSiteUrl },
   }),
   breadcrumbList([
-    { name: "Home", url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.home) },
-    { name: "Categories", url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.categories) },
+    { name: "Home", url: absoluteUrl(routes.home) },
+    { name: "Categories", url: absoluteUrl(routes.categories) },
   ]),
 ];
 ---

@@ -30,8 +30,6 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.6",
     "@blog/site": "workspace:*",
     "@hmziqrs/brand-astro": "catalog:",
     "@hmziqrs/brand-core": "catalog:",

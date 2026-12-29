@@ -6,7 +6,7 @@ import Marker from "#brand/components/marker.astro";
 import { focusRing } from "@hmziqrs/brand-core/recipes";
 import { breadcrumbList, collectionPage } from "@hmziqrs/brand-core/structured-data";
 import { site } from "#brand/site.ts";
-import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "#src/config/site";
+import { absoluteUrl, pageTitle, routes, siteConfig } from "#src/config/site";
 import BaseLayout from "#src/layouts/BaseLayout.astro";
 import { countLabel, TAG_GROUP_THRESHOLD } from "#src/utils/page-ledes";
 
@@ -27,12 +27,12 @@ const structuredData = [
   collectionPage({
     name: "All Tags",
     description: `Browse all blog topics and tags on ${siteConfig.name}`,
-    url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.tags),
+    url: absoluteUrl(routes.tags),
     isPartOf: { type: "WebSite", url: siteConfig.publicSiteUrl },
   }),
   breadcrumbList([
-    { name: "Home", url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.home) },
-    { name: "Tags", url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.tags) },
+    { name: "Home", url: absoluteUrl(routes.home) },
+    { name: "Tags", url: absoluteUrl(routes.tags) },
   ]),
 ];
 ---

@@ -13,7 +13,7 @@ function stripMeta(obj: unknown): unknown {
   return result;
 }
 
-export function toOpenApiSchema(zodSchema: z.ZodType): unknown {
+function toOpenApiSchema(zodSchema: z.ZodType): unknown {
   const jsonSchema = z.toJSONSchema(zodSchema);
   return stripMeta(jsonSchema);
 }

@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { Plugin, ViteDevServer } from "vite";
 
-// why: static routes cannot read query strings in dev, so this middleware serves the PNG; touch astro.config.ts to restart dev after editing this file.
+// why: static routes cannot read query strings in dev, so this middleware serves the PNG.
 
 type Renderer = typeof import("#src/utils/og-card");
 type Template = typeof import("@hmziqrs/brand-core/social/signed");
@@ -42,7 +42,7 @@ export function ogMaker(): Plugin {
           );
           const file = cover ? coverFile(`./media/${path.basename(cover)}`, dir) : undefined;
           const pad = q.has("pad") ? Number(q.get("pad")) : undefined;
-          const png = renderPostCard(q.get("title") ?? "", q.get("date") ?? "", file && { ...file, look }, pad);
+          const png = await renderPostCard(q.get("title") ?? "", q.get("date") ?? "", file && { ...file, look }, pad);
           res.setHeader("Content-Type", "image/png");
           res.setHeader("Cache-Control", "no-store");
           res.end(png);

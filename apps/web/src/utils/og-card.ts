@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { Resvg } from "@resvg/resvg-js";
+import { renderAsync, Resvg } from "@resvg/resvg-js";
 import { color, readTheme, svgPaint } from "@hmziqrs/brand-core/color";
 import { hmziqSites } from "@hmziqrs/brand-core/presets/hmziq";
 import type { Ctx } from "@hmziqrs/brand-core/social/parts";
 import { settings, sizes } from "@hmziqrs/brand-core/social/settings";
-import { signedCard, signedSite, type SignedCard } from "@hmziqrs/brand-core/social/signed";
+import { signedCardAsync, signedSite, type SignedCard } from "@hmziqrs/brand-core/social/signed";
 import paletteCss from "@hmziqrs/brand-core/palette.css?raw";
 import systemCss from "@hmziqrs/brand-core/system.css?raw";
 import { siteConfig } from "#src/config/site";
@@ -18,6 +18,7 @@ const fontsDir = path.dirname(require.resolve("@hmziqrs/brand-core/assets/fonts/
 
 const ctx: Ctx = {
   Resvg,
+  renderAsync,
   fontFiles: settings.fonts.map((file) => path.join(fontsDir, file)),
   color,
   svgPaint,
@@ -35,13 +36,13 @@ const site = signedSite(
   blog.symbol,
 );
 
-export function renderSiteCard(kind: "og" | "x", title: string, lede: string, seed: string): Buffer {
+export function renderSiteCard(kind: "og" | "x", title: string, lede: string, seed: string): Promise<Buffer> {
   const { width, height } = kind === "og" ? sizes.og : sizes.xCard;
-  return signedCard(ctx, page, { width, height, site, title, accent: true, lede, rings: seed });
+  return signedCardAsync(ctx, page, { width, height, site, title, accent: true, lede, rings: seed });
 }
 
-export function renderPageCard(heading: string, lede: string | undefined, pagePath: string): Buffer {
-  return signedCard(ctx, page, {
+export function renderPageCard(heading: string, lede: string | undefined, pagePath: string): Promise<Buffer> {
+  return signedCardAsync(ctx, page, {
     ...sizes.og,
     site,
     title: heading,
@@ -78,8 +79,13 @@ export function coverFile(cover: unknown, dir = mediaDir()): { data: Uint8Array;
   return { data: fs.readFileSync(file), mime };
 }
 
-export function renderPostCard(title: string, date: string, cover?: SignedCard["cover"], pad?: number): Buffer {
-  return signedCard(ctx, page, {
+export function renderPostCard(
+  title: string,
+  date: string,
+  cover?: SignedCard["cover"],
+  pad?: number,
+): Promise<Buffer> {
+  return signedCardAsync(ctx, page, {
     ...sizes.blogOg,
     pad,
     site,

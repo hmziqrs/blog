@@ -3,7 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import { breadcrumbList, collectionPage } from "@hmziqrs/brand-core/structured-data";
 import SitePage from "#brand/blocks/site/site-page.astro";
 import { site } from "#brand/site.ts";
-import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "#src/config/site";
+import { absoluteUrl, pageTitle, routes, siteConfig } from "#src/config/site";
 import BaseLayout from "#src/layouts/BaseLayout.astro";
 import PostList from "#brand/blocks/content/post-list.astro";
 import { countLabel } from "#src/utils/page-ledes";
@@ -20,21 +20,20 @@ const category = kind === "category";
 const title = category ? site.topicLabel(term) : site.tagLabel(term);
 const description = `${countLabel(posts.length, "post")} ${category ? "in" : "tagged with"} ${title} on ${siteConfig.name}.`;
 const back = category ? { label: "All categories", href: routes.categories } : { label: "All tags", href: routes.tags };
-const absolute = (path: string) => toAbsoluteUrl(siteConfig.publicSiteUrl, path);
 const structuredData = [
   collectionPage({
     name: category ? `${title} Articles & Tutorials` : `${title} Articles`,
     description: category
       ? `Browse all posts in the ${title} category on ${siteConfig.name}`
       : `Browse all posts tagged with ${title} on ${siteConfig.name}`,
-    url: absolute(routes[kind](term)),
-    isPartOf: { type: "CollectionPage", url: absolute(back.href) },
-    items: posts.map((post) => ({ name: post.data.title, url: absolute(routes.post(post.id)) })),
+    url: absoluteUrl(routes[kind](term)),
+    isPartOf: { type: "CollectionPage", url: absoluteUrl(back.href) },
+    items: posts.map((post) => ({ name: post.data.title, url: absoluteUrl(routes.post(post.id)) })),
   }),
   breadcrumbList([
-    { name: "Home", url: absolute(routes.home) },
-    { name: category ? "Categories" : "Tags", url: absolute(back.href) },
-    { name: title, url: absolute(routes[kind](term)) },
+    { name: "Home", url: absoluteUrl(routes.home) },
+    { name: category ? "Categories" : "Tags", url: absoluteUrl(back.href) },
+    { name: title, url: absoluteUrl(routes[kind](term)) },
   ]),
 ];
 ---

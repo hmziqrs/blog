@@ -2,7 +2,7 @@
 import { breadcrumbList } from "@hmziqrs/brand-core/structured-data";
 import ContactPage from "#src/components/pages/ContactPage.astro";
 import LegalPage from "#src/components/pages/LegalPage.astro";
-import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "#src/config/site";
+import { absoluteUrl, pageTitle, routes } from "#src/config/site";
 import BaseLayout from "#src/layouts/BaseLayout.astro";
 import { getOptionalPagePaths, type OptionalPageEntry } from "#src/utils/optional-pages";
 
@@ -17,8 +17,8 @@ const { config } = entry;
 const padsItself = entry.page === "contact";
 
 const breadcrumbs = breadcrumbList([
-  { name: "Home", url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.home) },
-  { name: config.title, url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes[entry.page]) },
+  { name: "Home", url: absoluteUrl(routes.home) },
+  { name: config.title, url: absoluteUrl(routes[entry.page]) },
 ]);
 ---
 

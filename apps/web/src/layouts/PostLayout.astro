@@ -4,9 +4,10 @@ import type { CollectionEntry } from "astro:content";
 import PostArticle from "#brand/blocks/content/post-article.astro";
 import { site } from "#brand/site.ts";
 import { tocFrom, type HeadingInfo } from "@hmziqrs/brand-core/scroll-spy";
+import { twinPath } from "@hmziqrs/brand-core/site-index";
 import { blogPosting, breadcrumbList } from "@hmziqrs/brand-core/structured-data";
 import PostPromo from "#src/components/PostPromo.astro";
-import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "#src/config/site";
+import { absoluteUrl, pageTitle, routes, siteConfig } from "#src/config/site";
 import { archive } from "#src/utils/archive";
 import { postItem } from "#src/utils/post-item";
 import { relatedPosts } from "#src/utils/posts";
@@ -20,8 +21,7 @@ interface Props {
 const { post, headings } = Astro.props;
 const { data } = post;
 const item = postItem(post);
-const url = toAbsoluteUrl(siteConfig.publicSiteUrl, routes.post(post.id));
-const absolute = (path: string) => toAbsoluteUrl(siteConfig.publicSiteUrl, path);
+const url = absoluteUrl(routes.post(post.id));
 
 const cover = item.cover;
 const shareImage = { src: routes.postOg(post.id), ...sizes.blogOg, alt: data.title };
@@ -32,7 +32,7 @@ const structuredData = [
     headline: data.title,
     url,
     description: data.description,
-    image: absolute(coverSrc ?? shareImage.src),
+    image: absoluteUrl(coverSrc ?? shareImage.src),
     datePublished: data.date,
     dateModified: data.updated,
     author: { name: siteConfig.author.name, url: siteConfig.author.url },
@@ -44,8 +44,8 @@ const structuredData = [
     isPartOf: { name: siteConfig.name, url: siteConfig.publicSiteUrl },
   }),
   breadcrumbList([
-    { name: "Home", url: absolute(routes.home) },
-    { name: data.category, url: absolute(routes.category(data.category)) },
+    { name: "Home", url: absoluteUrl(routes.home) },
+    { name: data.category, url: absoluteUrl(routes.category(data.category)) },
     { name: data.title, url },
   ]),
 ];
@@ -66,6 +66,7 @@ const related = relatedPosts(posts, { id: post.id, tags: data.tags, category: da
     section: data.category,
     tags: data.tags,
     structuredData,
+    twins: { md: twinPath(routes.post(post.id)) },
   }}
 >
   <PostArticle

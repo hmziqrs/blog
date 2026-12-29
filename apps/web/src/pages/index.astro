@@ -8,7 +8,7 @@ import Chip from "#brand/components/chip.astro";
 import NewsletterBand from "#brand/blocks/sections/newsletter-band.astro";
 import { blog, organization, webSite } from "@hmziqrs/brand-core/structured-data";
 import { site } from "#brand/site.ts";
-import { siteConfig, toAbsoluteUrl } from "#src/config/site";
+import { absoluteUrl, siteConfig } from "#src/config/site";
 import BaseLayout from "#src/layouts/BaseLayout.astro";
 import { postItem } from "#src/utils/post-item";
 
@@ -19,7 +19,7 @@ const structuredData = [
   organization({
     name: siteConfig.name,
     url: siteConfig.publicSiteUrl,
-    logo: toAbsoluteUrl(siteConfig.publicSiteUrl, siteConfig.routes.logo),
+    logo: absoluteUrl(siteConfig.routes.logo),
     sameAs: (siteConfig.author.socials ?? []).map((social) => social.url),
   }),
   webSite({

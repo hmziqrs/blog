@@ -1,62 +1,56 @@
-import { archive } from "#src/utils/archive";
+import { llmsText, type LlmsLink } from "@hmziqrs/brand-core/llms";
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
-import { routes, siteConfig, toAbsoluteUrl } from "#src/config/site";
-import { sortByDateDesc } from "#src/utils/posts";
+import { absoluteUrl, routes, siteConfig } from "#src/config/site";
+import { archive } from "#src/utils/archive";
 import { getOptionalPages } from "#src/utils/optional-pages";
+import { sortByDateDesc } from "#src/utils/posts";
 
-export const GET: APIRoute = async () => {
-  const { posts } = await archive();
-  const newsletters = await getCollection("newsletters");
+const link = (title: string, path: string, description?: string): LlmsLink => ({
+  title,
+  url: absoluteUrl(path),
+  description,
+});
 
-  const sortedNewsletters = sortByDateDesc(newsletters);
+const pageLinks = () => [
+  ...getOptionalPages().map(({ page, config }) =>
+    link(config.title, routes[page], config.description ?? "Contact details"),
+  ),
+  link("Newsletter", routes.newsletter, "Subscribe for updates when new posts are published."),
+  link("Tags", routes.tags, "Browse posts by tag."),
+  link("Categories", routes.categories, "Browse posts by category."),
+  link("Changelog", routes.changelog, "Site version history."),
+];
 
-  const lines = [
-    `# ${siteConfig.name}`,
-    "",
-    `> ${siteConfig.blog.homeDescription} Written by ${siteConfig.author.name}. I build stuff with TypeScript, Rust, Astro, and Cloudflare. Expect opinionated takes on tooling and how I actually ship things.`,
-    "",
-    "## Posts",
-    "",
-    ...posts.map(
-      (post) =>
-        `- [${post.data.title}](${toAbsoluteUrl(siteConfig.publicSiteUrl, routes.post(post.id))}): ${post.data.description}`,
-    ),
-    "",
-    "## Pages",
-    "",
-    ...getOptionalPages().map(
-      ({ page, config }) =>
-        `- [${config.title}](${toAbsoluteUrl(siteConfig.publicSiteUrl, routes[page])}): ${config.description ?? "Contact details"}`,
-    ),
-    `- [Newsletter](${toAbsoluteUrl(siteConfig.publicSiteUrl, routes.newsletter)}): Subscribe for updates when new posts are published.`,
-    `- [Tags](${toAbsoluteUrl(siteConfig.publicSiteUrl, routes.tags)}): Browse posts by tag.`,
-    `- [Categories](${toAbsoluteUrl(siteConfig.publicSiteUrl, routes.categories)}): Browse posts by category.`,
-    `- [Changelog](${toAbsoluteUrl(siteConfig.publicSiteUrl, routes.changelog)}): Site version history.`,
-    "",
-    "## Newsletters",
-    "",
-    ...(sortedNewsletters.length === 0
-      ? ["- None"]
-      : sortedNewsletters.map((issue) => {
-          const description = issue.data.description ? `: ${issue.data.description}` : "";
-          return `- [${issue.data.title}](${toAbsoluteUrl(siteConfig.publicSiteUrl, routes.issue(issue.id))})${description}`;
-        })),
-    "",
-    "## Info",
-    "",
+const info = () =>
+  [
     `- Author: ${siteConfig.author.name}`,
     `- Site: ${siteConfig.publicSiteUrl}`,
     "- Built with: Astro 7, Tailwind v4",
     "- Deployed on: Cloudflare Workers",
-    `- RSS Feed: ${toAbsoluteUrl(siteConfig.publicSiteUrl, routes.rss)}`,
-    `- Atom Feed: ${toAbsoluteUrl(siteConfig.publicSiteUrl, routes.atom)}`,
-    "",
-  ];
+    `- RSS Feed: ${absoluteUrl(routes.rss)}`,
+    `- Atom Feed: ${absoluteUrl(routes.atom)}`,
+  ].join("\n");
 
-  return new Response(`${lines.join("\n")}`, {
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-    },
+export const GET: APIRoute = async () => {
+  const { posts } = await archive();
+  const issues = sortByDateDesc(await getCollection("newsletters"));
+  const text = llmsText({
+    name: siteConfig.name,
+    tagline: `${siteConfig.blog.homeDescription} Written by ${siteConfig.author.name}. I build stuff with TypeScript, Rust, Astro, and Cloudflare. Expect opinionated takes on tooling and how I actually ship things.`,
+    sections: [
+      { title: "Posts", links: posts.map(({ id, data }) => link(data.title, routes.post(id), data.description)) },
+      { title: "Pages", links: pageLinks() },
+      {
+        title: "Newsletters",
+        note: issues.length === 0 ? "- None" : undefined,
+        links: issues.map(({ id, data }) => link(data.title, routes.issue(id), data.description)),
+      },
+      { title: "Info", note: info() },
+    ],
+  });
+
+  return new Response(text, {
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 };

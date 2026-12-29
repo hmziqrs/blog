@@ -2,7 +2,7 @@ import type { ImageMetadata } from "astro";
 import { z } from "zod";
 import { normalizeCover } from "./cover-image";
 
-export const CoverSchema = z
+const CoverSchema = z
   .object({
     src: z.string().describe("Image URL or path"),
     width: z.number().int().describe("Width in pixels"),

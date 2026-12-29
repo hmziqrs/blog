@@ -1,31 +1,15 @@
-import { archive } from "#src/utils/archive";
+import { llmsFullText, llmsText } from "@hmziqrs/brand-core/llms";
 import type { APIRoute } from "astro";
 import { siteConfig } from "#src/config/site";
+import { archive } from "#src/utils/archive";
+import { postEntry } from "#src/utils/post-entry";
 
 export const GET: APIRoute = async () => {
   const { posts } = await archive();
+  const header = llmsText({ name: siteConfig.name, tagline: siteConfig.blog.homeDescription });
+  const body = llmsFullText({}, posts.map(postEntry));
 
-  const lines: string[] = [];
-  lines.push(`# ${siteConfig.name}`);
-  lines.push("");
-  lines.push(`> ${siteConfig.blog.homeDescription}`);
-  lines.push("");
-
-  for (const post of posts) {
-    lines.push(`## ${post.data.title}`);
-    lines.push("");
-    if (post.data.description) {
-      lines.push(post.data.description);
-      lines.push("");
-    }
-    const body = post.body ?? "";
-    lines.push(body);
-    lines.push("");
-    lines.push("---");
-    lines.push("");
-  }
-
-  return new Response(lines.join("\n"), {
+  return new Response(`${header}\n---\n\n${body}`, {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 };
