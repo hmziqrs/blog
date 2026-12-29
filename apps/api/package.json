@@ -8,7 +8,6 @@
   "scripts": {
     "dev": "cf dev",
     "build": "cf deploy --dry-run",
-    "deploy": "cf deploy",
     "deploy:staging": "cf deploy --mode staging",
     "deploy:prod": "cf deploy --mode production",
     "queue:create": "cf queues create --queue-name newsletter-send",

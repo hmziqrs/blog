@@ -1,5 +1,5 @@
 import type { ExpoConfig } from "expo/config";
-import { routes, siteConfig } from "@blog/site/config";
+import { siteConfig } from "@blog/site/config";
 
 const config: ExpoConfig = {
   name: siteConfig.name,
@@ -14,11 +14,6 @@ const config: ExpoConfig = {
   plugins: ["expo-font"],
   experiments: {
     typedRoutes: true,
-  },
-  extra: {
-    siteName: siteConfig.name,
-    siteUrl: siteConfig.publicSiteUrl,
-    contactPath: routes.contact,
   },
 };
 

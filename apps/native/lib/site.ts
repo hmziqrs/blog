@@ -2,15 +2,11 @@ import { siteConfig } from "@blog/site/config";
 
 export const SITE = {
   name: siteConfig.name,
-  homeTitle: siteConfig.blog.homeTitle,
   description: siteConfig.blog.homeDescription,
   url: siteConfig.publicSiteUrl,
   siteUrl: siteConfig.siteUrl,
   author: siteConfig.author,
   copyrightSiteName: siteConfig.copyrightSiteName,
-  copyrightSiteURL: siteConfig.copyrightSiteURL,
-  footerNav: siteConfig.footerColumns.flatMap(({ links }) => links),
-  primaryNav: siteConfig.primaryNav,
   routes: siteConfig.routes,
 } as const;
 

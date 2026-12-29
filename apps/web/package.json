@@ -18,7 +18,6 @@
     "build": "astro build",
     "build:staging": "astro build --mode staging",
     "build:prod": "astro build --mode production",
-    "deploy": "cf deploy ./dist",
     "deploy:preview": "cf previews deploy ./dist",
     "deploy:dry": "cf deploy ./dist --dry-run",
     "deploy:staging": "cf deploy ./dist --mode staging",

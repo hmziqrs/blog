@@ -31,7 +31,7 @@ bun run dev:newsletter-preview            # email preview at http://localhost:43
 bun run check                             # lint and format check
 bun run typecheck
 bun run test
-bun run qa                                # everything above, plus the web build and brand checks
+bun run qa                                # everything above, plus the web build, brand, i18n and doctor checks
 ```
 
 ## Layout
