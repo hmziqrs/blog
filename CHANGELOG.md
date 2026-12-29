@@ -8,12 +8,23 @@ All notable changes to this blog are documented in this file. It follows [Keep a
 
 - The 404 page lists the latest posts.
 - 301 redirect from `/sitemap.xml` to `/sitemap-index.xml`.
+- Discord on the contact page.
+- Post pages link their Markdown copy, which now includes the title, description, dates and a link to all posts.
 
 ### Changed
 
-- `@hmziqrs/brand-*` is 0.5.4, with the family header and footer from the `hmziq` preset. The footer shows the newest version as a badge.
+- `@hmziqrs/brand-*` is 0.7.0, with the family header and footer from the `hmziq` preset. The footer shows the newest version as a badge.
 - Home lists tags instead of category counts, and `/categories/` shows the latest posts in each category.
 - Quotes and notes in posts use the kit's own look.
+- The contact page lists X, email and Discord, with the website, GitHub and LinkedIn under Elsewhere.
+- The sitemap, RSS, Atom, `robots.txt` and `llms.txt` files are built with the kit's helpers instead of `@astrojs/sitemap` and `@astrojs/rss`.
+- TypeScript is 7.1 (`bun run typecheck`), and lint and format settings are in `bunfig.toml`.
+- The API Worker is configured in `apps/api/cloudflare.config.ts` and deployed with the `cf` CLI.
+- Site configuration moved to `packages/site/config.ts`, imported as `@blog/site/config`.
+- Imports use `#src/*`, `#root/*` and `#brand/*` instead of `../`, and the shared TypeScript config is `tsconfig.base.json`, which replaces `packages/config`.
+- Bun workspaces run the scripts instead of Turborepo.
+- Installs skip package versions less than a day old, except `@hmziqrs/brand-*`.
+- CI runs its checks in parallel.
 
 ### Removed
 

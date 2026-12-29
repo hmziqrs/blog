@@ -1,309 +1,115 @@
-# Production Environment Setup
+# Production setup
 
-Complete checklist for setting up the **production** environment. Every resource is isolated from staging.
-
----
+One-time setup of the production Cloudflare resources. [Staging](./STAGING_SETUP.md) has its own set.
 
 ## Prerequisites
 
-- Cloudflare account with domain added
-- `cf` CLI installed and authenticated (`cf auth login`)
-- R2 plan enabled (free tier ok)
-- API token with the permissions below
+- A Cloudflare account with the domain added and R2 enabled
+- `bun install`, then `bunx cf auth login`
+- Node.js 24.22 or later for the `cf` CLI (CI uses Node 24)
 
----
+## API token
 
-## API Token Permissions
+Create a custom token under **My Profile → API Tokens** with Edit access to:
 
-Create a token at **My Profile → API Tokens → Create Token** → start with "Create Custom Token".
+- Account: Workers Scripts, D1, Queues, Workers R2 Storage, Workers KV Storage
+- Zone `hmziq.rs`: Workers Routes
 
-### Account-level permissions (select "Account" dropdown)
-
-| Permission         | Access |
-| ------------------ | ------ |
-| Workers Scripts    | Edit   |
-| D1                 | Edit   |
-| Queues             | Edit   |
-| Workers R2 Storage | Edit   |
-| Workers KV Storage | Edit   |
-
-### Zone-level permission (select "Zone" dropdown)
-
-| Permission     | Access | Resource   |
-| -------------- | ------ | ---------- |
-| Workers Routes | Edit   | `hmziq.rs` |
-
-> "Workers Routes" is a **Zone-level** permission — it won't appear under Account. Switch the dropdown from "Account" to "Zone" to find it.
-
----
-
-## 1. Create Production D1 Database
+## 1. Create the resources
 
 ```bash
-cf d1 create --name blog-db
+bunx cf d1 create --name blog-db
+bunx cf kv namespaces create --title RATE_LIMIT_KV
+bunx cf queues create --queue-name newsletter-send
+bunx cf queues create --queue-name newsletter-dlq
+bunx cf r2 buckets create --name blog-media
 ```
 
-Copy the `database_id` into `apps/api/cloudflare.config.ts` under `DB: bindings.d1({ ... })`.
+Put the D1 and KV IDs in `apps/api/cloudflare.config.ts`. A new D1 ID also goes in the `db:*` scripts in the root `package.json` and in the `D1_DATABASE_ID` GitHub variable.
 
----
+## 2. Dashboard
 
-## 2. Create Production KV Namespace
+- **R2 → blog-media → Settings:** add a custom domain (or allow the r2.dev subdomain). Its public URL is `R2_PUBLIC_URL`.
+- **R2 → Manage R2 API Tokens:** create an Object Read & Write token for `blog-media` only.
+- **Email Routing:** enable it on the zone and accept the DNS records. The sender address must use this domain.
+- **Turnstile:** add a widget for `blog.hmziq.rs` and keep the site key and secret key.
 
-Rate limiting uses Cloudflare Workers KV with TTL-based expiry.
+## 3. Local `.env`
 
-```bash
-cf kv namespaces create --title RATE_LIMIT_KV
-```
+Copy `.env.example` to `.env` and fill it in. Manual deploys and the newsletter scripts read it.
 
-Copy the returned `id` into `apps/api/cloudflare.config.ts` under `RATE_LIMIT_KV: bindings.kv({ ... })`.
+| Variable                    | Production value                                 |
+| --------------------------- | ------------------------------------------------ |
+| `CLOUDFLARE_ACCOUNT_ID`     | Your account ID                                  |
+| `CLOUDFLARE_API_TOKEN`      | The API token above                              |
+| `D1_DATABASE_ID`            | The `blog-db` ID                                 |
+| `R2_ACCOUNT_ID`             | Same as the account ID                           |
+| `R2_ACCESS_KEY_ID`          | From the R2 token                                |
+| `R2_SECRET_ACCESS_KEY`      | From the R2 token                                |
+| `R2_BUCKET_NAME`            | `blog-media`                                     |
+| `R2_PUBLIC_URL`             | The bucket's public URL                          |
+| `PUBLIC_TURNSTILE_SITE_KEY` | The widget's site key                            |
+| `PUBLIC_API_BASE`           | Empty, so the site calls its own domain          |
+| `PUBLIC_FIREBASE_*`         | From the Firebase console; empty means no analytics |
+| `SITE_URL`                  | `https://blog.hmziq.rs`                          |
+| `NEWSLETTER_SEND_SECRET`    | The same value as the Worker secret              |
 
-> Local development (`cf dev`) simulates KV locally in `.cloudflare/state`, so no `preview_id` is needed.
+The deploy scripts set `PUBLIC_SITE_URL` themselves. With `PUBLIC_ANALYTICS` unset, analytics run in production builds only. `true` or `false` overrides that, and an empty value turns them off.
 
----
-
-## 3. Create Production Queues
-
-The main queue and its dead letter queue (DLQ) must both be created:
-
-```bash
-cf queues create --queue-name newsletter-send
-cf queues create --queue-name newsletter-dlq
-```
-
-Messages that fail after max retries are automatically routed to the DLQ instead of being deleted.
-
-> The DLQ is auto-created if it doesn't exist when the consumer is deployed. Creating it explicitly ensures it's ready upfront.
-
----
-
-## 4. Create Production R2 Bucket
-
-```bash
-cf r2 buckets create --name blog-media
-```
-
-Generate S3-compatible tokens:
-
-1. Go to https://dash.cloudflare.com
-2. **R2 → Manage R2 API Tokens**
-3. Click **Create API token**
-4. Set:
-   - **Token name**: e.g. `blog-prod-media`
-   - **Permissions**: Object Read & Write
-   - **Specify bucket(s)**: select **blog-media** only
-5. Click **Create API token**
-6. Copy both values immediately (secret key is shown once):
-   - **Access Key ID** → `R2_ACCESS_KEY_ID`
-   - **Secret Access Key** → `R2_SECRET_ACCESS_KEY`
-7. The S3 endpoint on the confirmation page contains your account ID: `https://<ACCOUNT_ID>.r2.cloudflarestorage.com` → that's `R2_ACCOUNT_ID`
-
-Enable public access:
-
-1. **R2** → select **blog-media** → **Settings**
-2. Under **Custom Domains**, select **Add** to connect your domain (e.g. `media.yourdomain.com`)
-3. Alternatively, under **R2.dev subdomain**, select **Allow access**, type `allow` to confirm
-4. Copy the **Public Bucket URL** shown — this is `R2_PUBLIC_URL`
-
-Variables needed:
-
-```
-R2_ACCOUNT_ID=<from-dashboard-url>
-R2_ACCESS_KEY_ID=<from-token>
-R2_SECRET_ACCESS_KEY=<from-token>
-R2_BUCKET_NAME=blog-media
-R2_PUBLIC_URL=<r2-dev-or-custom-url>
-```
-
----
-
-## 5. Enable Cloudflare Email Routing
-
-The newsletter is outbound-only (no-reply). You only need Email Routing enabled on the zone — no custom addresses or destination verification required.
-
-1. In the Cloudflare dashboard, go to **Email Routing** (sidebar or `https://dash.cloudflare.com/?to=/:account/:zone/email/routing`)
-2. Review the DNS records that will be added to your zone, then select **Add records and enable**
-3. Cloudflare auto-adds the required MX and TXT DNS records
-
-> If you already enabled Email Routing for staging, skip this step — it's already active on the domain.
-
-> The `EMAIL_FROM_ADDRESS` secret (set in step 6) determines the sender address. It must use a domain with Email Routing enabled.
-
----
-
-## 6. Set Up Cloudflare Turnstile
-
-1. Go to https://dash.cloudflare.com/
-2. Navigate to **Turnstile**
-3. Select **Add widget**
-4. Set widget name (e.g. `blog-prod`) and hostname (e.g. `blog.hmziq.rs`)
-5. Copy the **site key** and **secret key**
-
----
-
-## 7. Configure Environment Variables
-
-### Worker Secrets (via `cf workers secrets update`)
-
-These are encrypted in Cloudflare — never stored in files.
-
-```bash
-cf workers secrets update TURNSTILE_SECRET_KEY --worker hmziqblog-api --type secret_text --text "<your-prod-turnstile-secret-key>"
-# → paste your production Turnstile secret key (from step 6)
-cf workers secrets update NEWSLETTER_SEND_SECRET --worker hmziqblog-api --type secret_text --text "<random-secret>"
-# → generate a random secret (e.g. openssl rand -hex 32)
-cf workers secrets update EMAIL_FROM_ADDRESS --worker hmziqblog-api --type secret_text --text "no-reply@<your-domain>"
-# → no-reply@<your-domain> (must use a domain with Email Routing enabled)
-```
-
-### Worker Vars (in `apps/api/cloudflare.config.ts` `env`)
-
-Already configured — no action needed.
-
-| Variable         | Value                   |
-| ---------------- | ----------------------- |
-| `ENVIRONMENT`    | `production`            |
-| `ALLOWED_ORIGIN` | `https://blog.hmziq.rs` |
-| `SITE_URL`       | `https://blog.hmziq.rs` |
-
-### Local `.env` (for manual deploys from your machine)
-
-Set these in your `.env` file before running `bun run deploy:prod`:
-
-```bash
-# ─── Shared (same for staging and prod) ───────────────────
-CLOUDFLARE_ACCOUNT_ID=f05ef21f6ee2c5e0d688d6358bcd47f6
-CLOUDFLARE_API_TOKEN=<your-api-token>
-R2_ACCOUNT_ID=<same-as-cloudflare-account-id>
-
-# ─── Production-specific ──────────────────────────────────
-R2_ACCESS_KEY_ID=<prod-r2-token>
-R2_SECRET_ACCESS_KEY=<prod-r2-token>
-R2_BUCKET_NAME=blog-media
-R2_PUBLIC_URL=<prod-r2-or-custom-domain-url>
-
-# ─── Astro build-time ─────────────────────────────────────
-PUBLIC_TURNSTILE_SITE_KEY=<your-prod-turnstile-site-key>
-
-# ─── Optional ──────────────────────────────────────────────
-# Firebase vars (PUBLIC_FIREBASE_*) — skip if not using analytics
-```
-
-> `PUBLIC_SITE_URL` is set inline by the `deploy:web:prod` script in `package.json` — don't set it in `.env`.
-
-Also update `site.config.ts` and any domain-specific URLs.
-
----
-
-## 8. Configure Custom Domain Routes
-
-Production uses custom domain routes. The routes are already configured in `apps/api/cloudflare.config.ts`:
-
-```ts
-triggers.fetch({
-  pattern: "blog.hmziq.rs/api/newsletter/*",
-  zone: "hmziq.rs",
-})
-```
-
-In production mode, `workersDev` is set to `false` — no separate `*.workers.dev` subdomain is created.
-
-If using a different domain, update the pattern accordingly.
-
----
-
-## 9. Create Production Web Worker
-
-The web app is a static-files-only Worker, `hmziqblog-web`, defined in `apps/web/cloudflare.config.ts` with custom domain `blog.hmziq.rs`. The first deploy creates it:
-
-```bash
-bun run deploy:web:prod
-```
-
----
-
-## 10. Run Production Migrations
-
-```bash
-bun run db:migrate:prod
-```
-
----
-
-## 11. Deploy to Production
+## 4. First deploy
 
 ```bash
 bun run deploy:prod
 ```
 
-Push to `master` — CI deploys staging unconditionally, then deploys production web when `content/**` changes, and production web and API when `CHANGELOG.md` gains a new version heading (Keep a Changelog format; notes under `[Unreleased]` do not deploy). See [CI/CD Plan](./CICD_PLAN.md) for the full gating logic.
+This applies the migrations, uploads `content/` media to R2, deploys the API Worker `hmziqblog-api` with its route `blog.hmziq.rs/api/newsletter/*`, then builds and deploys the site Worker `hmziqblog-web` on `blog.hmziq.rs`.
 
----
+## 5. Worker secrets
 
-## 12. Verify Production
+```bash
+bunx cf workers secrets update TURNSTILE_SECRET_KEY --worker hmziqblog-api --type secret_text --text "<turnstile-secret-key>"
+bunx cf workers secrets update NEWSLETTER_SEND_SECRET --worker hmziqblog-api --type secret_text --text "<output of openssl rand -hex 32>"
+bunx cf workers secrets update EMAIL_FROM_ADDRESS --worker hmziqblog-api --type secret_text --text "no-reply@<your-domain>"
+```
 
-| Resource    | URL                                      |
-| ----------- | ---------------------------------------- |
-| Web         | `https://blog.hmziq.rs`                  |
-| API         | `https://blog.hmziq.rs/api/newsletter/*` |
-| Subscribe   | `POST /api/newsletter/subscribe`         |
-| Unsubscribe | `POST /api/newsletter/unsubscribe`       |
+The API rejects signups with 503 if the Turnstile secret is missing or is a Cloudflare test key.
 
-> The API is served via the same domain as the web app through Cloudflare routes. There is no separate `*.workers.dev` URL in production.
+The other Worker variables (`ENVIRONMENT`, `ALLOWED_ORIGIN`, `SITE_URL`) are set in `apps/api/cloudflare.config.ts`.
 
----
+## GitHub Actions
 
-## GitHub Actions Configuration
+Create the `stage` and `prod` environments under **Settings → Environments**.
 
-CI uses **GitHub Environments** (`stage` / `prod`) — create both at **Settings → Environments**. Two types: **Secrets** (encrypted, redacted in logs) for sensitive values, **Variables** (plaintext) for everything else. See [Staging Setup](./STAGING_SETUP.md) for the full table including `stage` values.
+| Name                        | Kind     | Scope       | Value                                             |
+| --------------------------- | -------- | ----------- | ------------------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`      | Secret   | repo        | The API token                                     |
+| `CLOUDFLARE_ACCOUNT_ID`     | Variable | repo        | Your account ID                                   |
+| `R2_ACCOUNT_ID`             | Variable | repo        | Same as the account ID                            |
+| `R2_ACCESS_KEY_ID`          | Secret   | stage, prod | R2 token for that environment's bucket            |
+| `R2_SECRET_ACCESS_KEY`      | Secret   | stage, prod | R2 token for that environment's bucket            |
+| `R2_BUCKET_NAME`            | Variable | stage, prod | `blog-media-staging` or `blog-media`              |
+| `R2_PUBLIC_URL`             | Variable | stage, prod | That bucket's public URL                          |
+| `D1_DATABASE_ID`            | Variable | stage, prod | That environment's D1 ID                          |
+| `PUBLIC_TURNSTILE_SITE_KEY` | Variable | stage, prod | Test key on stage, widget key on prod             |
+| `SITE_URL`                  | Variable | prod        | `https://blog.hmziq.rs`, used to send newsletters |
+| `NEWSLETTER_SEND_SECRET`    | Secret   | prod        | The same value as the Worker secret               |
+| `PUBLIC_FIREBASE_*`         | Variable | prod        | The seven values from the Firebase console        |
 
-### Secrets
+## What deploys when
 
-| Secret                   | Scope | Value                                              |
-| ------------------------ | ----- | -------------------------------------------------- |
-| `CLOUDFLARE_API_TOKEN`   | repo  | Your Cloudflare API token                          |
-| `R2_ACCESS_KEY_ID`       | prod  | R2 token scoped to `blog-media`                    |
-| `R2_SECRET_ACCESS_KEY`   | prod  | R2 token scoped to `blog-media`                    |
-| `NEWSLETTER_SEND_SECRET` | prod  | Secret used to authenticate `/api/newsletter/send` |
+After the checks pass on a push to `master`, CI deploys staging, then:
 
-### Variables
+- the production site, if `content/` changed
+- the production site and API, if `CHANGELOG.md` has a new newest version (notes under `[Unreleased]` do not count)
 
-| Variable                          | Scope | Value                                      |
-| --------------------------------- | ----- | ------------------------------------------ |
-| `CLOUDFLARE_ACCOUNT_ID`           | repo  | `f05ef21f6ee2c5e0d688d6358bcd47f6`         |
-| `R2_ACCOUNT_ID`                   | repo  | Same as Cloudflare account ID              |
-| `R2_BUCKET_NAME`                  | prod  | `blog-media`                               |
-| `R2_PUBLIC_URL`                   | prod  | Your production R2 public URL              |
-| `PUBLIC_TURNSTILE_SITE_KEY`       | prod  | Your real Turnstile site key               |
-| `SITE_URL`                        | prod  | `https://blog.hmziq.rs` (API Worker + scripts — not to be confused with `PUBLIC_SITE_URL` which is hardcoded inline in `deploy:web:prod` in `package.json`) |
-| `D1_DATABASE_ID`                  | prod  | `66bfbc09-3aa2-4ede-88d3-4e06f280d2bb`    |
-| `PUBLIC_FIREBASE_API_KEY`         | prod  | From Firebase console                      |
-| `PUBLIC_FIREBASE_AUTH_DOMAIN`     | prod  | `<project>.firebaseapp.com`                |
-| `PUBLIC_FIREBASE_PROJECT_ID`      | prod  | Firebase project ID                        |
-| `PUBLIC_FIREBASE_STORAGE_BUCKET`  | prod  | `<project>.appspot.com`                    |
-| `PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | prod | Firebase messaging sender ID             |
-| `PUBLIC_FIREBASE_APP_ID`          | prod  | Firebase app ID                            |
-| `PUBLIC_FIREBASE_MEASUREMENT_ID`  | prod  | Firebase measurement ID                    |
+To deploy by hand through CI, run `bun run ci:staging`, `bun run ci:web-prod` or `bun run ci:api-prod` (needs `gh`).
 
----
+## Newsletter
 
-## Architecture Note
+Signups are stored in D1. To send an issue, add `content/newsletters/<slug>.md` with a quoted `title` and a `date` (optionally a quoted `subject`, a `description`, and `posts`, a list of post slugs to link) and push it to `master`. **The Send Newsletter workflow emails every subscriber.** Editing a sent issue does not send it again.
 
-Newsletter delivery is handled asynchronously via **Cloudflare Queues**:
+`bun run newsletter:send <slug>` sends the same email from your machine, using `SITE_URL` and `NEWSLETTER_SEND_SECRET`. `--force` queues a sent issue again, and subscribers who already received it are skipped.
 
-- The `/send` endpoint enqueues messages in batches.
-- `apps/api/src/modules/newsletter/queue-consumer.ts` processes the queue and calls `sendMail()` for each subscriber.
-- Failed messages are retried automatically (default: 3 retries) and routed to the dead letter queue (`newsletter-dlq`) after exceeding the limit.
-- Rate limiting is handled via **Workers KV** (`RATE_LIMIT_KV` namespace) with TTL-based key expiry — no D1 table needed.
+The API queues one message per subscriber. The queue consumer (`apps/api/src/modules/newsletter/queue-consumer.ts`) sends them, and messages that keep failing go to `newsletter-dlq`.
 
----
-
-## Related Files
-
-- `apps/api/cloudflare.config.ts` — Cloudflare Workers config
-- `apps/api/migrations/0001_initial.sql` — Database schema
-- `apps/api/src/modules/newsletter/` — API endpoints (subscribe, unsubscribe, send) + queue consumer
-- `apps/api/src/lib/mailer.ts` — `send_email` binding wrapper
-- `apps/api/src/lib/rate-limit.ts` — KV-based rate limiting
-- `apps/web/src/components/NewsletterSignup.astro` — Subscription form
-- `scripts/send-newsletter.ts` — Newsletter trigger script (calls Worker endpoint)
-- `.github/workflows/send-newsletter.yml` — CI/CD workflow
+`bun run newsletter:admin` shows subscriber counts and recent sends; add `subscribers`, `sends` or `status` for more.

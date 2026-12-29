@@ -1,101 +1,64 @@
-# blog
+# Hmziq blog
 
-Reusable blog monorepo with an Astro web app, a Cloudflare Worker API, and an Expo native app.
+The source of [blog.hmziq.rs](https://blog.hmziq.rs): a static blog, a newsletter API and a mobile app in one Bun workspace.
 
-## Features
+- Web: Astro 7 and Tailwind CSS v4 with the [hmziq brand kit](https://brand.hmziq.rs) (`@hmziqrs/brand-*`)
+- API: Hono on Cloudflare Workers with D1, KV, Queues and Email Sending
+- Mobile: React Native with Expo
+- Tooling: Bun 1.5 and TypeScript 7.1 (`bun check`)
 
-- **TypeScript** — Strict type safety across the monorepo
-- **Astro 7** — Static SSG with Content Layer API
-- **Cloudflare Workers** — Static web app and Hono API with D1, KV, Queues, and Email Sending
-- **React Native + Expo** — Mobile app sharing the same site contract
-- **TailwindCSS v4** — Config-in-CSS, no JS config file
-- **hmziq brand kit** — The theme and components come from the `@hmziqrs/brand-*` npm packages; oxide orange, Onest, dark by default
-- **Bun Workspaces (1.5+)** — Native workspace task runner, linter (`bun lint`), formatter (`bun fmt`), and typechecker (`bun check`)
-- **Shared Site Contract** — Typed routes and config helpers in `packages/site`
+## Setup
 
-## Getting Started
+Install [Bun](https://bun.sh) 1.5, then:
 
-```bash
-git clone <repo>
+```sh
+git clone https://github.com/hmziqrs/blog
+cd blog
 bun install
 bun run dev
 ```
 
-- Web: [http://localhost:4321](http://localhost:4321)
-- API: [http://localhost:8788](http://localhost:8788) (via `bun run dev:api`)
-- Native: use the Expo Go app after running `bun run dev:native`
+The site runs at <http://localhost:4321> and shows the sample content in `content-staging/`.
 
-## Project Structure
+## Commands
 
-```
-blog/
-├── apps/
-│   ├── web/                # Astro 7 static blog (SSG)
-│   ├── api/                # Cloudflare Worker — newsletter API (Hono)
-│   ├── native/             # Mobile app (React Native, Expo)
-│   └── newsletter-preview/ # Local email-client preview tool
-├── content/
-│   ├── posts/       # Markdown blog posts
-│   └── media/       # Cover images
-├── packages/
-│   ├── config/      # Shared TypeScript config
-│   └── site/        # Shared config types, routes, and helpers
-├── scripts/         # Operational scripts (newsletter, media pipeline)
-├── docs/            # Setup documentation
-├── brand.config.ts  # Brand checker scopes and exemptions
-├── AGENTS.md        # Brand UI discovery and component rules
-└── site.config.ts   # Concrete site identity, nav, and pages
+```sh
+bun run dev:web:prod                      # web app with the posts in content/
+bun run dev:api                           # newsletter API on port 8788, proxied by the web dev server
+bun run dev:native                        # Expo dev server
+bun run dev:newsletter-preview            # email preview at http://localhost:4322
+
+bun run check                             # lint and format check
+bun run typecheck
+bun run test
+bun run qa                                # everything above, plus the web build and brand checks
 ```
 
-## Available Scripts
+## Layout
 
-### Development
+| Path                      | Contents                                                        |
+| ------------------------- | --------------------------------------------------------------- |
+| `apps/web`                | The static site                                                 |
+| `apps/api`                | The newsletter Worker                                           |
+| `apps/native`             | The mobile app                                                  |
+| `apps/newsletter-preview` | Previews newsletter issues in email client frames               |
+| `packages/site`           | Site name, URLs, navigation and page text (`config.ts`), routes |
+| `content`                 | Published posts and newsletter issues                           |
+| `content-staging`         | Sample content for development and staging                      |
+| `scripts`                 | Newsletter, media and CI scripts                                |
 
-- `bun run dev` — Start the Astro web app in development mode
-- `bun run dev:web` — Start only the Astro web app
-- `bun run dev:api` — Start only the Cloudflare Worker
-- `bun run dev:native` — Start the Expo development server
+## Writing
 
-### Build & Check
+A post is a Markdown file in `content/posts/` with `title`, `description`, `date`, `category` and `tags` in its frontmatter. `updated`, `cover`, `cover_alt`, `cover_line_art` and `draft` are optional. A post with `draft: true` is left out of production builds. Images go in `content/posts/media/`; deploys upload them to R2 and rewrite the links.
 
-- `bun run build` — Build all applications
-- `bun run check` — Run Bun lint and format check (`bun lint` && `bun fmt --check`)
-- `bun run brand:check` — Check source and built pages against the brand rules
-- `bun run i18n:check` — Check Paraglide message catalog against brand packs
-- `bun run doctor` — Run the brand setup health check
-- `bun run check-types` — Check TypeScript types across all apps
-- `bun run qa` — Run lint, format check, web build, brand check, i18n check, type checks, and tests
+A newsletter issue is a Markdown file in `content/newsletters/`. **Pushing a new issue file to `master` emails it to every subscriber.**
 
-### Database
+## Deploys
 
-- `bun run db:migrate:local` — Run D1 migrations locally
-- `bun run db:migrate:prod` — Run D1 migrations in production
-- `bun run db:migrate:staging` — Run D1 migrations in staging
-- `bun run db:query --sql "SELECT * FROM subscribers"` — Run a D1 query
+GitHub Actions checks every pull request and every push to `master`. When the checks on `master` pass:
 
-### Newsletter
+- Staging ([blog-staging.hmziq.rs](https://blog-staging.hmziq.rs)) deploys.
+- The production site deploys if anything in `content/` changed.
+- The production site and API deploy if `CHANGELOG.md` has a new newest version.
 
-- `bun run newsletter:send` — Trigger a newsletter send
-- `bun run newsletter:admin` — View subscriber stats
-
-### Media
-
-- `bun run media:upload` — Upload media to R2
-- `bun run media:rewrite` — Rewrite media paths in posts
-
-### Deploy
-
-- `bun run deploy:staging` — Deploy API + web to staging
-- `bun run deploy:prod` — Deploy API + web to production
-
-## Reuse Notes
-
-- Update `site.config.ts` to change site identity, URLs, navigation, and optional pages.
-- `packages/site` stays generic; concrete copy belongs in `site.config.ts`.
-- The web app supports a configurable `basePath`, so the blog can live at `/` or under a path such as `/blog`.
-- See `docs/STAGING_SETUP.md` and `docs/PRODUCTION_SETUP.md` for environment setup.
-
-## Documentation
-
-- `docs/STAGING_SETUP.md` — Staging environment setup
-- `docs/PRODUCTION_SETUP.md` — Production environment setup
+Cloudflare setup is in [docs/PRODUCTION_SETUP.md](https://github.com/hmziqrs/blog/blob/master/docs/PRODUCTION_SETUP.md) and [docs/STAGING_SETUP.md](https://github.com/hmziqrs/blog/blob/master/docs/STAGING_SETUP.md).
