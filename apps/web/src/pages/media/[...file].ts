@@ -37,15 +37,14 @@ export async function getStaticPaths() {
   const files = collectFiles(dir);
   if (import.meta.env.DEV) return files.map((file) => ({ params: { file } }));
 
-  // why: a cover written as "./media/photo.jpg" is served from /media/photo.jpg; dev serves every file, a build emits only those a published post's string cover names, so a draft's media never ships.
   const { posts } = await archive();
-  const needed = new Set(
+  const publishedCovers = new Set(
     posts.flatMap(({ data }) => {
       const subpath = typeof data.cover === "string" ? extractMediaSubpath(data.cover) : undefined;
       return subpath ? [subpath] : [];
     }),
   );
-  return files.filter((file) => needed.has(file)).map((file) => ({ params: { file } }));
+  return files.filter((file) => publishedCovers.has(file)).map((file) => ({ params: { file } }));
 }
 
 export const GET: APIRoute = ({ params }) => {

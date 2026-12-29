@@ -28,7 +28,7 @@ export interface PostsResponse {
   posts: PostSummary[];
 }
 
-export interface TagEntry {
+interface TagEntry {
   tag: string;
   count: number;
 }
@@ -42,7 +42,7 @@ export interface TagPostsResponse {
   posts: PostSummary[];
 }
 
-export interface CategoryEntry {
+interface CategoryEntry {
   category: string;
   count: number;
 }

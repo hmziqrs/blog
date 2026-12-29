@@ -6,7 +6,7 @@ One-time setup of the production Cloudflare resources. [Staging](./STAGING_SETUP
 
 - A Cloudflare account with the domain added and R2 enabled
 - `bun install`, then `bunx cf auth login`
-- Node.js 24.22 or later for the `cf` CLI (CI uses Node 24)
+- Node.js 24, from 24.22, for the `cf` CLI (CI uses Node 24)
 
 ## API token
 

@@ -2,7 +2,7 @@ import { appendFileSync, readFileSync } from "node:fs";
 
 export type Git = (args: string[]) => { ok: boolean; stdout: string };
 
-export type Changes = { content: boolean; release: boolean };
+type Changes = { content: boolean; release: boolean };
 
 type DetectInput = {
   before: string;
@@ -57,21 +57,13 @@ const runGit: Git = (args) => {
   return { ok: result.success, stdout: result.stdout.toString() };
 };
 
-function readChangelog(): string {
-  try {
-    return readFileSync("CHANGELOG.md", "utf8");
-  } catch {
-    return "";
-  }
-}
-
 if (import.meta.main) {
   const { BEFORE = "", GITHUB_SHA, GITHUB_OUTPUT } = process.env;
   if (!GITHUB_SHA || !GITHUB_OUTPUT) throw new Error("GITHUB_SHA and GITHUB_OUTPUT are required");
   const changes = detectChanges({
     before: BEFORE,
     sha: GITHUB_SHA,
-    changelog: readChangelog(),
+    changelog: readFileSync("CHANGELOG.md", "utf8"),
     git: runGit,
     warn: (message) => console.log(`::warning::${message}`),
   });

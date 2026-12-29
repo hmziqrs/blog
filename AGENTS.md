@@ -12,7 +12,7 @@ Bun workspace: `apps/web` (Astro 7, static), `apps/api` (Hono Worker for `/api/n
 
 - Bun only (`bun`, `bunx`). Never npm, npx, yarn, pnpm or node.
 - `bun run lint` after edits. `bun run qa` before you finish: lint, format check, typecheck, web build, brand check, i18n check, doctor and tests. Never pass `--fix` or `--write` to a check.
-- TypeScript 7.1 is `npm:tsrs` through `bun check`. Do not install Microsoft's `typescript` or `@astrojs/check`. The web typecheck reads `git ls-files`, so it skips untracked files.
+- TypeScript 7.1 is `npm:tsrs` through `bun check`. Do not install Microsoft's `typescript` or `@astrojs/check`.
 - Lint and format settings are in `bunfig.toml`, which also holds back package versions less than a day old (`@hmziqrs/brand-*` excepted).
 - Local API: `bun run db:migrate:local`, then `bun run dev:api` (port 8788, proxied by the web dev server). Signup returns 503 locally because `apps/api/cloudflare.config.ts` declares no secret bindings, so `.dev.vars` is not bound.
 

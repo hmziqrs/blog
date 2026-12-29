@@ -8,7 +8,6 @@ All notable changes to this blog are documented in this file. It follows [Keep a
 
 - The 404 page lists the latest posts.
 - 301 redirect from `/sitemap.xml` to `/sitemap-index.xml`.
-- Discord on the contact page.
 - Post pages link their Markdown copy, which now includes the title, description, dates and a link to all posts.
 
 ### Changed

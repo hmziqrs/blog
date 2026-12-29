@@ -45,8 +45,13 @@ describe("_headers", () => {
     }
   });
 
-  test("lets the staging site post signups to the staging API", () => {
-    expect(directives("/*").get("connect-src")).toContain("https://hmziqblog-api-staging.hmziq.workers.dev");
+  test("lets only the staging site call the staging API", () => {
+    const stagingApi = "https://hmziqblog-api-staging.hmziq.workers.dev";
+    const site = directives("/*");
+    const staging = directives("https://blog-staging.hmziq.rs/*");
+    expect(site.get("connect-src")).not.toContain(stagingApi);
+    expect(staging.get("connect-src")?.filter((source) => source !== stagingApi)).toEqual(site.get("connect-src"));
+    expect([...staging.keys()]).toEqual([...site.keys()]);
   });
 
   test("gives /api-docs the site policy plus the Scalar hosts only", () => {

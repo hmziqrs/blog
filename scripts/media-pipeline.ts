@@ -4,7 +4,7 @@ import fs, { existsSync } from "node:fs";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { imageSize } from "image-size";
-import { queryD1 } from "./newsletter-utils.ts";
+import { queryD1 } from "./d1.ts";
 
 const REPO_ROOT = path.resolve(import.meta.dir, "..");
 const MEDIA_CONTENT_DIR = (process.env.MEDIA_CONTENT_DIR ?? "content").replace(/\/+$/, "");

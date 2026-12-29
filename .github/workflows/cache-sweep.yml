@@ -52,7 +52,6 @@ jobs:
               def overflow($prefix; $keep):
                 sort_by(.lastAccessedAt) | reverse | map(select(.key | startswith($prefix))) | .[$keep:];
               (overflow("bun-install-"; $keep_bun)
-                + overflow("bun-++"; 0)
                 + overflow("astro-assets-"; $keep_astro)
                 + map(select(stale)))
               | unique_by(.id)

@@ -1,4 +1,5 @@
-import { queryD1, listNewsletterIssues, getSentSlugs } from "./newsletter-utils.ts";
+import { queryD1 } from "./d1.ts";
+import { listNewsletterIssues, getSentSlugs } from "./newsletter-utils.ts";
 
 async function stats() {
   const [active] = await queryD1<{ count: number }>(

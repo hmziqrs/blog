@@ -79,8 +79,6 @@ interface RoutesConfig {
   categories: string;
   rss: string;
   atom: string;
-  robots: string;
-  favicon: string;
   logo: string;
   ogDefault: string;
   ogX: string;
@@ -103,7 +101,6 @@ interface SiteConfigInput {
   copyrightSiteName: string;
   basePath?: string;
   author: SiteAuthor;
-  footerDescription?: string;
   tagDisplayNames?: Record<string, string>;
   blog: BlogConfig;
   primaryNav: SiteNavItemInput[];
@@ -157,8 +154,6 @@ export function createRoutes(basePath = "/"): RoutesConfig {
     categories: page("/categories"),
     rss: withBasePath(basePath, "/rss.xml"),
     atom: withBasePath(basePath, "/atom.xml"),
-    robots: withBasePath(basePath, "/robots.txt"),
-    favicon: withBasePath(basePath, "/favicon.svg"),
     logo: withBasePath(basePath, "/icon-512.png"),
     ogDefault: withBasePath(basePath, "/og.png"),
     ogX: withBasePath(basePath, "/og-x.png"),

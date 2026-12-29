@@ -45,7 +45,7 @@ describe("site config", () => {
   test("keeps signup messages and the API action consistent with immediate activation", () => {
     expect(brandMessages.brandkit_kit_newsletter_done).toBe("You're subscribed.");
     expect(site.newsletter?.page).toBe("/newsletter/");
-    expect(joinBase(site.basePath, "/api/newsletter/subscribe")).toBe("/api/newsletter/subscribe");
+    expect(joinBase(site.basePath, site.newsletter?.action ?? "")).toEndWith("/api/newsletter/subscribe");
   });
 
   test("links topics and tags to their pages", () => {

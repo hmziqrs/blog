@@ -11,7 +11,7 @@ import { siteConfig } from "@blog/site/config";
 // why: brand() also loads this module at config time, where Vite has not filled import.meta.env.
 const apiBase = import.meta.env?.PUBLIC_API_BASE ?? process.env.PUBLIC_API_BASE ?? "";
 
-export const categoryLabel = (category: string) => category.charAt(0).toUpperCase() + category.slice(1);
+const categoryLabel = (category: string) => category.charAt(0).toUpperCase() + category.slice(1);
 
 const socialHref = (platform: SocialPlatform) =>
   siteConfig.author.socials?.find((s) => platformOf(s.platform) === platform)?.url ?? "";
