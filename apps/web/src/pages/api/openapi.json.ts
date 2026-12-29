@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
-import { type ApiMeta } from "../../utils/api-schemas";
-import { buildOpenApiSpec, globToOpenApiPath } from "../../utils/openapi";
+import { type ApiMeta } from "#src/utils/api-schemas";
+import { buildOpenApiSpec, globToOpenApiPath } from "#src/utils/openapi";
 
 const apiModules = import.meta.glob<{ apiMeta?: ApiMeta }>("./**/*.json.ts", {
   eager: true,

@@ -8,7 +8,7 @@ import {
   TAG_GROUP_THRESHOLD,
   tagLede,
   tagsLede,
-} from "../utils/page-ledes";
+} from "#src/utils/page-ledes";
 
 describe("countLabel", () => {
   test("singular, plural and zero", () => {

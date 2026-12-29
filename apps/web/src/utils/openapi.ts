@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { ApiMeta } from "./api-schemas";
-import { siteConfig } from "../config/site";
+import { siteConfig } from "#src/config/site";
 
 function stripMeta(obj: unknown): unknown {
   if (typeof obj !== "object" || obj === null) return obj;

@@ -3,26 +3,30 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
+  "imports": {
+    "#src/*": "./src/*"
+  },
   "scripts": {
     "dev": "vite",
-    "build": "bun check --no-script -p tsconfig.json && vite build",
+    "build": "vite build",
     "preview": "vite preview",
-    "check-types": "bun check --no-script -p tsconfig.json"
+    "typecheck": "bun check --no-script"
   },
   "dependencies": {
+    "@blog/site": "workspace:*",
     "@hmziqrs/brand-core": "catalog:",
-    "marked": "^18.0.3",
+    "marked": "catalog:",
     "react": "19.1.0",
     "react-dom": "19.1.0"
   },
   "devDependencies": {
-    "@blog/config": "workspace:*",
-    "@tailwindcss/vite": "^4.3.2",
+    "@tailwindcss/vite": "catalog:",
+    "@types/bun": "catalog:",
     "@types/react": "~19.1.0",
     "@types/react-dom": "~19.1.0",
     "@vitejs/plugin-react": "^6.0.3",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
-    "vite": "^8.1.4"
+    "vite": "catalog:"
   }
 }

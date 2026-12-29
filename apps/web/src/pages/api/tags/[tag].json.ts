@@ -1,12 +1,7 @@
-import { tagPaths } from "../../../utils/archive";
+import { tagPaths } from "#src/utils/archive";
 import type { GetStaticPaths, APIRoute } from "astro";
 import { z } from "zod";
-import {
-  type ApiMeta,
-  PostSummarySchema,
-  type SerializablePost,
-  serializePostSummary,
-} from "../../../utils/api-schemas";
+import { type ApiMeta, PostSummarySchema, type SerializablePost, serializePostSummary } from "#src/utils/api-schemas";
 
 export const apiMeta = {
   operationId: "getPostsByTag",

@@ -1,10 +1,10 @@
 ---
 import { getCollection } from "astro:content";
 import SignedCard from "./SignedCard.astro";
-import { siteConfig } from "../src/config/site";
+import { siteConfig } from "#src/config/site";
 import { site } from "#brand/site.ts";
-import { normalizeCover } from "../src/utils/cover-image";
-import { categoriesLede, tagsLede } from "../src/utils/page-ledes";
+import { normalizeCover } from "#src/utils/cover-image";
+import { categoriesLede, tagsLede } from "#src/utils/page-ledes";
 import { cardIds, pageCards, postCards } from "./variants";
 import "./lab.css";
 

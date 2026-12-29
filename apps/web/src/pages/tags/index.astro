@@ -1,14 +1,14 @@
 ---
-import { archive } from "../../utils/archive";
+import { archive } from "#src/utils/archive";
 import SitePage from "#brand/blocks/site/site-page.astro";
 import EmptyState from "#brand/blocks/site/empty-state.astro";
 import Marker from "#brand/components/marker.astro";
 import { focusRing } from "@hmziqrs/brand-core/recipes";
 import { breadcrumbList, collectionPage } from "@hmziqrs/brand-core/structured-data";
 import { site } from "#brand/site.ts";
-import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../../config/site";
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import { countLabel, TAG_GROUP_THRESHOLD } from "../../utils/page-ledes";
+import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "#src/config/site";
+import BaseLayout from "#src/layouts/BaseLayout.astro";
+import { countLabel, TAG_GROUP_THRESHOLD } from "#src/utils/page-ledes";
 
 const { tags: tagGroups } = await archive();
 const tags = tagGroups.map(([tag, entries]): [string, number] => [tag, entries.length]);

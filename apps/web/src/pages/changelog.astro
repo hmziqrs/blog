@@ -4,9 +4,9 @@ import EmptyState from "#brand/blocks/site/empty-state.astro";
 import ReleaseTimelinePage from "#brand/blocks/content/release-timeline-page.astro";
 import { changelogPage } from "@hmziqrs/brand-core/changelog";
 import { breadcrumbList } from "@hmziqrs/brand-core/structured-data";
-import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../config/site";
-import BaseLayout from "../layouts/BaseLayout.astro";
-import { changelog, release } from "../utils/release";
+import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "#src/config/site";
+import BaseLayout from "#src/layouts/BaseLayout.astro";
+import { changelog, release } from "#src/utils/release";
 
 const structuredData = breadcrumbList([
   { name: "Home", url: toAbsoluteUrl(siteConfig.publicSiteUrl, routes.home) },

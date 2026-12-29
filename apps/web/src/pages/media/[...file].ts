@@ -1,9 +1,9 @@
-import { archive } from "../../utils/archive";
+import { archive } from "#src/utils/archive";
 import fs from "node:fs";
 import path from "node:path";
 import type { APIRoute } from "astro";
-import { extractMediaSubpath } from "../../utils/cover-image";
-import { mediaDir } from "../../utils/media-dir";
+import { extractMediaSubpath } from "#src/utils/cover-image";
+import { mediaDir } from "#src/utils/media-dir";
 
 export const prerender = true;
 

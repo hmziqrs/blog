@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { EmailClient } from "../clients/types";
+import type { EmailClient } from "#src/clients/types";
 
 interface ToolbarProps {
   client: EmailClient;

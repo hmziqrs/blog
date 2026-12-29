@@ -1,6 +1,6 @@
 import type { APIRoute, GetStaticPaths } from "astro";
-import { renderPageCard } from "../../../utils/og-card";
-import { pageCards, type PageCard } from "../../../utils/page-cards";
+import { renderPageCard } from "#src/utils/og-card";
+import { pageCards, type PageCard } from "#src/utils/page-cards";
 
 export const getStaticPaths = (async () =>
   [...(await pageCards()).values()].map((card) => ({

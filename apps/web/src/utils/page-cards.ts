@@ -2,7 +2,7 @@ import { getCollection } from "astro:content";
 import { oncePerBuild } from "./build-cache";
 import { createRoutes } from "@blog/site";
 import { site } from "#brand/site.ts";
-import { siteConfig } from "../config/site";
+import { siteConfig } from "#src/config/site";
 import { archive } from "./archive";
 import { getOptionalPages } from "./optional-pages";
 import { categoriesLede, categoryLede, changelogLede, newsletterLede, tagLede, tagsLede } from "./page-ledes";

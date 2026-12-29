@@ -1,23 +1,42 @@
 {
   "name": "blog",
-  "devDependencies": {
-    "@aws-sdk/client-s3": "^3.1179.0",
-    "@blog/config": "workspace:*",
-    "@cloudflare/workers-types": "catalog:",
-    "@hmziqrs/brand-check": "catalog:",
-    "@types/node": "^24.19.4",
-    "bun-types": "^1.4.5",
-    "image-size": "^2.2.0",
-    "marked": "^18.3.0",
-    "typescript": "catalog:"
-  },
-  "packageManager": "bun@1.5.0",
   "private": true,
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*"
+    ],
+    "catalog": {
+      "@cloudflare/workers-types": "^4.20260702.1",
+      "@hmziqrs/brand-astro": "0.7.0",
+      "@hmziqrs/brand-check": "0.7.0",
+      "@hmziqrs/brand-core": "0.7.0",
+      "@hmziqrs/brand-textures": "0.7.0",
+      "@tailwindcss/vite": "^4.3.5",
+      "@types/bun": "^1.5.0",
+      "@types/node": "^24.19.5",
+      "cf": "1.1.0",
+      "marked": "^18.3.0",
+      "tailwindcss": "^4.3.5",
+      "typescript": "npm:tsrs@7.1.0",
+      "vite": "^8.4.6",
+      "zod": "^4.6.7"
+    }
+  },
+  "overrides": {
+    "typescript": "npm:tsrs@7.1.0"
+  },
   "scripts": {
     "dev": "bun run --filter web dev",
     "build": "bun run --filter web --filter api --filter newsletter-preview build",
-    "check-types": "bun check --no-script -p tsconfig.json && bun run --filter '*' check-types",
-    "check-types:scripts": "bun check --no-script -p scripts/tsconfig.json",
+    "lint": "bun run --cwd apps/web astro sync >/dev/null && bun lint --no-script --type-aware --deny-warnings --report-unused-disable-directives-severity=error",
+    "fmt": "bun fmt --no-script",
+    "fmt:check": "bun fmt --no-script --check",
+    "typecheck": "bun check --no-script && bun run --parallel --filter '*' typecheck",
+    "check": "bun run lint && bun run fmt:check",
+    "qa": "bun run lint && bun run fmt:check && bun run typecheck && bun run --filter web build && bun run brand:check && bun run i18n:check && bun run doctor && bun run test",
     "dev:native": "bun run --filter native dev",
     "dev:web": "bun run --filter web dev",
     "dev:web:bg": "bun run --filter web dev:bg",
@@ -26,16 +45,10 @@
     "dev:web:logs:follow": "bun run --filter web dev:logs:follow",
     "dev:web:stop": "bun run --filter web dev:stop",
     "dev:web:prod": "CONTENT_DIR=content bun run --filter web dev",
-    "lint": "bun run --cwd apps/web astro sync >/dev/null && bun lint --no-script --type-aware --deny-warnings --report-unused-disable-directives-severity=error apps packages scripts site.config.ts",
-    "lint:fix": "bun run --cwd apps/web astro sync >/dev/null && bun lint --no-script --type-aware --deny-warnings --report-unused-disable-directives-severity=error --fix apps packages scripts site.config.ts",
-    "fmt": "bun fmt --no-script apps packages scripts site.config.ts",
-    "fmt:check": "bun fmt --no-script --check apps packages scripts site.config.ts",
-    "check": "bun run lint && bun run fmt:check",
     "dev:api": "bun run --filter api dev",
     "dev:newsletter-preview": "bun run --filter newsletter-preview dev",
     "test": "bun run --filter '*' test && bun test scripts/__tests__",
     "test:coverage": "bun run --filter web test:coverage",
-    "qa": "bun run lint && bun run fmt:check && bun run --filter web build && bun run brand:check && bun run i18n:check && bun run check-types && bun run check-types:scripts && bun run test",
     "media:upload": "bun run scripts/media-pipeline.ts upload",
     "media:rewrite": "bun run scripts/media-pipeline.ts rewrite",
     "newsletter:send": "bun run scripts/send-newsletter.ts",
@@ -66,21 +79,15 @@
     "i18n:check": "bunx --bun hmziq-brand i18n --project apps/web/project.inlang --outdir apps/web/src/paraglide --strict",
     "doctor": "bunx --bun hmziq-brand doctor"
   },
-  "type": "module",
-  "workspaces": {
-    "packages": [
-      "apps/*",
-      "packages/*"
-    ],
-    "catalog": {
-      "zod": "^4.6.7",
-      "typescript": "^6.0.3",
-      "@cloudflare/workers-types": "^4.20260702.1",
-      "tailwindcss": "^4.3.5",
-      "@hmziqrs/brand-astro": "0.5.4",
-      "@hmziqrs/brand-core": "0.5.4",
-      "@hmziqrs/brand-check": "0.5.4",
-      "@hmziqrs/brand-textures": "0.5.4"
-    }
+  "devDependencies": {
+    "@aws-sdk/client-s3": "^3.1179.0",
+    "@blog/site": "workspace:*",
+    "@cloudflare/workers-types": "catalog:",
+    "@hmziqrs/brand-check": "catalog:",
+    "@types/bun": "catalog:",
+    "@types/node": "catalog:",
+    "image-size": "^2.2.0",
+    "marked": "catalog:",
+    "typescript": "catalog:"
   }
 }

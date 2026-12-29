@@ -1,7 +1,7 @@
-import { archive } from "../../utils/archive";
+import { archive } from "#src/utils/archive";
 import type { APIRoute } from "astro";
 import { z } from "zod";
-import { type ApiMeta, CategorySchema } from "../../utils/api-schemas";
+import { type ApiMeta, CategorySchema } from "#src/utils/api-schemas";
 
 export const apiMeta = {
   operationId: "getCategories",

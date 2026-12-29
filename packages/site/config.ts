@@ -1,4 +1,4 @@
-import { defineSiteConfig, formatPageTitle } from "./packages/site/index.ts";
+import { defineSiteConfig, formatPageTitle } from "./index.ts";
 
 const envSiteUrl = process.env.PUBLIC_SITE_URL?.trim();
 

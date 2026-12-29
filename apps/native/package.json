@@ -10,7 +10,7 @@
     "ios": "expo run:ios",
     "prebuild": "expo prebuild",
     "web": "expo start --web",
-    "check-types": "bun check --no-script -p tsconfig.json"
+    "typecheck": "bun check --no-script"
   },
   "dependencies": {
     "@blog/site": "workspace:*",
@@ -46,7 +46,7 @@
     "uniwind": "^1.3.0"
   },
   "devDependencies": {
-    "@types/node": "^24.10.0",
+    "@types/node": "catalog:",
     "@types/react": "~19.2.14",
     "typescript": "catalog:"
   }

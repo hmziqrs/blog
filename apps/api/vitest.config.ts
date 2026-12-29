@@ -17,11 +17,6 @@ export default defineConfig(async () => {
         },
       }),
     ],
-    resolve: {
-      alias: {
-        "@": path.resolve(import.meta.dirname, "."),
-      },
-    },
     test: {
       setupFiles: ["./test/apply-migrations.ts"],
     },

@@ -2,16 +2,19 @@
   "name": "api",
   "private": true,
   "type": "module",
+  "imports": {
+    "#src/*": "./src/*"
+  },
   "scripts": {
     "dev": "cf dev",
     "build": "cf deploy --dry-run",
     "deploy": "cf deploy",
     "deploy:staging": "cf deploy --mode staging",
     "deploy:prod": "cf deploy --mode production",
-    "check-types": "bun check --no-script -p tsconfig.json",
-    "test": "vitest run",
     "queue:create": "cf queues create --queue-name newsletter-send",
-    "queue:create:staging": "cf queues create --queue-name newsletter-send-staging"
+    "queue:create:staging": "cf queues create --queue-name newsletter-send-staging",
+    "typecheck": "bun check --no-script",
+    "test": "vitest run"
   },
   "dependencies": {
     "@hmziqrs/brand-core": "catalog:",
@@ -22,9 +25,9 @@
     "@cloudflare/vite-plugin": "^2.0.0",
     "@cloudflare/vitest-plugin": "^1.13.1",
     "@cloudflare/workers-types": "catalog:",
-    "cf": "1.1.0",
+    "cf": "catalog:",
     "typescript": "catalog:",
-    "vite": "^8.4.0",
+    "vite": "catalog:",
     "vitest": "^4.1.12"
   }
 }

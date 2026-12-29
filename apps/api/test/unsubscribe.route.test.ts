@@ -1,7 +1,7 @@
 import { env, createExecutionContext } from "cloudflare:test";
 import { describe, expect, it, beforeEach, afterEach } from "vitest";
-import app from "../src/app";
-import { deriveUnsubscribeToken, hashToken } from "../src/lib/tokens";
+import app from "#src/app";
+import { deriveUnsubscribeToken, hashToken } from "#src/lib/tokens";
 
 const ctx = createExecutionContext();
 

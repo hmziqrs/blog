@@ -3,10 +3,18 @@
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist", "public", "src/paraglide"],
   "compilerOptions": {
+    "types": ["bun"],
     "paths": {
       "@root/*": ["../../*"],
-      "$paraglide/*": ["./src/paraglide/*"]
-    },
-    "types": ["bun-types"]
-  }
+      "$paraglide/*": ["./src/paraglide/*"],
+      "#src/*": ["./src/*"],
+      "#root/*": ["./*"]
+    }
+  },
+  "contentMappers": [
+    {
+      "package": "@astrojs/ts-content-mapper",
+      "extensions": [".astro"]
+    }
+  ]
 }

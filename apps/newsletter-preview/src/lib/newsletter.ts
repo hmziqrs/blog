@@ -1,6 +1,6 @@
 import { escapeHtml, renderEmailShell } from "@hmziqrs/brand-core/email";
 import { marked } from "marked";
-import { routes, siteConfig } from "../../../../site.config.ts";
+import { routes, siteConfig } from "@blog/site/config";
 
 export interface NewsletterIssue {
   slug: string;

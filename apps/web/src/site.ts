@@ -6,7 +6,7 @@ import { hmziq } from "@hmziqrs/brand-core/presets/hmziq";
 import { defineSite } from "@hmziqrs/brand-core/site";
 import { platformOf, type SocialPlatform } from "@hmziqrs/brand-core/social";
 import type { Social } from "@hmziqrs/brand-core/vocabulary";
-import { siteConfig } from "../../../site.config.ts";
+import { siteConfig } from "@blog/site/config";
 
 // why: brand() also loads this module at config time, where Vite has not filled import.meta.env.
 const apiBase = import.meta.env?.PUBLIC_API_BASE ?? process.env.PUBLIC_API_BASE ?? "";
@@ -38,11 +38,12 @@ const paths = createRoutes();
 const kitLink = (item: SiteNavItem) => ({ ...item, href: stripBase(siteConfig.basePath, item.href) });
 
 export default defineSite({
-  lang: "en-US",
+  lang: "en",
   preset: hmziq,
   id: "blog",
   url: new URL(siteConfig.publicSiteUrl).origin,
   basePath: siteConfig.basePath,
+  trailingSlash: "always",
   name: siteConfig.name,
   shortName: "Hmziq",
   tagline: siteConfig.blog.homeDescription,

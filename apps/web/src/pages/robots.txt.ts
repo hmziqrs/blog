@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { siteConfig, toAbsoluteUrl } from "../config/site";
+import { siteConfig, toAbsoluteUrl } from "#src/config/site";
 
 export const GET: APIRoute = () =>
   new Response(

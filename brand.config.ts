@@ -30,11 +30,20 @@ export default defineConfig({
         "apps/newsletter-preview/src",
         "apps/web/astro.config.ts",
         "apps/web/cloudflare.config.ts",
+        "brand.config.ts",
         "packages",
         "scripts",
-        "site.config.ts",
       ],
       rules: ["comments", "suppressions"],
+    },
+    {
+      name: "i18n",
+      paths: ["apps/web/src"],
+      rules: [],
+      enable: ["messages", "locale-links", "intl", "rtl"],
+      exempt: Object.fromEntries(
+        ["messages", "locale-links", "intl", "rtl"].map((rule) => [rule, ["**/paraglide/**"]]),
+      ),
     },
   ],
 });

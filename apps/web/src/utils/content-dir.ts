@@ -1,27 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 function findMonorepoRoot(): string {
-  const candidates: string[] = [];
-  try {
-    candidates.push(path.dirname(fileURLToPath(import.meta.url)));
-  } catch {}
-  candidates.push(process.cwd());
-
-  for (const start of candidates) {
-    let dir = path.resolve(start);
-    while (true) {
-      if (fs.existsSync(path.join(dir, "site.config.ts"))) {
-        return dir;
-      }
-      const parent = path.dirname(dir);
-      if (parent === dir) break;
-      dir = parent;
-    }
+  let dir = process.cwd();
+  while (!fs.existsSync(path.join(dir, "bun.lock"))) {
+    const parent = path.dirname(dir);
+    if (parent === dir)
+      throw new Error(`No bun.lock above ${process.cwd()}: run the web app inside the blog repository`);
+    dir = parent;
   }
-
-  return path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
+  return dir;
 }
 
 export const monorepoRoot = findMonorepoRoot();

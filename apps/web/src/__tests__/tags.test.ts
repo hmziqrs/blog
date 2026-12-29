@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { indexPosts } from "../utils/posts";
+import { indexPosts } from "#src/utils/posts";
 
 describe("published archive", () => {
   test("excludes drafts and groups each post once per term, newest first", () => {
@@ -7,7 +7,7 @@ describe("published archive", () => {
     const newer = { data: { date: new Date("2026-03-01"), category: "Tools", tags: ["astro"] } };
     const draft = { data: { ...older.data, draft: true, category: "Hidden", tags: ["secret"] } };
     const untagged = { data: { ...older.data, category: "Notes", tags: [] } };
-    const archive = indexPosts([older, draft, newer, untagged]);
+    const archive = indexPosts([older, draft, newer, untagged], "en");
     expect(archive.posts).toEqual([newer, older, untagged]);
     expect(archive.tags).toEqual([
       ["astro", [newer, older]],
@@ -20,6 +20,6 @@ describe("published archive", () => {
   });
 
   test("accepts an empty collection", () => {
-    expect(indexPosts([])).toEqual({ posts: [], tags: [], categories: [] });
+    expect(indexPosts([], "en")).toEqual({ posts: [], tags: [], categories: [] });
   });
 });

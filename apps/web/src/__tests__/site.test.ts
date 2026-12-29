@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { twitterHandle } from "@hmziqrs/brand-core/head";
-import brandMessages from "../../messages/brand/en.json";
-import site from "../site";
-import { relatedPosts } from "../utils/posts";
+import { joinBase } from "@hmziqrs/brand-core/paths";
+import brandMessages from "#root/messages/brand/en.json";
+import site from "#src/site";
+import { relatedPosts } from "#src/utils/posts";
 
 describe("twitterHandle", () => {
   test("extracts the handle from an x.com URL", () => {
@@ -44,7 +45,7 @@ describe("site config", () => {
   test("keeps signup messages and the API action consistent with immediate activation", () => {
     expect(brandMessages.brandkit_kit_newsletter_done).toBe("You're subscribed.");
     expect(site.newsletter?.page).toBe("/newsletter/");
-    expect(site.link("/api/newsletter/subscribe")).toBe("/api/newsletter/subscribe");
+    expect(joinBase(site.basePath, "/api/newsletter/subscribe")).toBe("/api/newsletter/subscribe");
   });
 
   test("links topics and tags to their pages", () => {

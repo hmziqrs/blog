@@ -1,9 +1,9 @@
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { z } from "zod";
-import type { Bindings } from "@/src/env";
-import { isJsonRequest } from "@/src/lib/http";
-import type { NewsletterMessage } from "../queue";
+import type { Bindings } from "#src/env";
+import { isJsonRequest } from "#src/lib/http";
+import type { NewsletterMessage } from "#src/modules/newsletter/queue";
 
 export const sendSchema = z.object({
   slug: z

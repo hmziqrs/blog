@@ -1,6 +1,6 @@
 import { env } from "cloudflare:test";
 import { describe, expect, it, beforeEach } from "vitest";
-import { checkSubscribeRateLimit, checkUnsubscribeRateLimit } from "../src/lib/rate-limit";
+import { checkSubscribeRateLimit, checkUnsubscribeRateLimit } from "#src/lib/rate-limit";
 
 describe("checkSubscribeRateLimit", () => {
   beforeEach(async () => {

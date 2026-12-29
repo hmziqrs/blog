@@ -1,7 +1,7 @@
 import { env, createExecutionContext, createMessageBatch, getQueueResult } from "cloudflare:test";
 import { describe, expect, it, beforeAll, beforeEach, afterEach } from "vitest";
-import worker from "../src/index";
-import { deriveUnsubscribeToken } from "../src/lib/tokens";
+import worker from "#src/index";
+import { deriveUnsubscribeToken } from "#src/lib/tokens";
 
 describe("handleQueueBatch", () => {
   beforeAll(async () => {

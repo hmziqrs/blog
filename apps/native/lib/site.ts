@@ -1,4 +1,4 @@
-import { siteConfig } from "@root/site.config.ts";
+import { siteConfig } from "@blog/site/config";
 
 export const SITE = {
   name: siteConfig.name,

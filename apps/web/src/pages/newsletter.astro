@@ -1,12 +1,12 @@
 ---
 import { getCollection } from "astro:content";
-import NewsletterSignup from "../components/NewsletterSignup.astro";
+import NewsletterSignup from "#src/components/NewsletterSignup.astro";
 import SitePage from "#brand/blocks/site/site-page.astro";
 import PostCard from "#brand/blocks/content/post-card.astro";
 import SectionHead from "#brand/blocks/sections/section-head.astro";
-import { pageTitle, routes } from "../config/site";
-import BaseLayout from "../layouts/BaseLayout.astro";
-import { sortByDateDesc } from "../utils/posts";
+import { pageTitle, routes } from "#src/config/site";
+import BaseLayout from "#src/layouts/BaseLayout.astro";
+import { sortByDateDesc } from "#src/utils/posts";
 
 const issues = sortByDateDesc(await getCollection("newsletters"));
 ---

@@ -1,7 +1,7 @@
 import { env, createExecutionContext, createMessageBatch, getQueueResult } from "cloudflare:test";
 import { describe, expect, it, afterEach } from "vitest";
-import worker from "../src/index";
-import type { NewsletterMessage } from "../src/modules/newsletter/queue";
+import worker from "#src/index";
+import type { NewsletterMessage } from "#src/modules/newsletter/queue";
 
 describe("Queue simulation behavior in test environment", () => {
   afterEach(async () => {

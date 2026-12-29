@@ -1,10 +1,10 @@
 ---
 import { breadcrumbList } from "@hmziqrs/brand-core/structured-data";
-import ContactPage from "../components/pages/ContactPage.astro";
-import LegalPage from "../components/pages/LegalPage.astro";
-import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../config/site";
-import BaseLayout from "../layouts/BaseLayout.astro";
-import { getOptionalPagePaths, type OptionalPageEntry } from "../utils/optional-pages";
+import ContactPage from "#src/components/pages/ContactPage.astro";
+import LegalPage from "#src/components/pages/LegalPage.astro";
+import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "#src/config/site";
+import BaseLayout from "#src/layouts/BaseLayout.astro";
+import { getOptionalPagePaths, type OptionalPageEntry } from "#src/utils/optional-pages";
 
 export function getStaticPaths() {
   return getOptionalPagePaths();

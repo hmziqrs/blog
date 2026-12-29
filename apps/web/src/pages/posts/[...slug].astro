@@ -1,7 +1,7 @@
 ---
-import { postPaths } from "../../utils/archive";
+import { postPaths } from "#src/utils/archive";
 import { render } from "astro:content";
-import PostLayout from "../../layouts/PostLayout.astro";
+import PostLayout from "#src/layouts/PostLayout.astro";
 
 export const getStaticPaths = postPaths;
 

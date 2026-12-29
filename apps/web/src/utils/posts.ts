@@ -4,7 +4,7 @@ export function sortByDateDesc<T extends { data: { date: Date } }>(items: readon
 
 type ArchivePost = { data: { category: string; tags: readonly string[]; date: Date; draft?: boolean } };
 
-export function indexPosts<T extends ArchivePost>(entries: readonly T[]) {
+export function indexPosts<T extends ArchivePost>(entries: readonly T[], locale: string) {
   const posts = sortByDateDesc(entries.filter(({ data }) => !data.draft));
   const byCategory = new Map<string, T[]>();
   const byTag = new Map<string, T[]>();
@@ -21,7 +21,7 @@ export function indexPosts<T extends ArchivePost>(entries: readonly T[]) {
   }
 
   function sortedGroups(groups: Map<string, T[]>) {
-    return [...groups].toSorted(([a], [b]) => a.localeCompare(b, "en-US"));
+    return [...groups].toSorted(([a], [b]) => a.localeCompare(b, locale));
   }
 
   return { posts, categories: sortedGroups(byCategory), tags: sortedGroups(byTag) };

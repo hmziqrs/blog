@@ -1,6 +1,6 @@
 ---
 import * as recipes from "@hmziqrs/brand-core/recipes";
-import { archive } from "../utils/archive";
+import { archive } from "#src/utils/archive";
 import Section from "#brand/blocks/site/section.astro";
 import EmptyState from "#brand/blocks/site/empty-state.astro";
 import PostList from "#brand/blocks/content/post-list.astro";
@@ -8,9 +8,9 @@ import Chip from "#brand/components/chip.astro";
 import NewsletterBand from "#brand/blocks/sections/newsletter-band.astro";
 import { blog, organization, webSite } from "@hmziqrs/brand-core/structured-data";
 import { site } from "#brand/site.ts";
-import { siteConfig, toAbsoluteUrl } from "../config/site";
-import BaseLayout from "../layouts/BaseLayout.astro";
-import { postItem } from "../utils/post-item";
+import { siteConfig, toAbsoluteUrl } from "#src/config/site";
+import BaseLayout from "#src/layouts/BaseLayout.astro";
+import { postItem } from "#src/utils/post-item";
 
 const { posts, tags } = await archive();
 const [lead, ...rest] = posts;

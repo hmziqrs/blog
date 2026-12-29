@@ -1,4 +1,4 @@
-import type { ClientConfig, CssRestriction } from "../clients/types";
+import type { ClientConfig, CssRestriction } from "#src/clients/types";
 
 export interface CompatibilityIssue {
   property: string;

@@ -3,11 +3,11 @@ import type { CollectionEntry } from "astro:content";
 import { breadcrumbList, collectionPage } from "@hmziqrs/brand-core/structured-data";
 import SitePage from "#brand/blocks/site/site-page.astro";
 import { site } from "#brand/site.ts";
-import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../../config/site";
-import BaseLayout from "../../layouts/BaseLayout.astro";
+import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "#src/config/site";
+import BaseLayout from "#src/layouts/BaseLayout.astro";
 import PostList from "#brand/blocks/content/post-list.astro";
-import { countLabel } from "../../utils/page-ledes";
-import { postItem } from "../../utils/post-item";
+import { countLabel } from "#src/utils/page-ledes";
+import { postItem } from "#src/utils/post-item";
 
 interface Props {
   kind: "category" | "tag";

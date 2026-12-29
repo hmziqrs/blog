@@ -9,7 +9,7 @@ import { settings, sizes } from "@hmziqrs/brand-core/social/settings";
 import { signedCard, signedSite, type SignedCard } from "@hmziqrs/brand-core/social/signed";
 import paletteCss from "@hmziqrs/brand-core/palette.css?raw";
 import systemCss from "@hmziqrs/brand-core/system.css?raw";
-import { siteConfig } from "../config/site";
+import { siteConfig } from "#src/config/site";
 import { extractMediaSubpath } from "./cover-image";
 import { mediaDir } from "./media-dir";
 

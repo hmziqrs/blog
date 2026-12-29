@@ -1,9 +1,9 @@
-import { archive } from "../utils/archive";
+import { archive } from "#src/utils/archive";
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
-import { routes, siteConfig, toAbsoluteUrl } from "../config/site";
-import { sortByDateDesc } from "../utils/posts";
-import { getOptionalPages } from "../utils/optional-pages";
+import { routes, siteConfig, toAbsoluteUrl } from "#src/config/site";
+import { sortByDateDesc } from "#src/utils/posts";
+import { getOptionalPages } from "#src/utils/optional-pages";
 
 export const GET: APIRoute = async () => {
   const { posts } = await archive();

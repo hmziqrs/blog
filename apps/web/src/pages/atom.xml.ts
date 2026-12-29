@@ -1,6 +1,6 @@
-import { archive } from "../utils/archive";
+import { archive } from "#src/utils/archive";
 import type { APIRoute } from "astro";
-import { routes, siteConfig, toAbsoluteUrl } from "../config/site";
+import { routes, siteConfig, toAbsoluteUrl } from "#src/config/site";
 
 export const GET: APIRoute = async () => {
   const { posts } = await archive();

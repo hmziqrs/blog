@@ -5,11 +5,11 @@ import PostArticle from "#brand/blocks/content/post-article.astro";
 import { site } from "#brand/site.ts";
 import { tocFrom, type HeadingInfo } from "@hmziqrs/brand-core/scroll-spy";
 import { blogPosting, breadcrumbList } from "@hmziqrs/brand-core/structured-data";
-import PostPromo from "../components/PostPromo.astro";
-import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "../config/site";
-import { archive } from "../utils/archive";
-import { postItem } from "../utils/post-item";
-import { relatedPosts } from "../utils/posts";
+import PostPromo from "#src/components/PostPromo.astro";
+import { pageTitle, routes, siteConfig, toAbsoluteUrl } from "#src/config/site";
+import { archive } from "#src/utils/archive";
+import { postItem } from "#src/utils/post-item";
+import { relatedPosts } from "#src/utils/posts";
 import BaseLayout from "./BaseLayout.astro";
 
 interface Props {
@@ -82,7 +82,7 @@ const related = relatedPosts(posts, { id: post.id, tags: data.tags, category: da
         import.meta.env.PUBLIC_FIREBASE_MEASUREMENT_ID && (
           <script>
             import { onPage } from "@hmziqrs/brand-core/page";
-            import { trackPostView } from "../firebase/events";
+            import { trackPostView } from "#src/firebase/events";
 
             onPage(() => {
               const el = document.querySelector<HTMLElement>("[data-analytics-post]");

@@ -3,7 +3,7 @@ import type { Plugin, ViteDevServer } from "vite";
 
 // why: static routes cannot read query strings in dev, so this middleware serves the PNG; touch astro.config.ts to restart dev after editing this file.
 
-type Renderer = typeof import("../src/utils/og-card");
+type Renderer = typeof import("#src/utils/og-card");
 type Template = typeof import("@hmziqrs/brand-core/social/signed");
 
 async function load<T>(server: ViteDevServer, file: string): Promise<T> {

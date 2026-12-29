@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { PostDetailSchema, PostSummarySchema, serializePostSummary } from "../utils/api-schemas";
+import { PostDetailSchema, PostSummarySchema, serializePostSummary } from "#src/utils/api-schemas";
 
 describe("serializePostSummary", () => {
   test("conforms to PostSummarySchema with all optional fields present", () => {

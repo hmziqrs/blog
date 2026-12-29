@@ -1,9 +1,9 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import type { Bindings } from "@/src/env";
-import { isJsonRequest, requireClientIp } from "@/src/lib/http";
-import { checkUnsubscribeRateLimit } from "@/src/lib/rate-limit";
-import { hashToken } from "@/src/lib/tokens";
+import type { Bindings } from "#src/env";
+import { isJsonRequest, requireClientIp } from "#src/lib/http";
+import { checkUnsubscribeRateLimit } from "#src/lib/rate-limit";
+import { hashToken } from "#src/lib/tokens";
 
 export const unsubscribeSchema = z.object({
   token: z.string().min(1, "Unsubscribe token required"),

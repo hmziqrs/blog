@@ -1,5 +1,5 @@
-import type { EmailClient } from "../clients/types";
-import { getDarkModeCss } from "../utils/dark-mode";
+import type { EmailClient } from "#src/clients/types";
+import { getDarkModeCss } from "#src/utils/dark-mode";
 
 interface PreviewFrameProps {
   html: string;

@@ -1,6 +1,6 @@
 import { env, createExecutionContext } from "cloudflare:test";
 import { describe, expect, it, afterEach, beforeEach } from "vitest";
-import app from "../src/app";
+import app from "#src/app";
 
 const ctx = createExecutionContext();
 

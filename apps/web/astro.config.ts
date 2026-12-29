@@ -1,12 +1,11 @@
 import sitemap, { ChangeFreqEnum } from "@astrojs/sitemap";
 import brand from "@hmziqrs/brand-astro/integration";
 import { defineConfig } from "astro/config";
-import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { loadEnv } from "vite";
 import { ogLab } from "./og-lab/extension.ts";
 
-const __dirname = fileURLToPath(new URL(".", import.meta.url));
+const repoRoot = path.resolve(import.meta.dirname, "../..");
 
 function astroMode(argv: readonly string[]): string {
   const at = argv.indexOf("--mode");
@@ -14,22 +13,30 @@ function astroMode(argv: readonly string[]): string {
   return mode ?? (argv.includes("build") ? "production" : "development");
 }
 
-// why: site.config.ts reads PUBLIC_SITE_URL when it loads, before Vite reads the root .env; values set in the real environment still win.
-const rootEnv = loadEnv(astroMode(process.argv), path.resolve(__dirname, "../../"), "PUBLIC_");
+// why: @blog/site/config reads PUBLIC_SITE_URL when it loads, before Vite reads the root .env; values set in the real environment still win.
+const rootEnv = loadEnv(astroMode(process.argv), repoRoot, "PUBLIC_");
 for (const [key, value] of Object.entries(rootEnv)) {
   process.env[key] ??= value;
 }
 
-const { siteConfig } = await import("../../site.config.ts");
+const { siteConfig } = await import("@blog/site/config");
 const normalizeUrl = (url: string) => url.replace(/\/+$/, "");
 
 export default defineConfig({
   output: "static",
   site: siteConfig.publicSiteUrl,
   base: siteConfig.basePath,
+  trailingSlash: "always",
+  prefetch: { defaultStrategy: "hover" },
+  devToolbar: { enabled: false },
   server: { host: true },
   integrations: [
-    brand({ site: "./src/site.ts", check: "error", extensions: [ogLab()] }),
+    brand({
+      site: "./src/site.ts",
+      check: "error",
+      fonts: { sans: true, mono: true, arabic: false },
+      extensions: [ogLab()],
+    }),
     sitemap({
       filter: (page) => {
         const excludePaths = ["/newsletter/unsubscribe", "/api-docs"];
@@ -56,11 +63,14 @@ export default defineConfig({
     }),
   ],
   vite: {
-    envDir: "../../",
+    envDir: repoRoot,
     resolve: {
       alias: {
-        "@root": path.resolve(__dirname, "../../"),
+        "@root": repoRoot,
       },
+    },
+    build: {
+      assetsInlineLimit: (filePath) => (/\.woff2?$/.test(filePath) ? false : undefined),
     },
     server: {
       proxy: {

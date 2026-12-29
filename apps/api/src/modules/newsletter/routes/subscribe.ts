@@ -1,11 +1,11 @@
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { z } from "zod";
-import type { Bindings } from "@/src/env";
-import { normalizeEmail } from "@/src/lib/email";
-import { isJsonRequest, requireClientIp } from "@/src/lib/http";
-import { checkSubscribeRateLimit } from "@/src/lib/rate-limit";
-import { deriveUnsubscribeToken, hashToken } from "@/src/lib/tokens";
+import type { Bindings } from "#src/env";
+import { normalizeEmail } from "#src/lib/email";
+import { isJsonRequest, requireClientIp } from "#src/lib/http";
+import { checkSubscribeRateLimit } from "#src/lib/rate-limit";
+import { deriveUnsubscribeToken, hashToken } from "#src/lib/tokens";
 
 export const subscribeSchema = z.object({
   email: z.email("Invalid email address"),

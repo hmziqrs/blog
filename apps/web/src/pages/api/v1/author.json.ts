@@ -1,8 +1,8 @@
 import type { APIRoute } from "astro";
-import { siteConfig } from "../../../config/site";
+import { siteConfig } from "#src/config/site";
 import { toAbsoluteUrl, withBasePath } from "@blog/site";
 import { site } from "#brand/site.ts";
-import { type ApiMeta, AuthorSchema } from "../../../utils/api-schemas";
+import { type ApiMeta, AuthorSchema } from "#src/utils/api-schemas";
 
 export const apiMeta = {
   operationId: "getAuthor",

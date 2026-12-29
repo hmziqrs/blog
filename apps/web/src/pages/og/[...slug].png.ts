@@ -1,8 +1,8 @@
-import { postPaths } from "../../utils/archive";
+import { postPaths } from "#src/utils/archive";
 import type { APIRoute, GetStaticPaths } from "astro";
 import type { CollectionEntry } from "astro:content";
 import { site } from "#brand/site.ts";
-import { coverFile, renderPostCard } from "../../utils/og-card";
+import { coverFile, renderPostCard } from "#src/utils/og-card";
 
 export const getStaticPaths = postPaths satisfies GetStaticPaths;
 

@@ -1,5 +1,5 @@
 import type { Context } from "hono";
-import type { Bindings } from "@/src/env";
+import type { Bindings } from "#src/env";
 
 export function isJsonRequest(header: string | null): boolean {
   return ((header ?? "").split(";").at(0) ?? "").trim() === "application/json";

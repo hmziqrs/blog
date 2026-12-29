@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { normalizeEmail } from "../src/lib/email";
-import { sendSchema, timingSafeEqual } from "../src/modules/newsletter/routes/send";
-import { subscribeSchema } from "../src/modules/newsletter/routes/subscribe";
-import { unsubscribeSchema } from "../src/modules/newsletter/routes/unsubscribe";
+import { normalizeEmail } from "#src/lib/email";
+import { sendSchema, timingSafeEqual } from "#src/modules/newsletter/routes/send";
+import { subscribeSchema } from "#src/modules/newsletter/routes/subscribe";
+import { unsubscribeSchema } from "#src/modules/newsletter/routes/unsubscribe";
 
 describe("normalizeEmail", () => {
   test("lowercases the address", () => {

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { ImageMetadata } from "astro";
 import { z } from "zod";
-import { normalizeCover } from "../utils/cover-image";
+import { normalizeCover } from "#src/utils/cover-image";
 
 const postSchema = z.object({
   title: z.string(),

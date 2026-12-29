@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import type { Bindings } from "../../env";
+import type { Bindings } from "#src/env";
 import subscribe from "./routes/subscribe";
 import unsubscribe from "./routes/unsubscribe";
 import send from "./routes/send";

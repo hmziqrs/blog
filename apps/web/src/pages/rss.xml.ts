@@ -1,7 +1,7 @@
-import { archive } from "../utils/archive";
+import { archive } from "#src/utils/archive";
 import rss from "@astrojs/rss";
 import type { APIRoute } from "astro";
-import { routes, siteConfig, toAbsoluteUrl } from "../config/site";
+import { routes, siteConfig, toAbsoluteUrl } from "#src/config/site";
 
 function escapeXml(str: string): string {
   return str

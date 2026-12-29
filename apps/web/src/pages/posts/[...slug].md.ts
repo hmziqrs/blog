@@ -1,5 +1,5 @@
 import type { CollectionEntry } from "astro:content";
-import { postPaths } from "../../utils/archive";
+import { postPaths } from "#src/utils/archive";
 import type { GetStaticPaths, APIRoute } from "astro";
 
 export const getStaticPaths = postPaths satisfies GetStaticPaths;

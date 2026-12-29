@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#brand/*": "@hmziqrs/brand-astro/*"
+    "#brand/*": "@hmziqrs/brand-astro/*",
+    "#src/*": "./src/*",
+    "#root/*": "./*"
   },
   "scripts": {
     "dev": "astro dev",
@@ -22,35 +24,32 @@
     "deploy:staging": "cf deploy ./dist --mode staging",
     "deploy:prod": "cf deploy ./dist --mode production",
     "preview": "astro preview",
-    "check": "astro check --minimumFailingSeverity hint",
-    "check-types": "astro check --minimumFailingSeverity hint",
+    "typecheck": "astro sync && bun check --no-script --runExternalCode --no-follow-imports $(git ls-files '*.ts' '*.astro')",
     "test": "bun test",
     "test:coverage": "bun test --coverage",
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.12",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.6",
     "@blog/site": "workspace:*",
-    "@firebase/analytics": "^0.10.26",
-    "@firebase/app": "^0.16.7",
     "@hmziqrs/brand-astro": "catalog:",
     "@hmziqrs/brand-core": "catalog:",
     "@hmziqrs/brand-textures": "catalog:",
     "@inlang/paraglide-js": "^3.5.1",
     "@lucide/astro": "^1.48.0",
-    "astro": "^7.5.2",
+    "astro": "^7.5.3",
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@astrojs/ts-content-mapper": "^0.2.1",
     "@resvg/resvg-js": "2.6.2",
-    "@tailwindcss/vite": "^4.3.5",
-    "bun-types": "^1.4.5",
-    "cf": "1.1.0",
+    "@tailwindcss/vite": "catalog:",
+    "@types/bun": "catalog:",
+    "cf": "catalog:",
     "tailwindcss": "catalog:",
     "three": "0.184.0",
     "typescript": "catalog:",
-    "vite": "^8.4.0"
+    "vite": "catalog:"
   }
 }

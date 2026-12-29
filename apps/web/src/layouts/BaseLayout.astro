@@ -2,11 +2,11 @@
 import { sizes } from "@hmziqrs/brand-core/social/settings";
 import SiteLayout, { type Props as SiteLayoutProps } from "#brand/blocks/site/site-layout.astro";
 import { stripBase } from "#brand/paths.ts";
-import { routes } from "../config/site";
-import { archive } from "../utils/archive";
-import { pageCards } from "../utils/page-cards";
-import { release } from "../utils/release";
-import "../styles/global.css";
+import { routes } from "#src/config/site";
+import { archive } from "#src/utils/archive";
+import { pageCards } from "#src/utils/page-cards";
+import { release } from "#src/utils/release";
+import "#src/styles/global.css";
 
 type Props = Pick<SiteLayoutProps, "head" | "rhythm" | "nav" | "footer">;
 

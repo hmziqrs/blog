@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
-import { siteConfig } from "../config/site";
-import { renderSiteCard } from "../utils/og-card";
+import { siteConfig } from "#src/config/site";
+import { renderSiteCard } from "#src/utils/og-card";
 
 export const GET: APIRoute = () =>
   new Response(

@@ -1,8 +1,8 @@
 import { renderEmailShell } from "@hmziqrs/brand-core/email";
-import type { Bindings } from "../../env";
+import type { Bindings } from "#src/env";
 import type { NewsletterMessage } from "./queue";
-import { sendMail } from "../../lib/mailer";
-import { deriveUnsubscribeToken } from "../../lib/tokens";
+import { sendMail } from "#src/lib/mailer";
+import { deriveUnsubscribeToken } from "#src/lib/tokens";
 
 const MAX_RETRIES = 5;
 

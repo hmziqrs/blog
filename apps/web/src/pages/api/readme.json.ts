@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import content from "@root/README.md?raw";
-import { type ApiMeta, ReadmeSchema } from "../../utils/api-schemas";
+import { type ApiMeta, ReadmeSchema } from "#src/utils/api-schemas";
 
 export const apiMeta = {
   operationId: "getReadme",

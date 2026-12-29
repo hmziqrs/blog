@@ -5,8 +5,8 @@ import SitePage from "#brand/blocks/site/site-page.astro";
 import Button from "#brand/starwind/button/Button.astro";
 import StatusPanel from "#brand/blocks/site/status-panel.astro";
 import { focusRing } from "@hmziqrs/brand-core/recipes";
-import { pageTitle, routes } from "../../config/site";
-import BaseLayout from "../../layouts/BaseLayout.astro";
+import { pageTitle, routes } from "#src/config/site";
+import BaseLayout from "#src/layouts/BaseLayout.astro";
 
 const apiBase = import.meta.env.PUBLIC_API_BASE ?? "";
 const description = "Stop receiving newsletter emails. You can resubscribe anytime.";

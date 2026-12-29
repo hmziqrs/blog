@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import type { NewsletterIssue } from "../newsletter-utils.ts";
 import { escapeAttr, parseNewsletterIssue, listNewsletterIssues } from "../newsletter-utils.ts";
-import { siteConfig } from "../../site.config.ts";
+import { siteConfig } from "@blog/site/config";
 
 function parsed(slug: string, dir: string): NewsletterIssue {
   const issue = parseNewsletterIssue(slug, dir);

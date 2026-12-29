@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { GetStaticPaths, APIRoute } from "astro";
-import { type ApiMeta } from "../../utils/api-schemas";
-import { getOptionalPagePaths, type OptionalPageEntry } from "../../utils/optional-pages";
+import { type ApiMeta } from "#src/utils/api-schemas";
+import { getOptionalPagePaths, type OptionalPageEntry } from "#src/utils/optional-pages";
 
 const enabledPages = getOptionalPagePaths().map((entry) => entry.props.page) as [
   OptionalPageEntry["page"],

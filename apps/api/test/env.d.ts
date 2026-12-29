@@ -1,4 +1,4 @@
-type BaseBindings = import("../src/env").Bindings;
+type BaseBindings = import("#src/env").Bindings;
 type TestEnv = BaseBindings & {
   TEST_MIGRATIONS: import("cloudflare:test").D1Migration[];
 };

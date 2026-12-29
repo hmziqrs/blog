@@ -1,5 +1,13 @@
 [install]
 linker = "hoisted"
+minimumReleaseAge = 86400
+minimumReleaseAgeExcludes = [
+  "@hmziqrs/brand-core",
+  "@hmziqrs/brand-textures",
+  "@hmziqrs/brand-check",
+  "@hmziqrs/brand-astro",
+  "@hmziqrs/brand-svelte",
+]
 
 [fmt]
 printWidth = 120
@@ -18,6 +26,7 @@ ignorePatterns = [
   "apps/web/src/paraglide/**",
   "apps/web/public/promo/**",
   "content/**",
+  "content-staging/**",
   "docs/**",
 ]
 

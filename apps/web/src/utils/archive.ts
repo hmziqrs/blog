@@ -1,9 +1,10 @@
 import { getCollection } from "astro:content";
 import { oncePerBuild } from "./build-cache";
+import site from "#src/site";
 import { indexPosts } from "./posts";
 
 async function loadArchive() {
-  return indexPosts(await getCollection("posts"));
+  return indexPosts(await getCollection("posts"), site.lang);
 }
 
 export const archive = oncePerBuild(loadArchive);

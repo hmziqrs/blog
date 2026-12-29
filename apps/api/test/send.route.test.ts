@@ -1,7 +1,7 @@
 import { env, createExecutionContext } from "cloudflare:test";
 import { describe, expect, it, beforeAll, afterEach } from "vitest";
-import app from "../src/app";
-import type { NewsletterMessage } from "../src/modules/newsletter/queue";
+import app from "#src/app";
+import type { NewsletterMessage } from "#src/modules/newsletter/queue";
 import type { D1Result, MessageSendRequest } from "@cloudflare/workers-types";
 
 const ctx = createExecutionContext();

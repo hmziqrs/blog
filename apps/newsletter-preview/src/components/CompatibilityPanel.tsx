@@ -1,4 +1,4 @@
-import type { CompatibilityReport } from "../utils/compatibility";
+import type { CompatibilityReport } from "#src/utils/compatibility";
 
 interface CompatibilityPanelProps {
   report: CompatibilityReport | null;

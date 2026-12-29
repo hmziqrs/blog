@@ -1,9 +1,0 @@
-{
-  "extends": "@blog/config/tsconfig.base.json",
-  "compilerOptions": {
-    "composite": true,
-    "noEmit": false,
-    "allowSyntheticDefaultImports": true
-  },
-  "include": ["vite.config.ts", "plugins/newsletters.ts"]
-}

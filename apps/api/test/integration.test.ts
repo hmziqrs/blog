@@ -1,8 +1,8 @@
 import { env, createExecutionContext, createMessageBatch, getQueueResult } from "cloudflare:test";
 import { describe, expect, it, beforeAll, afterEach } from "vitest";
-import app from "../src/app";
-import worker from "../src/index";
-import type { NewsletterMessage } from "../src/modules/newsletter/queue";
+import app from "#src/app";
+import worker from "#src/index";
+import type { NewsletterMessage } from "#src/modules/newsletter/queue";
 import type { MessageSendRequest } from "@cloudflare/workers-types";
 
 const ctx = createExecutionContext();

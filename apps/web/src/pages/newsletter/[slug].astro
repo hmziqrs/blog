@@ -4,8 +4,8 @@ import SitePage from "#brand/blocks/site/site-page.astro";
 import Prose from "#brand/blocks/site/prose.astro";
 import { site } from "#brand/site.ts";
 import * as recipes from "@hmziqrs/brand-core/recipes";
-import { pageTitle, routes } from "../../config/site";
-import BaseLayout from "../../layouts/BaseLayout.astro";
+import { pageTitle, routes } from "#src/config/site";
+import BaseLayout from "#src/layouts/BaseLayout.astro";
 
 export async function getStaticPaths() {
   const issues = await getCollection("newsletters");

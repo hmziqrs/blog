@@ -1,4 +1,4 @@
-import type { EmailClient } from "../clients/types";
+import type { EmailClient } from "#src/clients/types";
 
 export type DarkModeStrategy = "none" | "full-inversion" | "partial-inversion" | "color-scheme";
 

@@ -1,5 +1,5 @@
 import type { AboutPageConfig, ContactPageConfig, LegalPageConfig } from "@blog/site";
-import { siteConfig } from "../config/site";
+import { siteConfig } from "#src/config/site";
 
 export type OptionalPageEntry =
   | { page: "about"; config: AboutPageConfig }
