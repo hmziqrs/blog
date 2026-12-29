@@ -8,6 +8,7 @@ import { getPageConfig } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
 import { SITE } from "@/lib/site";
 import type { LegalPageConfig } from "@/lib/types";
+import { formatDate } from "@/lib/format";
 
 function LegalBadge({ label }: { label: string }) {
   return (
@@ -59,7 +60,7 @@ export function LegalPageScreen({ page }: LegalPageScreenProps) {
         <View className="flex-row flex-wrap items-center gap-3">
           <LegalBadge label={config.badgeLabel} />
           <Text className="font-mono text-[0.72rem] uppercase tracking-[0.18em] text-muted">
-            Effective {config.effectiveDate}
+            Effective {formatDate(config.effectiveDate, "long")}
           </Text>
         </View>
 

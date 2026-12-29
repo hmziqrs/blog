@@ -3,5 +3,6 @@ export function formatDate(dateStr: string, style: "short" | "long" = "short"): 
     year: "numeric",
     month: style === "long" ? "long" : "short",
     day: "numeric",
+    timeZone: "UTC",
   });
 }

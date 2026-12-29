@@ -81,7 +81,7 @@ export const siteConfig = defineSiteConfig({
       title: "Privacy",
       description: "What this site collects, what it doesn't, and how analytics work.",
       badgeLabel: "Policy",
-      effectiveDate: "April 19, 2026",
+      effectiveDate: "2026-04-19",
       preamble: [
         "This site is a read-only publication. It does not offer account creation, user logins, paid memberships, or comment systems. It does offer an optional email newsletter for readers who choose to subscribe. In normal use, you can browse the site without directly submitting personal profile information.",
       ],
@@ -116,7 +116,7 @@ export const siteConfig = defineSiteConfig({
       title: "Terms",
       description: "Conditions for reading, referencing, and using this site.",
       badgeLabel: "Terms Of Use",
-      effectiveDate: "March 31, 2026",
+      effectiveDate: "2026-03-31",
       preamble: [
         "This site publishes writing, notes, and references for general informational purposes. The content is provided in good faith, but it may change over time and is offered without any warranty of completeness, accuracy, availability, or fitness for a particular purpose.",
       ],
