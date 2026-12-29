@@ -60,6 +60,20 @@ describe("atomXml", () => {
     ]);
   });
 
+  test("dates a revised post and the feed by the revision, keeping its id and publication date", () => {
+    const [newer, older] = posts;
+    if (!newer || !older) throw new Error("fixture posts are missing");
+    const revised = { ...older, data: { ...older.data, updated: new Date("2026-06-01") } };
+    const feed = atomXml(site, [newer, revised]);
+    expect(all(feed, /<updated>([^<]*)<\/updated>/g)).toEqual([
+      "2026-06-01T00:00:00.000Z",
+      "2026-05-10T00:00:00.000Z",
+      "2026-06-01T00:00:00.000Z",
+    ]);
+    expect(feed).toContain("<published>2026-01-02T00:00:00.000Z</published>");
+    expect(feed).toContain("<id>tag:blog.example.com,2026-01-02:older</id>");
+  });
+
   test("keeps entry dates, the site link, icon and logo", () => {
     expect(all(xml, /<updated>([^<]*)<\/updated>/g)).toEqual([
       "2026-05-10T00:00:00.000Z",

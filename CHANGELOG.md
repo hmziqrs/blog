@@ -33,6 +33,7 @@ All notable changes to this blog are documented in this file. It follows [Keep a
 
 ### Fixed
 
+- Atom entries of revised posts carry the revision date.
 - Deployed builds include newsletter issues, so their pages, the archive and the sitemap entries are no longer missing.
 - `media:upload` keeps the record of a removed file it could not delete from R2 and tries again on the next run.
 

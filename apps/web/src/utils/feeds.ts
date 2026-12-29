@@ -12,7 +12,9 @@ export type FeedSite = {
   postUrl: (id: string) => string;
 };
 
-type FeedPost = { id: string; data: { title: string; description: string; date: Date } };
+type FeedPost = { id: string; data: { title: string; description: string; date: Date; updated?: Date } };
+
+const lastChange = ({ data }: FeedPost) => data.updated ?? data.date;
 
 function feedEntry(site: FeedSite, { data, id }: FeedPost) {
   return {
@@ -59,15 +61,21 @@ function withAtomIdentity(feed: string, site: FeedSite) {
 }
 
 export function atomXml(site: FeedSite, posts: readonly FeedPost[]) {
+  const newest = Math.max(...posts.map((post) => lastChange(post).getTime()));
   const feed = atomFeed(
     {
       title: site.name,
       link: site.url,
       description: site.description,
       selfUrl: site.atomUrl,
-      updated: posts[0]?.data.date ?? new Date(),
+      updated: posts.length > 0 ? new Date(newest) : new Date(),
     },
-    posts.map((post) => ({ ...feedEntry(site, post), guid: atomEntryId(site.url, post), author: site.author })),
+    posts.map((post) => ({
+      ...feedEntry(site, post),
+      updated: lastChange(post),
+      guid: atomEntryId(site.url, post),
+      author: site.author,
+    })),
   );
   return withAtomIdentity(feed, site);
 }
