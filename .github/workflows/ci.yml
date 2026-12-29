@@ -24,68 +24,116 @@ permissions:
 concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 jobs:
-  qa:
+  lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          save-cache: "true"
+      - run: bun run lint
+      - run: bun run fmt:check
+      - run: bun run brand:check:source
+      - run: bun run i18n:check
+
+  types:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: bun run typecheck
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: bun run test
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: actions/cache@v6
+        with:
+          path: apps/web/node_modules/.astro/assets
+          key: astro-assets-${{ runner.os }}-${{ hashFiles('bun.lock', 'content/**/media/**') }}
+          restore-keys: |
+            astro-assets-${{ runner.os }}-
+      - run: bun run --filter web build
+      - run: bun run brand:check
+      - run: bun run doctor
+
+  qa:
+    needs: [lint, types, test, build]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "lint types test build: $RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done
+
+  detect:
+    needs: qa
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      release: ${{ steps.changes.outputs.release }}
+      content: ${{ steps.changes.outputs.content }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
-      - run: bun run lint
-      - run: bun run fmt:check
-      - run: bun run check-types
-      - run: bun run check-types:scripts
-      - run: bun run test
-      - run: bun run --filter web build
-      - run: bun run brand:check
-      - run: bun run i18n:check
-      - run: bun run doctor
-
-  detect:
-    needs: qa
-    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
-    runs-on: ubuntu-latest
-    outputs:
-      release: ${{ steps.release.outputs.release == 'true' }}
-      content: ${{ steps.f.outputs.content }}
-    steps:
-      - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: dorny/paths-filter@v3
-        id: f
-        with:
-          filters: |
-            changelog:
-              - 'CHANGELOG.md'
-            content:
-              - 'content/**'
-      - id: release
-        if: steps.f.outputs.changelog == 'true'
+          bun-version-file: package.json
+          no-cache: true
+      - id: changes
         env:
           BEFORE: ${{ github.event.before }}
-        run: |
-          newest() { grep -m1 -E '^## \[?[0-9]' | sed -E 's/^## \[?//; s/\]? - .*$//; s/\]$//'; }
-          now=$(newest < CHANGELOG.md || true)
-          was=$(git show "$BEFORE:CHANGELOG.md" 2>/dev/null | newest || true)
-          if [ "$now" != "$was" ]; then echo "release=true" >> "$GITHUB_OUTPUT"; fi
+        run: bun scripts/ci-changes.ts
 
   deploy-staging:
     needs: qa
     if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || inputs.deploy-staging)
     runs-on: ubuntu-latest
     environment: stage
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
+      - uses: ./.github/actions/setup
+        with:
+          with-node: "true"
+      - run: bun scripts/ci-deploy-guard.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: bun run media:upload
         env:
           R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
@@ -123,12 +171,20 @@ jobs:
     if: ${{ !cancelled() && github.ref == 'refs/heads/master' && needs.qa.result == 'success' && (needs.deploy-staging.result == 'success' || needs.deploy-staging.result == 'skipped') && (needs.detect.outputs.release == 'true' || needs.detect.outputs.content == 'true' || inputs.deploy-web-prod) }}
     runs-on: ubuntu-latest
     environment: prod
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
+      - uses: ./.github/actions/setup
+        with:
+          with-node: "true"
+      - run: bun scripts/ci-deploy-guard.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: bun run media:upload
         env:
           R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
@@ -159,12 +215,20 @@ jobs:
     if: ${{ !cancelled() && github.ref == 'refs/heads/master' && needs.qa.result == 'success' && (needs.deploy-staging.result == 'success' || needs.deploy-staging.result == 'skipped') && (needs.detect.outputs.release == 'true' || inputs.deploy-api-prod) }}
     runs-on: ubuntu-latest
     environment: prod
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
+      - uses: ./.github/actions/setup
+        with:
+          with-node: "true"
+      - run: bun scripts/ci-deploy-guard.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: bun run deploy:prod:api
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
