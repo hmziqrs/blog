@@ -26,7 +26,7 @@ async function verifyTurnstile(secret: string, token: string, remoteIp: string):
       body: JSON.stringify({ secret, response: token, remoteip: remoteIp }),
       signal: AbortSignal.timeout(5000),
     });
-    if (!response.ok) return "unreachable";
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json<{ success: boolean }>();
     return data.success ? "ok" : "failed";
   } catch (error) {
