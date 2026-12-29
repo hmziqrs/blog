@@ -13,7 +13,10 @@ export interface NewsletterIssue {
 
 export function parseNewsletterIssue(slug: string, content: string): NewsletterIssue | null {
   const parsed = parseNewsletter(content, siteConfig.siteUrl);
-  if (!parsed) return null;
+  if (!parsed) {
+    console.warn(`${slug}.md has no frontmatter, so it is not shown here and would not be sent.`);
+    return null;
+  }
 
   return {
     slug,

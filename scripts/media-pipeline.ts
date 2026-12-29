@@ -169,7 +169,9 @@ async function uploadFile(client: S3Client, filePath: string): Promise<UploadRes
     const dims = imageSize(new Uint8Array(body));
     width = dims.width ?? null;
     height = dims.height ?? null;
-  } catch {}
+  } catch {
+    console.warn(`  could not read the image size: ${localPath}`);
+  }
 
   await client.send(
     new PutObjectCommand({

@@ -36,7 +36,8 @@ jobs:
       KEEP_BUN: ${{ inputs.keep_bun || '3' }}
       KEEP_ASTRO: ${{ inputs.keep_astro || '3' }}
     steps:
-      - run: |
+      - shell: bash
+        run: |
           for value in "$DAYS" "$KEEP_BUN" "$KEEP_ASTRO"; do
             if [[ ! "$value" =~ ^[0-9]+$ ]]; then
               echo "Invalid numeric input: $value" >&2
