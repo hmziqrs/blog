@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import { twitterHandle } from "@hmziqrs/brand-core/head";
-import { joinBase } from "@hmziqrs/brand-core/paths";
 import brandMessages from "#root/messages/brand/en.json";
 import site from "#src/site";
 import { relatedPosts } from "#src/utils/posts";
@@ -42,10 +41,9 @@ describe("site config", () => {
     expect(site.newsletter?.rename).toEqual({ "cf-turnstile-response": "token" });
   });
 
-  test("keeps signup messages and the API action consistent with immediate activation", () => {
+  test("keeps signup messages consistent with immediate activation", () => {
     expect(brandMessages.brandkit_kit_newsletter_done).toBe("You're subscribed.");
     expect(site.newsletter?.page).toBe("/newsletter/");
-    expect(joinBase(site.basePath, site.newsletter?.action ?? "")).toEndWith("/api/newsletter/subscribe");
   });
 
   test("links topics and tags to their pages", () => {

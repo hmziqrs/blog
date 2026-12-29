@@ -26,11 +26,16 @@ describe("parseNewsletterIssue", () => {
   test("parses title, subject, and date from frontmatter", () => {
     withTempIssue("test-issue.md", `---\ntitle: "Test Issue"\ndate: "2026-05-02"\n---\n\nHello world.`, (dir) => {
       const issue = parsed("test-issue", dir);
-      expect(issue).not.toBeNull();
       expect(issue.slug).toBe("test-issue");
       expect(issue.title).toBe("Test Issue");
       expect(issue.subject).toBe("Test Issue");
       expect(issue.date.getUTCFullYear()).toBe(2026);
+    });
+  });
+
+  test("dates an issue with an empty date as now", () => {
+    withTempIssue("empty-date.md", `---\ntitle: "Test"\ndate: " "\n---\n\nBody.`, (dir) => {
+      expect(parsed("empty-date", dir).date.getTime()).toBeCloseTo(Date.now(), -4);
     });
   });
 

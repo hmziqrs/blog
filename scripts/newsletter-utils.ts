@@ -37,7 +37,7 @@ export function parseNewsletterIssue(
   return {
     slug,
     ...parsed,
-    date: parsed.date === undefined ? new Date() : new Date(parsed.date),
+    date: parsed.date ? new Date(parsed.date) : new Date(),
   };
 }
 

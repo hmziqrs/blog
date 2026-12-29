@@ -118,9 +118,10 @@ describe("checkUnsubscribeRateLimit", () => {
     expect(result.retryAfterSec).toBeGreaterThan(0);
   });
 
-  it("uses separate KV namespace from subscribe rate limit", async () => {
+  it("counts unsubscribe requests apart from subscribe requests", async () => {
     await checkSubscribeRateLimit(env.RATE_LIMIT_KV, "20.1.1.4", "ns-sub-1@example.com");
     await checkSubscribeRateLimit(env.RATE_LIMIT_KV, "20.1.1.4", "ns-sub-2@example.com");
+    await checkUnsubscribeRateLimit(env.RATE_LIMIT_KV, "20.1.1.4");
     const unsubResult = await checkUnsubscribeRateLimit(env.RATE_LIMIT_KV, "20.1.1.4");
     expect(unsubResult.allowed).toBe(true);
   });

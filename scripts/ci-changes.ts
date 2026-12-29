@@ -30,14 +30,14 @@ function hasCommit(git: Git, sha: string): boolean {
   return git(["cat-file", "-e", `${sha}^{commit}`]).ok;
 }
 
-function isReachable(git: Git, sha: string): boolean {
+function ensureCommit(git: Git, sha: string): boolean {
   if (hasCommit(git, sha)) return true;
   git(["fetch", "--no-tags", "--depth=1", "origin", sha]);
   return hasCommit(git, sha);
 }
 
 export function detectChanges({ before, sha, changelog, git, warn }: DetectInput): Changes {
-  if (NO_COMMIT.test(before) || !isReachable(git, before)) {
+  if (NO_COMMIT.test(before) || !ensureCommit(git, before)) {
     warn(`Cannot diff against the previous commit "${before}". ${UNKNOWN_BASE_ADVICE}`);
     return NOTHING;
   }

@@ -13,7 +13,8 @@ import { SharePost } from "@/components/share-post";
 import { TableOfContents } from "@/components/table-of-contents";
 import { TagBadge } from "@/components/tag-badge";
 import { getPost, getPosts } from "@/lib/api";
-import { estimateReadingTime, formatDate } from "@/lib/format";
+import { readingTime } from "@blog/site/reading-time";
+import { formatDate } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import { extractHeadings } from "@/lib/markdown";
 import { getRelatedPosts } from "@/lib/related-posts";
@@ -131,13 +132,13 @@ function markdownStyles(foreground: string, surfaceTertiary: string, separator: 
   };
 }
 
-function PostHeader({ post, readingTime }: { post: Post; readingTime: number }) {
+function PostHeader({ post, minutes }: { post: Post; minutes: number }) {
   return (
     <View className="px-4 pt-2">
       <View className="flex-row items-center gap-2">
         <CategoryBadge category={post.category} />
         <Text className="text-[0.65rem] font-mono tracking-wide text-dim">
-          {formatDate(post.date)} · {readingTime} min
+          {formatDate(post.date)} · {minutes} min
         </Text>
       </View>
       <Text className="mt-3 text-2xl font-bold tracking-tight text-foreground">{post.title}</Text>
@@ -197,7 +198,7 @@ export default function PostDetailScreen() {
     );
   }
 
-  const readingTime = estimateReadingTime(post.body ?? "");
+  const minutes = Math.max(1, readingTime(post.body ?? ""));
   const headings = extractHeadings(post.body ?? "");
   const related = getRelatedPosts(post.id, post.tags, post.category, allPostsData?.posts ?? []);
   const shareUrl = postUrl(post.id);
@@ -206,7 +207,7 @@ export default function PostDetailScreen() {
   return (
     <Container isScrollable={false}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
-        <PostHeader post={post} readingTime={readingTime} />
+        <PostHeader post={post} minutes={minutes} />
         <PostCover post={post} />
 
         <View className="px-4 pt-6">

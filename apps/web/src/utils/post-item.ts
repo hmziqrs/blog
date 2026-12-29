@@ -3,7 +3,7 @@ import { artFor } from "@hmziqrs/brand-core/motion/line-art";
 import type { PostItem } from "@hmziqrs/brand-core/vocabulary";
 import { routes } from "#src/config/site";
 import { normalizeCover } from "./cover-image";
-import { readingTime } from "./reading-time";
+import { readingTime } from "@blog/site/reading-time";
 
 const items = new WeakMap<CollectionEntry<"posts">, PostItem>();
 

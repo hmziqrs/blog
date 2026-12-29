@@ -7,7 +7,8 @@
     ".": "./index.ts",
     "./config": "./config.ts",
     "./newsletter": "./newsletter.ts",
-    "./newsletter-email": "./newsletter-email.ts"
+    "./newsletter-email": "./newsletter-email.ts",
+    "./reading-time": "./reading-time.ts"
   },
   "dependencies": {
     "@hmziqrs/brand-core": "catalog:",

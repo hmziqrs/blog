@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readingTime } from "#src/utils/reading-time";
+import { readingTime } from "@blog/site/reading-time";
 import { sortByDateDesc } from "#src/utils/posts";
 
 describe("readingTime", () => {

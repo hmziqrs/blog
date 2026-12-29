@@ -5,8 +5,3 @@ export function formatDate(dateStr: string, style: "short" | "long" = "short"): 
     day: "numeric",
   });
 }
-
-export function estimateReadingTime(text: string): number {
-  const words = text.split(/\s+/).length;
-  return Math.max(1, Math.ceil(words / 200));
-}
