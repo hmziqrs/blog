@@ -7,7 +7,7 @@ All notable changes to this blog are documented in this file. It follows [Keep a
 ### Added
 
 - The 404 page lists the latest posts.
-- 301 redirect from `/sitemap.xml` to `/sitemap-index.xml`.
+- 301 redirects from `/sitemap.xml` to `/sitemap-index.xml` and from `/feed.xml` to `/rss.xml`.
 - Post pages link their Markdown copy, which now includes the title, description, dates and a link to all posts.
 
 ### Changed
@@ -28,6 +28,11 @@ All notable changes to this blog are documented in this file. It follows [Keep a
 ### Removed
 
 - The social icons in the footer. The contact page and each post still link them.
+
+### Fixed
+
+- Deployed builds include newsletter issues, so their pages, the archive and the sitemap entries are no longer missing.
+- `media:upload` keeps the record of a removed file it could not delete from R2 and tries again on the next run.
 
 ## [0.0.8] - 2026-12-12
 

@@ -125,6 +125,16 @@ function requireUploadEnv(): void {
   }
 }
 
+async function deleteObject(client: S3Client, key: string): Promise<boolean> {
+  try {
+    await client.send(new DeleteObjectCommand({ Bucket: R2_BUCKET_NAME, Key: key }));
+    return true;
+  } catch (error) {
+    console.warn(`  could not delete ${key} from R2: ${error instanceof Error ? error.message : "unknown error"}`);
+    return false;
+  }
+}
+
 async function uploadFile(client: S3Client, filePath: string): Promise<UploadResult> {
   const localPath = path.relative(REPO_ROOT, filePath);
   const stats = fs.statSync(filePath);
@@ -149,11 +159,7 @@ async function uploadFile(client: S3Client, filePath: string): Promise<UploadRes
     return "skipped";
   }
 
-  if (existing) {
-    try {
-      await client.send(new DeleteObjectCommand({ Bucket: R2_BUCKET_NAME, Key: existing.r2_key }));
-    } catch {}
-  }
+  if (existing) await deleteObject(client, existing.r2_key);
 
   const body = fs.readFileSync(filePath);
   const ext = path.extname(filePath);
@@ -171,6 +177,7 @@ async function uploadFile(client: S3Client, filePath: string): Promise<UploadRes
       Key: r2Key,
       Body: body,
       ContentType: contentTypeFor(ext),
+      CacheControl: "public, max-age=31536000, immutable",
     }),
   );
 
@@ -220,10 +227,7 @@ async function cleanup(client: S3Client): Promise<number> {
   let deleted = 0;
   for (const row of rows) {
     const absPath = path.join(REPO_ROOT, row.local_path);
-    if (!existsSync(absPath)) {
-      try {
-        await client.send(new DeleteObjectCommand({ Bucket: R2_BUCKET_NAME, Key: row.r2_key }));
-      } catch {}
+    if (!existsSync(absPath) && (await deleteObject(client, row.r2_key))) {
       await queryD1("DELETE FROM media WHERE local_path = ?", [row.local_path]);
       console.log(`  removed: ${row.local_path}`);
       deleted++;
@@ -274,6 +278,19 @@ function buildReplacements(rows: MediaRow[]): Map<string, string> {
   return replacements;
 }
 
+export function rewriteCollections(contentDir: string, targetDir: string, replacements: Map<string, string>) {
+  for (const collection of ["posts", "newsletters"]) {
+    const sourceDir = path.join(contentDir, collection);
+    if (!existsSync(sourceDir)) continue;
+    const outDir = path.join(targetDir, collection);
+    fs.mkdirSync(outDir, { recursive: true });
+    for (const file of fs.readdirSync(sourceDir).filter((name) => name.endsWith(".md"))) {
+      const source = fs.readFileSync(path.join(sourceDir, file), "utf-8");
+      fs.writeFileSync(path.join(outDir, file), rewriteImageRefs(source, replacements));
+    }
+  }
+}
+
 async function rewrite(outDir?: string) {
   if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN || !D1_DATABASE_ID) {
     console.error("Missing D1 credentials. Set CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, D1_DATABASE_ID.");
@@ -290,17 +307,7 @@ async function rewrite(outDir?: string) {
   const replacements = buildReplacements(rows);
 
   const targetDir = outDir ?? fs.mkdtempSync(path.join(tmpdir(), "blog-content-"));
-  const postsDir = path.join(CONTENT_DIR, "posts");
-  const outPostsDir = path.join(targetDir, "posts");
-  fs.mkdirSync(outPostsDir, { recursive: true });
-
-  const mdFiles = fs.readdirSync(postsDir).filter((f) => f.endsWith(".md"));
-
-  for (const file of mdFiles) {
-    const src = fs.readFileSync(path.join(postsDir, file), "utf-8");
-    const rewritten = rewriteImageRefs(src, replacements);
-    fs.writeFileSync(path.join(outPostsDir, file), rewritten);
-  }
+  rewriteCollections(CONTENT_DIR, targetDir, replacements);
 
   const manifest: Record<string, { width: number; height: number }> = {};
   for (const row of rows) {

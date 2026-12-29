@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import { buildR2Key, reverseR2Key, rewriteImageRefs } from "../media-pipeline.ts";
+import { buildR2Key, reverseR2Key, rewriteCollections, rewriteImageRefs } from "../media-pipeline.ts";
 
 describe("buildR2Key", () => {
   test("builds R2 key for flat and nested media paths", () => {
@@ -60,5 +62,30 @@ describe("rewriteImageRefs", () => {
     expect(output).toContain("![Flat](https://r2.example.com/posts/flat-33333333.jpg)");
     expect(output).toContain("![External](https://other.example.com/vespervale/cover.jpg)");
     expect(output).toContain("![Root](/images/flat.jpg)");
+  });
+});
+
+describe("rewriteCollections", () => {
+  test("carries posts and newsletter issues into the build content", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "blog-rewrite-test-"));
+    const source = path.join(root, "content");
+    const target = path.join(root, "out");
+    try {
+      for (const collection of ["posts", "newsletters"]) {
+        fs.mkdirSync(path.join(source, collection), { recursive: true });
+        fs.writeFileSync(
+          path.join(source, collection, "one.md"),
+          '---\ntitle: "One"\n---\n\n![Hero](./media/hero.jpg)\n',
+        );
+      }
+      rewriteCollections(source, target, new Map([["hero.jpg", "https://r2.example.com/hero.jpg"]]));
+      for (const collection of ["posts", "newsletters"]) {
+        expect(fs.readFileSync(path.join(target, collection, "one.md"), "utf8")).toContain(
+          "![Hero](https://r2.example.com/hero.jpg)",
+        );
+      }
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
   });
 });

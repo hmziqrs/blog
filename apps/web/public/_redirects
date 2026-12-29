@@ -1,3 +1,4 @@
 /about /contact/ 301
 /about/ /contact/ 301
+/feed.xml /rss.xml 301
 /sitemap.xml /sitemap-index.xml 301
