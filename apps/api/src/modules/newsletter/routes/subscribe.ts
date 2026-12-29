@@ -19,15 +19,20 @@ type SubscribeContext = Context<{ Bindings: Bindings }>;
 type TurnstileResult = "ok" | "failed" | "unreachable";
 
 async function verifyTurnstile(secret: string, token: string, remoteIp: string): Promise<TurnstileResult> {
-  const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ secret, response: token, remoteip: remoteIp }),
-    signal: AbortSignal.timeout(5000),
-  });
-  if (!response.ok) return "unreachable";
-  const data = await response.json<{ success: boolean }>();
-  return data.success ? "ok" : "failed";
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ secret, response: token, remoteip: remoteIp }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return "unreachable";
+    const data = await response.json<{ success: boolean }>();
+    return data.success ? "ok" : "failed";
+  } catch (error) {
+    console.error("Turnstile error:", error instanceof Error ? error.message : "unknown");
+    return "unreachable";
+  }
 }
 
 type PreparedRequest = { turnstileSecret: string; body: unknown };

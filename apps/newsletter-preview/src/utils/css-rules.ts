@@ -1,6 +1,6 @@
 import type { ClientConfig, CssRestriction } from "#src/clients/types";
 
-export const STYLE_DECLARATION = /([a-z-]+)\s*:\s*([^;}\n]+)/gi;
+export const STYLE_DECLARATION = /([a-z-]+)\s*:\s*([^;{}\n]+)/gi;
 export const STYLE_BLOCK = /<style([^>]*)>([\s\S]*?)<\/style>/gi;
 export const STYLESHEET_LINK = /<link[^>]+rel\s*=\s*["']stylesheet["'][^>]*\/?>/gi;
 export const AT_IMPORT = /@import\s+[^;]+;/gi;

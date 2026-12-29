@@ -599,6 +599,25 @@ describe("POST /api/newsletter/subscribe", () => {
     expect(res.status).toBe(502);
   });
 
+  it("returns 502 when Turnstile cannot be reached", async () => {
+    globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = input instanceof Request ? input.url : input.toString();
+      if (url.includes("challenges.cloudflare.com/turnstile")) return Promise.reject(new Error("timed out"));
+      return originalFetch(input, init);
+    };
+
+    const res = await app.fetch(
+      req("/api/newsletter/subscribe", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: "test-turnstile-down@example.com", token: "abc123" }),
+      }),
+      env,
+      ctx,
+    );
+    expect(res.status).toBe(502);
+  });
+
   it("returns 201 for blacklisted email without inserting into subscribers", async () => {
     await env.DB.prepare("INSERT INTO blacklist (email, reason) VALUES (?, ?)")
       .bind("test-blacklisted@example.com", "permanent_delivery_failure")
