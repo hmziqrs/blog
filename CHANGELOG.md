@@ -25,6 +25,7 @@ All notable changes to this blog are documented in this file. It follows [Keep a
 - Bun workspaces run the scripts instead of Turborepo.
 - Installs skip package versions less than a day old, except `@hmziqrs/brand-*`.
 - CI runs its checks in parallel.
+- `effectiveDate` in `/api/privacy.json` and `/api/terms.json` is an ISO date.
 
 ### Removed
 
