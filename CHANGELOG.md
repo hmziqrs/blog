@@ -8,6 +8,7 @@ All notable changes to this blog are documented in this file. It follows [Keep a
 
 - The 404 page lists the latest posts.
 - 301 redirects from `/sitemap.xml` to `/sitemap-index.xml` and from `/feed.xml` to `/rss.xml`.
+- `Link` preload headers for the site stylesheet and the Latin font.
 - Post pages link their Markdown copy, which now includes the title, description, dates and a link to all posts.
 
 ### Changed

@@ -3,6 +3,7 @@ import { defineConfig } from "astro/config";
 import path from "node:path";
 import { loadEnv } from "vite";
 import { ogLab } from "./og-lab/extension.ts";
+import { preloadHeaders } from "./preload-headers.ts";
 
 const repoRoot = path.resolve(import.meta.dirname, "../..");
 
@@ -35,6 +36,7 @@ export default defineConfig({
       fonts: { sans: true, mono: true, arabic: false },
       extensions: [ogLab()],
     }),
+    preloadHeaders(),
   ],
   vite: {
     envDir: repoRoot,
