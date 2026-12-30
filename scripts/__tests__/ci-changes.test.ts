@@ -22,13 +22,14 @@ function fakeGit({ files = [], added = [], previous = PREVIOUS, missing = false,
   };
 }
 
-function detect(repo: Repo, changelog = RELEASED, before = "abc123") {
+function detect(repo: Repo, changelog = RELEASED, before = "abc123", rerun = false) {
   const warnings: string[] = [];
   const changes = detectChanges({
     before,
     sha: "def456",
     changelog,
     git: fakeGit(repo),
+    rerun,
     warn: (message) => warnings.push(message),
   });
   return { ...changes, warnings: warnings.length };
@@ -77,15 +78,18 @@ describe("detectChanges", () => {
     expect(() => detect({ files: added, added })).toThrow("May Issue.md needs a lowercase name");
   });
 
-  test("triggers nothing and warns when there is no previous commit", () => {
-    for (const before of ["", "0".repeat(40)]) {
-      const result = detect({ files: ["content/a.md", "CHANGELOG.md"] }, RELEASED, before);
-      expect(result).toEqual({ content: false, release: false, newsletters: [], warnings: 1 });
-    }
+  const unknownBases: [string, Repo, string][] = [
+    ["there is no previous commit", {}, ""],
+    ["the previous commit is all zeros", {}, "0".repeat(40)],
+    ["the previous commit cannot be fetched", { missing: true }, "abc123"],
+  ];
+
+  test.each(unknownBases)("fails when %s", (_name, repo, before) => {
+    expect(() => detect(repo, RELEASED, before)).toThrow("No prod deploy or newsletter send was started");
   });
 
-  test("triggers nothing and warns when the previous commit cannot be fetched", () => {
-    const result = detect({ files: ["content/a.md"], missing: true });
+  test.each(unknownBases)("triggers nothing and warns on a re-run when %s", (_name, repo, before) => {
+    const result = detect({ ...repo, files: ["content/a.md", "CHANGELOG.md"] }, RELEASED, before, true);
     expect(result).toEqual({ content: false, release: false, newsletters: [], warnings: 1 });
   });
 

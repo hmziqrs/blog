@@ -161,7 +161,8 @@ jobs:
           QUEUE_UUID="a3375706804248d9a61153d095cc8306"
           CONSUMERS=$(curl -sf -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/queues/$QUEUE_UUID/consumers")
-          for cid in $(echo "$CONSUMERS" | jq -r '.result[]?.consumer_id // empty'); do
+          STALE='.result[]? | select((.script // .service) != "hmziqblog-api-staging") | .consumer_id'
+          for cid in $(echo "$CONSUMERS" | jq -r "$STALE"); do
             echo "Removing consumer: $cid"
             curl -sf -o /dev/null -X DELETE -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
               "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/queues/$QUEUE_UUID/consumers/$cid"

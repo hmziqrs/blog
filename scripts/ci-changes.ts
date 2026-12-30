@@ -9,6 +9,7 @@ type DetectInput = {
   sha: string;
   changelog: string;
   git: Git;
+  rerun: boolean;
   warn: (message: string) => void;
 };
 
@@ -16,7 +17,8 @@ const NOTHING: Changes = { content: false, release: false, newsletters: [] };
 const ISSUE_FILE = /^content\/newsletters\/([a-z0-9]+(?:-[a-z0-9]+)*)\.md$/;
 const NO_COMMIT = /^0*$/;
 const UNKNOWN_BASE_ADVICE =
-  "No prod deploy was triggered; run `bun run ci:web-prod` or `bun run ci:api-prod` if needed, and `bun run newsletter:send <slug>` for a new issue.";
+  "No prod deploy or newsletter send was started. Run `bun run ci:web-prod` or `bun run ci:api-prod` if needed, and `bun run newsletter:send <slug>` for a new issue.";
+const ACCEPT_ADVICE = "Then re-run the failed jobs to make this commit the new base.";
 
 export function newestVersion(changelog: string): string {
   const heading = changelog.split("\n").find((line) => /^## \[?[0-9]/.test(line)) ?? "";
@@ -49,9 +51,11 @@ function issueSlug(file: string): string {
   return slug;
 }
 
-export function detectChanges({ before, sha, changelog, git, warn }: DetectInput): Changes {
+export function detectChanges({ before, sha, changelog, git, rerun, warn }: DetectInput): Changes {
   if (NO_COMMIT.test(before) || !ensureCommit(git, before)) {
-    warn(`Cannot diff against the last passing commit "${before}". ${UNKNOWN_BASE_ADVICE}`);
+    const problem = `Cannot diff against the last passing commit "${before}". ${UNKNOWN_BASE_ADVICE}`;
+    if (!rerun) throw new Error(`${problem} ${ACCEPT_ADVICE}`);
+    warn(problem);
     return NOTHING;
   }
   const files = changedFiles(git, ["--no-renames"], [before, sha], []);
@@ -71,15 +75,22 @@ const runGit: Git = (args) => {
 };
 
 if (import.meta.main) {
-  const { BEFORE = "", GITHUB_SHA, GITHUB_OUTPUT } = process.env;
+  const { BEFORE = "", GITHUB_SHA, GITHUB_OUTPUT, GITHUB_RUN_ATTEMPT } = process.env;
   if (!GITHUB_SHA || !GITHUB_OUTPUT) throw new Error("GITHUB_SHA and GITHUB_OUTPUT are required");
-  const changes = detectChanges({
-    before: BEFORE,
-    sha: GITHUB_SHA,
-    changelog: readFileSync("CHANGELOG.md", "utf8"),
-    git: runGit,
-    warn: (message) => console.log(`::warning::${message}`),
-  });
+  let changes: Changes;
+  try {
+    changes = detectChanges({
+      before: BEFORE,
+      sha: GITHUB_SHA,
+      changelog: readFileSync("CHANGELOG.md", "utf8"),
+      git: runGit,
+      rerun: Number(GITHUB_RUN_ATTEMPT) > 1,
+      warn: (message) => console.log(`::warning::${message}`),
+    });
+  } catch (error) {
+    console.log(`::error::${error instanceof Error ? error.message : "unknown"}`);
+    process.exit(1);
+  }
   const output = `content=${changes.content}\nrelease=${changes.release}\nnewsletters=${changes.newsletters.join(" ")}\n`;
   console.log(output);
   appendFileSync(GITHUB_OUTPUT, output);
