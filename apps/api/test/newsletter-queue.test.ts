@@ -291,7 +291,7 @@ describe("handleQueueBatch", () => {
     }
   });
 
-  it("blacklists email, unsubscribes subscriber, and acks after max retries exceeded", async () => {
+  it("leaves a message that keeps failing to the dead letter queue and keeps the subscriber", async () => {
     const originalSend = Reflect.get(env.SEND_EMAIL, "send");
     env.SEND_EMAIL.send = () => Promise.reject(new Error("Permanent SMTP failure"));
 
@@ -302,11 +302,11 @@ describe("handleQueueBatch", () => {
           timestamp: new Date(),
           attempts: 5,
           body: {
-            issueSlug: "blacklist-post",
-            subject: "Blacklist Test",
+            issueSlug: "failing-post",
+            subject: "Failing Test",
             htmlBody: "<p>Excerpt</p>",
             subscriberId: "queue-sub-1",
-            subscriberEmail: "blacklist@example.com",
+            subscriberEmail: "failing@example.com",
           },
         },
       ]);
@@ -315,19 +315,18 @@ describe("handleQueueBatch", () => {
       await worker.queue(batch, env);
       const result = await getQueueResult(batch, ctx);
 
-      expect(result.explicitAcks).toStrictEqual(["msg-max-retry"]);
-      expect(result.retryMessages).toStrictEqual([]);
+      expect(result.explicitAcks).toStrictEqual([]);
+      expect(result.retryMessages).toStrictEqual([{ msgId: "msg-max-retry" }]);
 
-      const blacklisted = await env.DB.prepare("SELECT email, reason FROM blacklist WHERE email = ?")
-        .bind("blacklist@example.com")
-        .first<{ email: string; reason: string }>();
-      expect(blacklisted).not.toBeNull();
-      expect(blacklisted?.reason).toBe("permanent_delivery_failure");
+      const blacklisted = await env.DB.prepare("SELECT 1 FROM blacklist WHERE email = ?")
+        .bind("failing@example.com")
+        .first();
+      expect(blacklisted).toBeNull();
 
       const sub = await env.DB.prepare("SELECT status FROM subscribers WHERE id = ?")
         .bind("queue-sub-1")
         .first<{ status: string }>();
-      expect(sub?.status).toBe("unsubscribed");
+      expect(sub?.status).toBe("active");
     } finally {
       env.SEND_EMAIL.send = originalSend;
     }

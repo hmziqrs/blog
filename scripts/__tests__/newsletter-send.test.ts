@@ -58,6 +58,20 @@ describe("parseNewsletterIssue", () => {
     });
   });
 
+  test.each([
+    [`"What's new"`, "What's new"],
+    [String.raw`"The \"fast\" build"`, 'The "fast" build'],
+    ["'It''s out: \"v2\"'", 'It\'s out: "v2"'],
+    ["Plain words # note", "Plain words"],
+  ])("reads the title %s in full", (written, title) => {
+    withTempIssue("quotes.md", `---\nsubtitle: "Wrong"\ntitle: ${written}\ndate: 2026-05-02\n---\n\nBody.`, (dir) => {
+      const issue = parsed("quotes", dir);
+      expect(issue.title).toBe(title);
+      expect(issue.subject).toBe(title);
+      expect(issue.date.toISOString()).toBe("2026-05-02T00:00:00.000Z");
+    });
+  });
+
   test("returns null for missing file", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "blog-nl-test-"));
     try {

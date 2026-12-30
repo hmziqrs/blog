@@ -4,8 +4,6 @@ import type { NewsletterMessage } from "./queue";
 import { sendMail } from "#src/lib/mailer";
 import { deriveUnsubscribeToken } from "#src/lib/tokens";
 
-const MAX_RETRIES = 5;
-
 function generateHTML(message: NewsletterMessage, unsubscribeToken: string, siteUrl: string): string {
   return renderNewsletterEmail({
     subject: message.subject,
@@ -69,23 +67,7 @@ export async function handleQueueBatch(batch: MessageBatch<NewsletterMessage>, e
       console.error(
         `Queue delivery failed for subscriber ${msg.body.subscriberId} issue ${msg.body.issueSlug} (attempt ${msg.attempts}): ${errorMsg}`,
       );
-
-      if (msg.attempts >= MAX_RETRIES) {
-        console.error(
-          `Max retries exceeded for subscriber ${msg.body.subscriberId} issue ${msg.body.issueSlug}; blacklisting`,
-        );
-        await env.DB.prepare("INSERT OR IGNORE INTO blacklist (email, reason) VALUES (?, ?)")
-          .bind(msg.body.subscriberEmail, "permanent_delivery_failure")
-          .run();
-        await env.DB.prepare(
-          "UPDATE subscribers SET status = 'unsubscribed', unsubscribed_at = datetime('now') WHERE id = ?",
-        )
-          .bind(msg.body.subscriberId)
-          .run();
-        msg.ack();
-      } else {
-        msg.retry();
-      }
+      msg.retry();
     }
   }
 }

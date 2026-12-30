@@ -9,18 +9,28 @@ interface ParsedNewsletter {
   htmlBody: string;
 }
 
+function parseScalar(raw: string): string {
+  const doubleQuoted = raw.match(/^"(?:\\.|[^"\\])*"/)?.[0];
+  if (doubleQuoted) return (JSON.parse(doubleQuoted) as string).trim();
+  const singleQuoted = raw.match(/^'((?:''|[^'])*)'/)?.[1];
+  if (singleQuoted !== undefined) return singleQuoted.replaceAll("''", "'").trim();
+  return raw.replace(/\s+#.*$/, "").trim();
+}
+
+function parseField(text: string, name: string): string | undefined {
+  const raw = text.match(new RegExp(`^${name}:[ \\t]+(.*)$`, "m"))?.[1];
+  const value = raw === undefined ? "" : parseScalar(raw);
+  return value === "" ? undefined : value;
+}
+
 function parseFrontmatter(text: string): Omit<ParsedNewsletter, "htmlBody"> {
-  const titleMatch = text.match(/title:\s*["'](.+?)["']/);
-  const subjectMatch = text.match(/subject:\s*["'](.+?)["']/);
-  const dateMatch = text.match(/date:\s*["']?(.+?)["']?(?:\n|$)/);
-  const postsMatch = text.match(/posts:\s*\n((?:\s+-\s+.+\n?)+)/);
-  const title = titleMatch?.[1] ?? "Newsletter";
-  const posts = postsMatch?.[1] ? [...postsMatch[1].matchAll(/-\s+"?([^"\n]+)"?/g)].map((m) => m[1]?.trim() ?? "") : [];
+  const postLines = text.match(/^posts:[ \t]*\n((?:[ \t]*-[ \t]+.+(?:\n|$))+)/m)?.[1] ?? "";
+  const title = parseField(text, "title") ?? "Newsletter";
   return {
     title,
-    subject: subjectMatch?.[1] ?? title,
-    date: dateMatch?.[1]?.trim(),
-    posts,
+    subject: parseField(text, "subject") ?? title,
+    date: parseField(text, "date"),
+    posts: [...postLines.matchAll(/^[ \t]*-[ \t]+(.+)$/gm)].map((line) => parseScalar(line[1] ?? "")),
   };
 }
 
