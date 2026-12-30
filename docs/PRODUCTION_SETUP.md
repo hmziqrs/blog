@@ -101,12 +101,15 @@ After the checks pass on a push to `master`, CI deploys staging, then:
 
 - the production site, if `content/` changed
 - the production site and API, if `CHANGELOG.md` has a new newest version (notes under `[Unreleased]` do not count)
+- new newsletter issues, by email, after the production site is live
+
+CI compares each push with the last run on `master` that passed, so changes from a failed run deploy with the next one that passes.
 
 To deploy by hand through CI, run `bun run ci:staging`, `bun run ci:web-prod` or `bun run ci:api-prod` (needs `gh`).
 
 ## Newsletter
 
-Signups are stored in D1. To send an issue, add `content/newsletters/<slug>.md` with a quoted `title` and a `date` (optionally a quoted `subject`, a `description`, and `posts`, a list of post slugs to link) and push it to `master`. **The Send Newsletter workflow emails every subscriber.** Editing a sent issue does not send it again.
+Signups are stored in D1. To send an issue, add `content/newsletters/<slug>.md` with a `title` and a `date` (optionally a `subject`, a `description`, and `posts`, a list of post slugs to link) and push it to `master`. The file name is lowercase words joined by hyphens. **CI deploys the site, then emails every subscriber.** Editing a sent issue does not send it again.
 
 `bun run newsletter:send <slug>` sends the same email from your machine, using `SITE_URL` and `NEWSLETTER_SEND_SECRET`. `--force` queues a sent issue again, and subscribers who already received it are skipped.
 

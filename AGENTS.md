@@ -4,8 +4,8 @@ Bun workspace: `apps/web` (Astro 7, static), `apps/api` (Hono Worker for `/api/n
 
 ## Danger
 
-- Never add a file under `content/newsletters/` unless every subscriber should get it: `send-newsletter.yml` emails each new file pushed to `master`. `bun run newsletter:send` also sends real email.
-- A push to `master` that changes `content/` deploys the production site. A new newest version heading in `CHANGELOG.md` deploys the production site and API. Put notes under `[Unreleased]`.
+- Never add a file under `content/newsletters/` unless every subscriber should get it: CI emails each new file pushed to `master` after the production site deploys. `bun run newsletter:send` also sends real email.
+- A push to `master` deploys the production site if `content/` changed since the last CI run on `master` that passed. A new newest version heading in `CHANGELOG.md` deploys the production site and API. Put notes under `[Unreleased]`.
 - Every root `db:*` script except `db:migrate:local` and every `deploy:*` script reaches live Cloudflare resources. The `ci:*` scripts start deploys.
 
 ## Commands

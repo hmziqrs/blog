@@ -4,17 +4,20 @@ import { detectChanges, newestVersion, type Git } from "../ci-changes.ts";
 const RELEASED = "## [Unreleased]\n\n## [0.0.2] - 2026-02-02\n\n## [0.0.1] - 2026-01-01\n";
 const PREVIOUS = "## [Unreleased]\n\n## [0.0.1] - 2026-01-01\n";
 
-type Repo = { files?: string[]; previous?: string; missing?: boolean; fetchable?: boolean };
+type Repo = { files?: string[]; added?: string[]; previous?: string; missing?: boolean; fetchable?: boolean };
 
-function fakeGit({ files = [], previous = PREVIOUS, missing = false, fetchable = false }: Repo): Git {
+function fakeGit({ files = [], added = [], previous = PREVIOUS, missing = false, fetchable = false }: Repo): Git {
   let present = !missing;
-  return ([command]) => {
+  return ([command, ...args]) => {
     if (command === "cat-file") return { ok: present, stdout: "" };
     if (command === "fetch") {
       present = present || fetchable;
       return { ok: fetchable, stdout: "" };
     }
-    if (command === "diff") return { ok: true, stdout: files.map((file) => `${file}\0`).join("") };
+    if (command === "diff") {
+      const listed = args.includes("--diff-filter=A") ? added : files;
+      return { ok: true, stdout: listed.map((file) => `${file}\0`).join("") };
+    }
     return { ok: true, stdout: previous };
   };
 }
@@ -42,7 +45,12 @@ describe("newestVersion", () => {
 
 describe("detectChanges", () => {
   test("releases on a new newest version", () => {
-    expect(detect({ files: ["CHANGELOG.md"] })).toEqual({ content: false, release: true, warnings: 0 });
+    expect(detect({ files: ["CHANGELOG.md"] })).toEqual({
+      content: false,
+      release: true,
+      newsletters: [],
+      warnings: 0,
+    });
   });
 
   test("does not release on edits that keep the newest version", () => {
@@ -58,16 +66,27 @@ describe("detectChanges", () => {
     expect(detect({ files: ["content-staging/posts/a.md", "docs/content/a.md"] }).content).toBe(false);
   });
 
+  test("lists the slugs of added newsletter issues", () => {
+    const added = ["content/newsletters/hello.md", "content/newsletters/may-2026.md"];
+    expect(detect({ files: added, added }).newsletters).toEqual(["hello", "may-2026"]);
+    expect(detect({ files: added }).newsletters).toEqual([]);
+  });
+
+  test("rejects an issue file whose name the API would refuse", () => {
+    const added = ["content/newsletters/May Issue.md"];
+    expect(() => detect({ files: added, added })).toThrow("May Issue.md needs a lowercase name");
+  });
+
   test("triggers nothing and warns when there is no previous commit", () => {
     for (const before of ["", "0".repeat(40)]) {
       const result = detect({ files: ["content/a.md", "CHANGELOG.md"] }, RELEASED, before);
-      expect(result).toEqual({ content: false, release: false, warnings: 1 });
+      expect(result).toEqual({ content: false, release: false, newsletters: [], warnings: 1 });
     }
   });
 
   test("triggers nothing and warns when the previous commit cannot be fetched", () => {
     const result = detect({ files: ["content/a.md"], missing: true });
-    expect(result).toEqual({ content: false, release: false, warnings: 1 });
+    expect(result).toEqual({ content: false, release: false, newsletters: [], warnings: 1 });
   });
 
   test("diffs normally once a force-pushed-away commit is fetched", () => {

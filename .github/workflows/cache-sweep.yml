@@ -18,8 +18,7 @@ on:
         type: string
         default: "3"
 
-permissions:
-  actions: write
+permissions: {}
 
 concurrency:
   group: cache-sweep
@@ -29,6 +28,8 @@ jobs:
   sweep:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      actions: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -38,13 +39,14 @@ jobs:
     steps:
       - shell: bash
         run: |
+          set -euo pipefail
           for value in "$DAYS" "$KEEP_BUN" "$KEEP_ASTRO"; do
             if [[ ! "$value" =~ ^[0-9]+$ ]]; then
               echo "Invalid numeric input: $value" >&2
               exit 1
             fi
           done
-          gh cache list --limit 1000 --json id,key,lastAccessedAt,sizeInBytes |
+          selected=$(gh cache list --limit 1000 --json id,key,lastAccessedAt,sizeInBytes |
             jq -r \
               --argjson days "$DAYS" \
               --argjson keep_bun "$KEEP_BUN" \
@@ -58,8 +60,17 @@ jobs:
               | unique_by(.id)
               | .[]
               | [.id, .key, .sizeInBytes]
-              | @tsv' |
-            while IFS=$'\t' read -r id key size; do
-              echo "Deleting $key ($size bytes)"
-              gh cache delete "$id" || true
-            done
+              | @tsv')
+          failed=0
+          while IFS=$'\t' read -r id key size; do
+            [[ -n "$id" ]] || continue
+            echo "Deleting $key ($size bytes)"
+            if error=$(gh cache delete "$id" 2>&1); then continue; fi
+            if [[ "$error" == *"HTTP 404"* || "$error" == *"Could not find a cache"* ]]; then
+              echo "Already gone: $key"
+            else
+              echo "::error::Could not delete $key: $error"
+              failed=1
+            fi
+          done <<< "$selected"
+          exit "$failed"
