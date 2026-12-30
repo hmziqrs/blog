@@ -16,7 +16,7 @@ const pageLinks = () => [
   ...getOptionalPages().map(({ page, config }) =>
     link(config.title, routes[page], config.description ?? "Contact details"),
   ),
-  link("Newsletter", routes.newsletter, "Subscribe for updates when new posts are published."),
+  link("Newsletter", routes.newsletter, "Subscribe to an occasional email, written and sent by hand."),
   link("Tags", routes.tags, "Browse posts by tag."),
   link("Categories", routes.categories, "Browse posts by category."),
   link("Changelog", routes.changelog, "Site version history."),

@@ -80,6 +80,6 @@ describe("changelogLede", () => {
 
 describe("newsletterLede", () => {
   test("is the newsletter page sentence", () => {
-    expect(newsletterLede).toBe("New posts in your inbox when they go up. No spam, unsubscribe anytime.");
+    expect(newsletterLede).toBe("An email now and then, written and sent by hand. No spam, unsubscribe anytime.");
   });
 });

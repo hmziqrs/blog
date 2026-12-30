@@ -2,7 +2,7 @@
 title: "Vibe Coding My Blog in Astro, Deployed on Cloudflare"
 description: "Third attempt at a blog. Finally got this one built."
 date: 2026-05-10
-updated: 2026-05-18
+updated: 2026-12-30
 category: "Engineering"
 tags: ["astro", "cloudflare", "vibe-coding", "blog", "web-dev"]
 cover: "./media/vibe-coding-astro-cloudflare.jpg"
@@ -24,7 +24,7 @@ I wanted this to be absolutely minimal. React wasn't an option because of its hu
 
 No admin panel. Managing one is useless work and mentally taxing for a simple blog at initial stage. Local markdown files, managed by Git. Edit and preview in my IDE. Any change auto publishes via GitHub Actions.
 
-Newsletter backend runs on a Hono worker. D1 stores subscribers. KV handles rate limiting. Queues send in batches of 100. Dead letter queue catches permanent failures and auto-blacklists. Unsubscribe is a soft-delete. Row stays, status changes. No email enumeration. Turnstile CAPTCHA with a honeypot field. Set up so I never have to babysit it.
+Newsletter backend runs on a Hono worker. D1 stores subscribers. KV handles rate limiting. Queues send in batches of 100. Messages that keep failing land in a dead letter queue. A failed send never blacklists or unsubscribes anyone. Unsubscribe is a soft-delete. Row stays, status changes. No email enumeration. Turnstile CAPTCHA with a honeypot field. Set up so I never have to babysit it.
 
 ## Deployment
 

@@ -17,4 +17,4 @@ export const changelogLede = (siteName: string, releases: number, changes: numbe
     ? `Every release of ${siteName}, newest first: ${countLabel(releases, "release")} and ${countLabel(changes, "change")} so far.`
     : `Release history for ${siteName}.`;
 
-export const newsletterLede = "New posts in your inbox when they go up. No spam, unsubscribe anytime.";
+export const newsletterLede = "An email now and then, written and sent by hand. No spam, unsubscribe anytime.";

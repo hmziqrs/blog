@@ -14,7 +14,7 @@ const issues = sortByDateDesc(await getCollection("newsletters"));
 <BaseLayout head={{ title: pageTitle("Newsletter"), description: "Subscribe to the Hmziq blog newsletter", noindex: true }}>
   <SitePage title="Newsletter">
     <div class="flex flex-col gap-16 md:gap-24">
-      <NewsletterSignup uid="newsletter-page" title="Subscribe" prefill>One email per new post, plus the odd update. That's it.</NewsletterSignup>
+      <NewsletterSignup uid="newsletter-page" title="Subscribe" prefill>An email now and then, written and sent by hand. Not every post gets one.</NewsletterSignup>
 
       {
         issues.length > 0 && (

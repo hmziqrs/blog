@@ -100,7 +100,7 @@ export const siteConfig = defineSiteConfig({
         },
         {
           title: "Email newsletters",
-          body: "The site offers an optional newsletter that sends notifications when new blog posts are published. Subscriptions require a single opt-in with CAPTCHA verification. You can unsubscribe at any time using the link provided in each email. Newsletter emails are sent via Cloudflare Email Sending. Your email address is stored securely and is never shared with third parties.",
+          body: "The site offers an optional newsletter. Issues are written and sent by hand from time to time, so not every new post gets an email. Subscriptions require a single opt-in with CAPTCHA verification. You can unsubscribe at any time using the link provided in each email. Newsletter emails are sent via Cloudflare Email Sending. Your email address is stored securely and is never shared with third parties.",
         },
         {
           title: "Third-party processing",
