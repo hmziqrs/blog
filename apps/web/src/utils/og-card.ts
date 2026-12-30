@@ -2,9 +2,10 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { renderAsync, Resvg } from "@resvg/resvg-js";
+import sharp from "sharp";
 import { color, readTheme, svgPaint } from "@hmziqrs/brand-core/color";
 import { hmziqSites } from "@hmziqrs/brand-core/presets/hmziq";
-import type { Ctx } from "@hmziqrs/brand-core/social/parts";
+import type { Ctx, RenderedLike } from "@hmziqrs/brand-core/social/parts";
 import { settings, sizes } from "@hmziqrs/brand-core/social/settings";
 import { signedCardAsync, signedSite, type SignedCard } from "@hmziqrs/brand-core/social/signed";
 import paletteCss from "@hmziqrs/brand-core/palette.css?raw";
@@ -16,12 +17,20 @@ import { mediaDir } from "./media-dir";
 const require = createRequire(import.meta.url);
 const fontsDir = path.dirname(require.resolve("@hmziqrs/brand-core/assets/fonts/onest-latin-400-normal.ttf"));
 
+function encodePng(card: RenderedLike, width: number, height: number): Promise<Buffer> {
+  const image = card.pixels
+    ? sharp(card.pixels, { raw: { width: card.width ?? width, height: card.height ?? height, channels: 4 } })
+    : sharp(card.asPng());
+  return image.removeAlpha().png({ compressionLevel: 9, effort: 10 }).toBuffer();
+}
+
 const ctx: Ctx = {
   Resvg,
   renderAsync,
   fontFiles: settings.fonts.map((file) => path.join(fontsDir, file)),
   color,
   svgPaint,
+  encodePng,
 };
 const page = readTheme(`${paletteCss}\n${systemCss}`).dark;
 
