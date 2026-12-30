@@ -7,6 +7,7 @@ All notable changes to this blog are documented in this file. It follows [Keep a
 ### Added
 
 - The 404 page lists the latest posts.
+- The newsletter Worker reads the dead letter queue and records each delivery it gave up on as `failed`. `newsletter:admin` counts them.
 - 301 redirects from `/sitemap.xml` to `/sitemap-index.xml` and from `/feed.xml` to `/rss.xml`.
 - `Link` preload headers for the site stylesheet and the Latin font.
 - Post pages link their Markdown copy, which now includes the title, description, dates and a link to all posts.
@@ -29,6 +30,7 @@ All notable changes to this blog are documented in this file. It follows [Keep a
 - Post covers are served from the site as WebP, about half the size of the JPEGs in R2, and `cover.src` in the API is a path on the site.
 - Share images are about half the size.
 - New newsletter issues are emailed after the production site has deployed.
+- The newsletter page, privacy page, share card, `llms.txt` and app say that emails are written and sent by hand, not one per post.
 
 ### Removed
 
@@ -44,6 +46,10 @@ All notable changes to this blog are documented in this file. It follows [Keep a
 - An email that keeps failing goes to the dead letter queue and never unsubscribes the reader.
 - Content and releases from a push whose CI failed deploy with the next push that passes.
 - `media:upload` keeps the record of a removed file it could not delete from R2 and tries again on the next run.
+- Images from the media folders load in newsletter emails.
+- CI fails when it cannot find the commit to compare with, instead of skipping the newsletter send.
+- A failed staging deploy no longer leaves the staging queue without a consumer.
+- Signup works against the local API.
 
 ## [0.0.8] - 2026-12-12
 

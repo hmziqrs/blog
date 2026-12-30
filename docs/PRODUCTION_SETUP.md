@@ -88,7 +88,7 @@ Create the `stage` and `prod` environments under **Settings → Environments**.
 | `R2_ACCESS_KEY_ID`          | Secret   | stage, prod | R2 token for that environment's bucket            |
 | `R2_SECRET_ACCESS_KEY`      | Secret   | stage, prod | R2 token for that environment's bucket            |
 | `R2_BUCKET_NAME`            | Variable | stage, prod | `blog-media-staging` or `blog-media`              |
-| `R2_PUBLIC_URL`             | Variable | stage, prod | That bucket's public URL                          |
+| `R2_PUBLIC_URL`             | Variable | stage, prod | That bucket's public URL, also for issue images   |
 | `D1_DATABASE_ID`            | Variable | stage, prod | That environment's D1 ID                          |
 | `PUBLIC_TURNSTILE_SITE_KEY` | Variable | stage, prod | Test key on stage, widget key on prod             |
 | `SITE_URL`                  | Variable | prod        | `https://blog.hmziq.rs`, used to send newsletters |
@@ -103,7 +103,7 @@ After the checks pass on a push to `master`, CI deploys staging, then:
 - the production site and API, if `CHANGELOG.md` has a new newest version (notes under `[Unreleased]` do not count)
 - new newsletter issues, by email, after the production site is live
 
-CI compares each push with the last run on `master` that passed, so changes from a failed run deploy with the next one that passes.
+CI compares each push with the last run on `master` that passed, so changes from a failed run deploy with the next one that passes. If it cannot find that commit, the `detect` job fails and nothing is deployed to production or emailed. Deploy and send by hand, then re-run the failed jobs so that this commit becomes the new base.
 
 To deploy by hand through CI, run `bun run ci:staging`, `bun run ci:web-prod` or `bun run ci:api-prod` (needs `gh`).
 
@@ -111,8 +111,10 @@ To deploy by hand through CI, run `bun run ci:staging`, `bun run ci:web-prod` or
 
 Signups are stored in D1. To send an issue, add `content/newsletters/<slug>.md` with a `title` and a `date` (optionally a `subject`, a `description`, and `posts`, a list of post slugs to link) and push it to `master`. The file name is lowercase words joined by hyphens. **CI deploys the site, then emails every subscriber.** Editing a sent issue does not send it again.
 
-`bun run newsletter:send <slug>` sends the same email from your machine, using `SITE_URL` and `NEWSLETTER_SEND_SECRET`. `--force` queues a sent issue again, and subscribers who already received it are skipped.
+Images for an issue go in `content/newsletters/media/`. The send links them at `R2_PUBLIC_URL` and fails if one is missing or not uploaded.
 
-The API queues one message per subscriber. The queue consumer (`apps/api/src/modules/newsletter/queue-consumer.ts`) sends them, and messages that keep failing go to `newsletter-dlq`.
+`bun run newsletter:send <slug>` sends the same email from your machine, using `SITE_URL`, `NEWSLETTER_SEND_SECRET` and, for an issue with images, `R2_PUBLIC_URL`. `--force` queues a sent issue again, and subscribers who already received it are skipped.
 
-`bun run newsletter:admin` shows subscriber counts and recent sends; add `subscribers`, `sends` or `status` for more.
+The API queues one message per subscriber. The queue consumer (`apps/api/src/modules/newsletter/queue-consumer.ts`) sends them, and messages that keep failing go to `newsletter-dlq`. The same Worker reads that queue, logs each message and records the delivery as `failed`. `--force` tries those subscribers again.
+
+`bun run newsletter:admin` shows subscriber counts, recent sends and failed deliveries; add `subscribers`, `sends` or `status` for more.
