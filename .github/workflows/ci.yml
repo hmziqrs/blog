@@ -247,7 +247,7 @@ jobs:
 
   send-newsletter:
     needs: [detect, deploy-web-prod]
-    if: needs.detect.outputs.newsletters != ''
+    if: github.ref == 'refs/heads/master' && needs.detect.outputs.newsletters != ''
     runs-on: ubuntu-latest
     environment: prod
     timeout-minutes: 15

@@ -27,6 +27,7 @@ All notable changes to this blog are documented in this file. It follows [Keep a
 - CI runs its checks in parallel.
 - `effectiveDate` in `/api/privacy.json` and `/api/terms.json` is an ISO date.
 - Post covers are served from the site as WebP, about half the size of the JPEGs in R2, and `cover.src` in the API is a path on the site.
+- Share images are about half the size.
 - New newsletter issues are emailed after the production site has deployed.
 
 ### Removed
@@ -38,7 +39,8 @@ All notable changes to this blog are documented in this file. It follows [Keep a
 - Atom entries of revised posts carry the revision date.
 - Deployed builds include newsletter issues, so their pages, the archive and the sitemap entries are no longer missing.
 - Post share images show the post's cover.
-- Newsletter titles and subjects can contain quotes and apostrophes.
+- Newsletter titles, subjects and post lists are read as YAML, so quotes and apostrophes no longer cut them short.
+- A reader no longer gets an issue twice when recording its delivery fails.
 - An email that keeps failing goes to the dead letter queue and never unsubscribes the reader.
 - Content and releases from a push whose CI failed deploy with the next push that passes.
 - `media:upload` keeps the record of a removed file it could not delete from R2 and tries again on the next run.
