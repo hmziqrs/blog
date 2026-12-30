@@ -23,7 +23,7 @@
     "deploy:staging": "cf deploy ./dist --mode staging",
     "deploy:prod": "cf deploy ./dist --mode production",
     "preview": "astro preview",
-    "typecheck": "astro sync && bun check --no-script --runExternalCode --no-follow-imports $(git ls-files --cached --others --exclude-standard '*.ts' '*.astro')",
+    "typecheck": "astro sync && bun check --no-script --runExternalCode",
     "test": "bun test",
     "test:coverage": "bun test --coverage",
     "astro": "astro"
