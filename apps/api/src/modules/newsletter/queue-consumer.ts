@@ -16,13 +16,32 @@ function generateHTML(message: NewsletterMessage, unsubscribeToken: string, site
 async function recordDelivery({ issueSlug, subscriberId }: NewsletterMessage, env: Bindings): Promise<void> {
   try {
     await env.DB.prepare(
-      "INSERT OR IGNORE INTO newsletter_deliveries (issue_slug, subscriber_id, status, sent_at) VALUES (?, ?, 'sent', datetime('now'))",
+      "INSERT INTO newsletter_deliveries (issue_slug, subscriber_id, status, sent_at) VALUES (?, ?, 'sent', datetime('now')) ON CONFLICT (issue_slug, subscriber_id) DO UPDATE SET status = 'sent', sent_at = excluded.sent_at",
     )
       .bind(issueSlug, subscriberId)
       .run();
   } catch (error) {
     const errorMsg = error instanceof Error ? error.message : "unknown";
     console.error(`Could not record the delivery of issue ${issueSlug} to subscriber ${subscriberId}: ${errorMsg}`);
+  }
+}
+
+export async function handleDeadLetterBatch(batch: MessageBatch<NewsletterMessage>, env: Bindings): Promise<void> {
+  for (const msg of batch.messages) {
+    const { issueSlug, subscriberId } = msg.body;
+    console.error(`Gave up sending issue ${issueSlug} to subscriber ${subscriberId}`);
+    try {
+      await env.DB.prepare(
+        "INSERT INTO newsletter_deliveries (issue_slug, subscriber_id, status) VALUES (?, ?, 'failed') ON CONFLICT (issue_slug, subscriber_id) DO NOTHING",
+      )
+        .bind(issueSlug, subscriberId)
+        .run();
+      msg.ack();
+    } catch (error) {
+      const errorMsg = error instanceof Error ? error.message : "unknown";
+      console.error(`Could not record the failed delivery of issue ${issueSlug} to ${subscriberId}: ${errorMsg}`);
+      msg.retry();
+    }
   }
 }
 

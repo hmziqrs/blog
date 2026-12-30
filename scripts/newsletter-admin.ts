@@ -20,6 +20,17 @@ async function stats() {
   } else {
     for (const s of recentSends) console.log(`  ${s.sent_at}  ${s.issue_slug}`);
   }
+
+  await failures();
+}
+
+async function failures() {
+  const rows = await queryD1<{ issue_slug: string; count: number }>(
+    "SELECT issue_slug, COUNT(*) as count FROM newsletter_deliveries WHERE status = 'failed' GROUP BY issue_slug ORDER BY MAX(id) DESC LIMIT 5",
+  );
+  console.log("\nFailed deliveries:");
+  if (rows.length === 0) console.log("  (none)");
+  for (const r of rows) console.log(`  ${r.issue_slug}  ${r.count}`);
 }
 
 async function subscribers() {

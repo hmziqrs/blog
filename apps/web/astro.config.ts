@@ -48,10 +48,5 @@ export default defineConfig({
     build: {
       assetsInlineLimit: (filePath) => (/\.woff2?$/.test(filePath) ? false : undefined),
     },
-    server: {
-      proxy: {
-        "/api/newsletter": "http://localhost:8788",
-      },
-    },
   },
 });

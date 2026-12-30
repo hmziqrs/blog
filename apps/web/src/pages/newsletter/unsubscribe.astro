@@ -7,8 +7,8 @@ import StatusPanel from "#brand/blocks/site/status-panel.astro";
 import { focusRing } from "@hmziqrs/brand-core/recipes";
 import { pageTitle, routes } from "#src/config/site";
 import BaseLayout from "#src/layouts/BaseLayout.astro";
+import { apiBase } from "#src/site";
 
-const apiBase = import.meta.env.PUBLIC_API_BASE ?? "";
 const description = "Stop receiving newsletter emails. You can resubscribe anytime.";
 const panel = "gap-0 py-0 sm:px-8";
 ---

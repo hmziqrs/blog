@@ -332,6 +332,111 @@ describe("handleQueueBatch", () => {
     }
   });
 
+  const deadLetter = (id: string, issueSlug: string, queue = "newsletter-dlq") =>
+    createMessageBatch(queue, [
+      {
+        id,
+        timestamp: new Date(),
+        attempts: 1,
+        body: {
+          issueSlug,
+          subject: "Dead Letter",
+          htmlBody: "<p>Excerpt</p>",
+          subscriberId: "queue-sub-1",
+          subscriberEmail: "queue-1@example.com",
+        },
+      },
+    ]);
+
+  const deliveryStatus = async (issueSlug: string) => {
+    const row = await env.DB.prepare(
+      "SELECT status FROM newsletter_deliveries WHERE issue_slug = ? AND subscriber_id = 'queue-sub-1'",
+    )
+      .bind(issueSlug)
+      .first<{ status: string }>();
+    return row?.status;
+  };
+
+  it.each(["newsletter-dlq", "newsletter-dlq-staging"])(
+    "records a message from %s as failed without sending it",
+    async (queue) => {
+      let sendCalled = false;
+      const originalSend = Reflect.get(env.SEND_EMAIL, "send");
+      env.SEND_EMAIL.send = () => {
+        sendCalled = true;
+        return Promise.resolve({ messageId: "should-not-send" });
+      };
+
+      try {
+        const batch = deadLetter("msg-dead", "dead-post", queue);
+        const ctx = createExecutionContext();
+        await worker.queue(batch, env);
+        const result = await getQueueResult(batch, ctx);
+
+        expect(result.explicitAcks).toStrictEqual(["msg-dead"]);
+        expect(await deliveryStatus("dead-post")).toBe("failed");
+        expect(sendCalled).toBe(false);
+      } finally {
+        env.SEND_EMAIL.send = originalSend;
+      }
+    },
+  );
+
+  it("never downgrades a sent delivery to failed", async () => {
+    await env.DB.prepare(
+      "INSERT INTO newsletter_deliveries (issue_slug, subscriber_id, status, sent_at) VALUES ('kept-post', 'queue-sub-1', 'sent', datetime('now'))",
+    ).run();
+
+    const batch = deadLetter("msg-late", "kept-post");
+    const ctx = createExecutionContext();
+    await worker.queue(batch, env);
+
+    expect((await getQueueResult(batch, ctx)).explicitAcks).toStrictEqual(["msg-late"]);
+    expect(await deliveryStatus("kept-post")).toBe("sent");
+  });
+
+  it("retries a dead letter it cannot record", async () => {
+    await env.DB.prepare(
+      "CREATE TRIGGER refuse_failures BEFORE INSERT ON newsletter_deliveries BEGIN SELECT RAISE(ABORT, 'refused'); END",
+    ).run();
+
+    try {
+      const batch = deadLetter("msg-kept", "unrecorded-failure");
+      const ctx = createExecutionContext();
+      await worker.queue(batch, env);
+      const result = await getQueueResult(batch, ctx);
+
+      expect(result.explicitAcks).toStrictEqual([]);
+      expect(result.retryMessages).toStrictEqual([{ msgId: "msg-kept" }]);
+    } finally {
+      await env.DB.prepare("DROP TRIGGER refuse_failures").run();
+    }
+  });
+
+  it("marks a failed delivery as sent when a resend gets through", async () => {
+    await worker.queue(deadLetter("msg-first", "resent-post"), env);
+
+    const batch = createMessageBatch("newsletter-send", [
+      {
+        id: "msg-resend",
+        timestamp: new Date(),
+        attempts: 1,
+        body: {
+          issueSlug: "resent-post",
+          subject: "Resent",
+          htmlBody: "<p>Excerpt</p>",
+          subscriberId: "queue-sub-1",
+          subscriberEmail: "queue-1@example.com",
+        },
+      },
+    ]);
+    const ctx = createExecutionContext();
+    await worker.queue(batch, env);
+    await getQueueResult(batch, ctx);
+
+    expect(await deliveryStatus("resent-post")).toBe("sent");
+  });
+
   it("does not send an email again when its delivery cannot be recorded", async () => {
     const batch = createMessageBatch("newsletter-send", [
       {

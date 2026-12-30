@@ -44,7 +44,8 @@ async function prepareRequest(c: SubscribeContext): Promise<PreparedRequest | Re
 
   const turnstileSecret = c.env.TURNSTILE_SECRET_KEY;
   const isTestKey = /^[123]x0000000000000000000000000000000AA$/.test(turnstileSecret ?? "");
-  if (!turnstileSecret || (isTestKey && c.env.ENVIRONMENT !== "staging")) {
+  const acceptsTestKey = c.env.ENVIRONMENT === "staging" || c.env.ENVIRONMENT === "development";
+  if (!turnstileSecret || (isTestKey && !acceptsTestKey)) {
     return c.json({ error: "Service misconfigured" }, 503);
   }
 

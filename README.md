@@ -55,7 +55,7 @@ This repository has no license. Ask before you reuse the code or the posts.
 
 ```sh
 bun run dev:web:prod                      # web app with the posts in content/
-bun run dev:api                           # newsletter API on port 8788, proxied by the web dev server
+bun run dev:api                           # newsletter API on port 8788
 bun run dev:native                        # Expo dev server
 bun run dev:newsletter-preview            # email preview at http://localhost:4322
 
@@ -64,6 +64,8 @@ bun run typecheck
 bun run test
 bun run qa                                # everything above, plus the web build, brand, i18n and doctor checks
 ```
+
+Before the first `bun run dev:api`, copy `apps/api/.dev.vars.example` to `apps/api/.dev.vars` and run `bun run db:migrate:local`. Leave `PUBLIC_API_BASE` in `.env` empty so the web dev server calls the local API.
 
 ### Layout
 
