@@ -286,6 +286,8 @@ export function rewriteCollections(contentDir: string, targetDir: string, replac
     if (!existsSync(sourceDir)) continue;
     const outDir = path.join(targetDir, collection);
     fs.mkdirSync(outDir, { recursive: true });
+    const mediaDir = path.join(sourceDir, "media");
+    if (existsSync(mediaDir)) fs.cpSync(mediaDir, path.join(outDir, "media"), { recursive: true });
     for (const file of fs.readdirSync(sourceDir).filter((name) => name.endsWith(".md"))) {
       const source = fs.readFileSync(path.join(sourceDir, file), "utf-8");
       fs.writeFileSync(path.join(outDir, file), rewriteImageRefs(source, replacements));
@@ -333,26 +335,18 @@ function resolveReplacement(rawRef: string, replacements: Map<string, string>): 
 }
 
 export function rewriteImageRefs(content: string, replacements: Map<string, string>): string {
-  const fmMatch = content.match(/^---\n([\s\S]*?)\n---/);
+  const fmMatch = content.match(/^---\n[\s\S]*?\n---/);
   if (!fmMatch) return content;
 
-  const frontmatter = fmMatch[1] ?? "";
-  const body = content.slice(fmMatch[0].length);
-
-  const newFm = frontmatter.replace(
-    /(cover:\s*["'])([^"']+)(["'])/g,
-    (full, prefix: string, ref: string, suffix: string) => {
-      const url = resolveReplacement(ref, replacements);
-      return url ? `${prefix}${url}${suffix}` : full;
-    },
-  );
+  const frontmatter = fmMatch[0];
+  const body = content.slice(frontmatter.length);
 
   const newBody = body.replace(/(!\[[^\]]*\]\()([^)]+)(\))/g, (full, prefix: string, ref: string, suffix: string) => {
     const url = resolveReplacement(ref, replacements);
     return url ? `${prefix}${url}${suffix}` : full;
   });
 
-  return `---\n${newFm}\n---${newBody}`;
+  return `${frontmatter}${newBody}`;
 }
 
 function scanDir(dir: string): string[] {

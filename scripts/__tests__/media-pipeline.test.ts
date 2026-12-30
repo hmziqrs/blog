@@ -37,7 +37,7 @@ describe("reverseR2Key", () => {
 });
 
 describe("rewriteImageRefs", () => {
-  test("rewrites nested media paths and flat paths in frontmatter and body", () => {
+  test("rewrites nested and flat media paths in the body and leaves the cover for the site build to optimize", () => {
     const replacements = new Map<string, string>([
       ["vespervale/cover.jpg", "https://r2.example.com/posts/vespervale/cover-11111111.jpg"],
       ["vespervale/kimi-day.jpg", "https://r2.example.com/posts/vespervale/kimi-day-22222222.jpg"],
@@ -57,7 +57,7 @@ describe("rewriteImageRefs", () => {
     ].join("\n");
 
     const output = rewriteImageRefs(input, replacements);
-    expect(output).toContain('cover: "https://r2.example.com/posts/vespervale/cover-11111111.jpg"');
+    expect(output).toContain('cover: "./media/vespervale/cover.jpg"');
     expect(output).toContain("![Kimi](https://r2.example.com/posts/vespervale/kimi-day-22222222.jpg)");
     expect(output).toContain("![Flat](https://r2.example.com/posts/flat-33333333.jpg)");
     expect(output).toContain("![External](https://other.example.com/vespervale/cover.jpg)");
@@ -66,13 +66,14 @@ describe("rewriteImageRefs", () => {
 });
 
 describe("rewriteCollections", () => {
-  test("carries posts and newsletter issues into the build content", () => {
+  test("carries posts, newsletter issues and their media into the build content", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "blog-rewrite-test-"));
     const source = path.join(root, "content");
     const target = path.join(root, "out");
     try {
       for (const collection of ["posts", "newsletters"]) {
-        fs.mkdirSync(path.join(source, collection), { recursive: true });
+        fs.mkdirSync(path.join(source, collection, "media", "nested"), { recursive: true });
+        fs.writeFileSync(path.join(source, collection, "media", "nested", "cover.jpg"), collection);
         fs.writeFileSync(
           path.join(source, collection, "one.md"),
           '---\ntitle: "One"\n---\n\n![Hero](./media/hero.jpg)\n',
@@ -83,6 +84,7 @@ describe("rewriteCollections", () => {
         expect(fs.readFileSync(path.join(target, collection, "one.md"), "utf8")).toContain(
           "![Hero](https://r2.example.com/hero.jpg)",
         );
+        expect(fs.readFileSync(path.join(target, collection, "media", "nested", "cover.jpg"), "utf8")).toBe(collection);
       }
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
