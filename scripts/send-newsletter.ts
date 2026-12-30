@@ -1,4 +1,6 @@
-import { parseNewsletterIssue, listNewsletterIssues, getSentSlugs } from "./newsletter-utils.ts";
+import path from "node:path";
+import { hostEmailImages } from "./newsletter-images.ts";
+import { NEWSLETTERS_DIR, parseNewsletterIssue, listNewsletterIssues, getSentSlugs } from "./newsletter-utils.ts";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/+$/, "");
 const NEWSLETTER_SEND_SECRET = process.env.NEWSLETTER_SEND_SECRET ?? "";
@@ -11,6 +13,14 @@ async function sendIssue(issueSlug: string) {
     process.exit(1);
   }
 
+  const htmlBody = await hostEmailImages({
+    html: issue.htmlBody,
+    contentDir: path.dirname(NEWSLETTERS_DIR),
+    siteUrl: SITE_URL,
+    mediaUrl: process.env.R2_PUBLIC_URL ?? "",
+    head: fetch,
+  });
+
   console.log(`Sending: "${issue.subject}" (${issue.slug})${force ? " [force]" : ""}`);
 
   const response = await fetch(`${SITE_URL}/api/newsletter/send`, {
@@ -22,7 +32,7 @@ async function sendIssue(issueSlug: string) {
     body: JSON.stringify({
       slug: issue.slug,
       subject: issue.subject,
-      htmlBody: issue.htmlBody,
+      htmlBody,
       force,
     }),
   });

@@ -264,3 +264,4 @@ jobs:
           SLUGS: ${{ needs.detect.outputs.newsletters }}
           SITE_URL: ${{ vars.SITE_URL }}
           NEWSLETTER_SEND_SECRET: ${{ secrets.NEWSLETTER_SEND_SECRET }}
+          R2_PUBLIC_URL: ${{ vars.R2_PUBLIC_URL }}

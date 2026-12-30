@@ -9,7 +9,11 @@ import { queryD1 } from "./d1.ts";
 const REPO_ROOT = path.resolve(import.meta.dir, "..");
 const MEDIA_CONTENT_DIR = (process.env.MEDIA_CONTENT_DIR ?? "content").replace(/\/+$/, "");
 const CONTENT_DIR = path.join(REPO_ROOT, MEDIA_CONTENT_DIR);
-const MEDIA_DIRS = [path.join(CONTENT_DIR, "posts", "media"), path.join(CONTENT_DIR, "newsletters", "media")];
+const mediaDirs = (contentDir: string) => [
+  path.join(contentDir, "posts", "media"),
+  path.join(contentDir, "newsletters", "media"),
+];
+const MEDIA_DIRS = mediaDirs(CONTENT_DIR);
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 const R2_ACCOUNT_ID = process.env.R2_ACCOUNT_ID ?? "";
@@ -40,8 +44,8 @@ function createR2Client(): S3Client {
   });
 }
 
-export function buildR2Key(filePath: string, hash: string): string {
-  const rel = path.relative(CONTENT_DIR, filePath).replaceAll(path.sep, "/");
+export function buildR2Key(filePath: string, hash: string, contentDir = CONTENT_DIR): string {
+  const rel = path.relative(contentDir, filePath).replaceAll(path.sep, "/");
   const ext = path.extname(rel);
   const stem = rel.slice(0, rel.length - ext.length);
   const cleanStem = stem.replace("/media/", "/");
@@ -245,7 +249,7 @@ type MediaRow = {
   height: number | null;
 };
 
-function buildReplacements(rows: MediaRow[]): Map<string, string> {
+function buildReplacements(rows: Array<Pick<MediaRow, "local_path" | "r2_url">>): Map<string, string> {
   const replacements = new Map<string, string>();
   const basenameCounts = new Map<string, number>();
   const byBasename = new Map<string, string>();
@@ -324,7 +328,18 @@ async function rewrite(outDir?: string) {
   console.log(targetDir);
 }
 
-function resolveReplacement(rawRef: string, replacements: Map<string, string>): string | undefined {
+export function localMediaReplacements(contentDir: string, publicUrl: string): Map<string, string> {
+  const baseUrl = publicUrl.replace(/\/$/, "");
+  const files = mediaDirs(contentDir).flatMap((dir) => (existsSync(dir) ? scanDir(dir) : []));
+  return buildReplacements(
+    files.map((file) => ({
+      local_path: path.join(path.basename(contentDir), path.relative(contentDir, file)),
+      r2_url: `${baseUrl}/${buildR2Key(file, hashFile(file), contentDir)}`,
+    })),
+  );
+}
+
+export function resolveReplacement(rawRef: string, replacements: Map<string, string>): string | undefined {
   const trimmed = rawRef.trim();
   if (/^(?:https?:)?\/\//i.test(trimmed) || trimmed.startsWith("/")) {
     return undefined;
