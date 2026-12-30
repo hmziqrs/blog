@@ -291,7 +291,7 @@ describe("handleQueueBatch", () => {
     }
   });
 
-  it("leaves a message that keeps failing to the dead letter queue and keeps the subscriber", async () => {
+  it("retries a message however often it failed and keeps the subscriber", async () => {
     const originalSend = Reflect.get(env.SEND_EMAIL, "send");
     env.SEND_EMAIL.send = () => Promise.reject(new Error("Permanent SMTP failure"));
 
@@ -329,6 +329,37 @@ describe("handleQueueBatch", () => {
       expect(sub?.status).toBe("active");
     } finally {
       env.SEND_EMAIL.send = originalSend;
+    }
+  });
+
+  it("does not send an email again when its delivery cannot be recorded", async () => {
+    const batch = createMessageBatch("newsletter-send", [
+      {
+        id: "msg-unrecorded",
+        timestamp: new Date(),
+        attempts: 1,
+        body: {
+          issueSlug: "unrecorded-post",
+          subject: "Unrecorded",
+          htmlBody: "<p>Excerpt</p>",
+          subscriberId: "queue-sub-1",
+          subscriberEmail: "queue-1@example.com",
+        },
+      },
+    ]);
+    await env.DB.prepare(
+      "CREATE TRIGGER refuse_deliveries BEFORE INSERT ON newsletter_deliveries BEGIN SELECT RAISE(ABORT, 'refused'); END",
+    ).run();
+
+    try {
+      const ctx = createExecutionContext();
+      await worker.queue(batch, env);
+      const result = await getQueueResult(batch, ctx);
+
+      expect(result.explicitAcks).toStrictEqual(["msg-unrecorded"]);
+      expect(result.retryMessages).toStrictEqual([]);
+    } finally {
+      await env.DB.prepare("DROP TRIGGER refuse_deliveries").run();
     }
   });
 

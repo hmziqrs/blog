@@ -13,6 +13,19 @@ function generateHTML(message: NewsletterMessage, unsubscribeToken: string, site
   });
 }
 
+async function recordDelivery({ issueSlug, subscriberId }: NewsletterMessage, env: Bindings): Promise<void> {
+  try {
+    await env.DB.prepare(
+      "INSERT OR IGNORE INTO newsletter_deliveries (issue_slug, subscriber_id, status, sent_at) VALUES (?, ?, 'sent', datetime('now'))",
+    )
+      .bind(issueSlug, subscriberId)
+      .run();
+  } catch (error) {
+    const errorMsg = error instanceof Error ? error.message : "unknown";
+    console.error(`Could not record the delivery of issue ${issueSlug} to subscriber ${subscriberId}: ${errorMsg}`);
+  }
+}
+
 export async function handleQueueBatch(batch: MessageBatch<NewsletterMessage>, env: Bindings): Promise<void> {
   for (const msg of batch.messages) {
     try {
@@ -55,13 +68,8 @@ export async function handleQueueBatch(batch: MessageBatch<NewsletterMessage>, e
         html,
       });
 
-      await env.DB.prepare(
-        "INSERT OR IGNORE INTO newsletter_deliveries (issue_slug, subscriber_id, status, sent_at) VALUES (?, ?, 'sent', datetime('now'))",
-      )
-        .bind(msg.body.issueSlug, msg.body.subscriberId)
-        .run();
-
       msg.ack();
+      await recordDelivery(msg.body, env);
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : "unknown";
       console.error(
