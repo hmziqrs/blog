@@ -13,7 +13,7 @@ All notable changes to this blog are documented in this file. It follows [Keep a
 
 ### Changed
 
-- `@hmziqrs/brand-*` is 0.7.0, with the family header and footer from the `hmziq` preset. The footer shows the newest version as a badge.
+- `@hmziqrs/brand-*` is 0.7.1, with the family header and footer from the `hmziq` preset. The footer shows the newest version as a badge.
 - Home lists tags instead of category counts, and `/categories/` shows the latest posts in each category.
 - Quotes and notes in posts use the kit's own look.
 - The contact page lists X, email and Discord, with the website, GitHub and LinkedIn under Elsewhere.
@@ -26,6 +26,8 @@ All notable changes to this blog are documented in this file. It follows [Keep a
 - Installs skip package versions less than a day old, except `@hmziqrs/brand-*`.
 - CI runs its checks in parallel.
 - `effectiveDate` in `/api/privacy.json` and `/api/terms.json` is an ISO date.
+- Post covers are served from the site as WebP, about half the size of the JPEGs in R2, and `cover.src` in the API is a path on the site.
+- New newsletter issues are emailed after the production site has deployed.
 
 ### Removed
 
@@ -35,6 +37,10 @@ All notable changes to this blog are documented in this file. It follows [Keep a
 
 - Atom entries of revised posts carry the revision date.
 - Deployed builds include newsletter issues, so their pages, the archive and the sitemap entries are no longer missing.
+- Post share images show the post's cover.
+- Newsletter titles and subjects can contain quotes and apostrophes.
+- An email that keeps failing goes to the dead letter queue and never unsubscribes the reader.
+- Content and releases from a push whose CI failed deploy with the next push that passes.
 - `media:upload` keeps the record of a removed file it could not delete from R2 and tries again on the next run.
 
 ## [0.0.8] - 2026-12-12
@@ -146,12 +152,12 @@ _Initial release_
 - Media pipeline with R2 upload and URL rewriting
 - CI/CD with file-based deploy gates and staging/production environments
 
-[Unreleased]: https://github.com/hmziqrs/blog/compare/v0.0.8...HEAD
-[0.0.8]: https://github.com/hmziqrs/blog/compare/v0.0.7...v0.0.8
-[0.0.7]: https://github.com/hmziqrs/blog/compare/v0.0.6...v0.0.7
-[0.0.6]: https://github.com/hmziqrs/blog/compare/v0.0.5...v0.0.6
-[0.0.5]: https://github.com/hmziqrs/blog/compare/v0.0.4...v0.0.5
-[0.0.4]: https://github.com/hmziqrs/blog/compare/v0.0.3...v0.0.4
-[0.0.3]: https://github.com/hmziqrs/blog/compare/v0.0.2...v0.0.3
-[0.0.2]: https://github.com/hmziqrs/blog/compare/v0.0.1...v0.0.2
-[0.0.1]: https://github.com/hmziqrs/blog/releases/tag/v0.0.1
+[Unreleased]: https://github.com/hmziqrs/blog/compare/95443c9...master
+[0.0.8]: https://github.com/hmziqrs/blog/compare/853c4fe...95443c9
+[0.0.7]: https://github.com/hmziqrs/blog/compare/9a2d0c3...853c4fe
+[0.0.6]: https://github.com/hmziqrs/blog/compare/5ed2141...9a2d0c3
+[0.0.5]: https://github.com/hmziqrs/blog/compare/bf1773e...5ed2141
+[0.0.4]: https://github.com/hmziqrs/blog/compare/40264e0...bf1773e
+[0.0.3]: https://github.com/hmziqrs/blog/compare/63ab62f...40264e0
+[0.0.2]: https://github.com/hmziqrs/blog/compare/79bc9f0...63ab62f
+[0.0.1]: https://github.com/hmziqrs/blog/commits/79bc9f0

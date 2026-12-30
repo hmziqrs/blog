@@ -11,7 +11,7 @@ export const apiMeta = {
 } satisfies ApiMeta;
 
 export const GET: APIRoute = () => {
-  const titleMatch = content.match(/^#\s+(.+)$/m);
+  const titleMatch = content.match(/<h1[^>]*>(.+)<\/h1>/);
   const title = titleMatch?.[1] ?? "README";
 
   return new Response(
