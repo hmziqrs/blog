@@ -1,5 +1,7 @@
 import { escapeHtml } from "@hmziqrs/brand-core/email";
 import { marked } from "marked";
+import { parse as parseYaml } from "yaml";
+import { z } from "zod";
 
 interface ParsedNewsletter {
   title: string;
@@ -9,29 +11,16 @@ interface ParsedNewsletter {
   htmlBody: string;
 }
 
-function parseScalar(raw: string): string {
-  const doubleQuoted = raw.match(/^"(?:\\.|[^"\\])*"/)?.[0];
-  if (doubleQuoted) return (JSON.parse(doubleQuoted) as string).trim();
-  const singleQuoted = raw.match(/^'((?:''|[^'])*)'/)?.[1];
-  if (singleQuoted !== undefined) return singleQuoted.replaceAll("''", "'").trim();
-  return raw.replace(/\s+#.*$/, "").trim();
-}
-
-function parseField(text: string, name: string): string | undefined {
-  const raw = text.match(new RegExp(`^${name}:[ \\t]+(.*)$`, "m"))?.[1];
-  const value = raw === undefined ? "" : parseScalar(raw);
-  return value === "" ? undefined : value;
-}
+const frontmatterSchema = z.object({
+  title: z.string().trim().min(1),
+  subject: z.string().trim().min(1).optional(),
+  date: z.string().trim().optional(),
+  posts: z.array(z.string()).default([]),
+});
 
 function parseFrontmatter(text: string): Omit<ParsedNewsletter, "htmlBody"> {
-  const postLines = text.match(/^posts:[ \t]*\n((?:[ \t]*-[ \t]+.+(?:\n|$))+)/m)?.[1] ?? "";
-  const title = parseField(text, "title") ?? "Newsletter";
-  return {
-    title,
-    subject: parseField(text, "subject") ?? title,
-    date: parseField(text, "date"),
-    posts: [...postLines.matchAll(/^[ \t]*-[ \t]+(.+)$/gm)].map((line) => parseScalar(line[1] ?? "")),
-  };
+  const { title, subject = title, date, posts } = frontmatterSchema.parse(parseYaml(text));
+  return { title, subject, date: date === "" ? undefined : date, posts };
 }
 
 function renderFeaturedPosts(posts: string[], siteUrl: string): string {
@@ -44,7 +33,7 @@ function renderFeaturedPosts(posts: string[], siteUrl: string): string {
 }
 
 export function parseNewsletter(source: string, siteUrl: string): ParsedNewsletter | null {
-  const fmMatch = source.match(/^---\n([\s\S]*?)\n---/);
+  const fmMatch = source.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/);
   if (!fmMatch) return null;
 
   const frontmatter = parseFrontmatter(fmMatch[1] ?? "");

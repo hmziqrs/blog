@@ -111,6 +111,7 @@
         "@tailwindcss/vite": "catalog:",
         "@types/bun": "catalog:",
         "cf": "catalog:",
+        "sharp": "^0.35.5",
         "tailwindcss": "catalog:",
         "three": "0.184.0",
         "typescript": "catalog:",
@@ -123,6 +124,8 @@
       "dependencies": {
         "@hmziqrs/brand-core": "catalog:",
         "marked": "catalog:",
+        "yaml": "^2.8.1",
+        "zod": "catalog:",
       },
     },
   },

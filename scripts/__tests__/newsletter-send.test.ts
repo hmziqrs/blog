@@ -63,12 +63,31 @@ describe("parseNewsletterIssue", () => {
     [String.raw`"The \"fast\" build"`, 'The "fast" build'],
     ["'It''s out: \"v2\"'", 'It\'s out: "v2"'],
     ["Plain words # note", "Plain words"],
+    [">\n  Folded over\n  two lines", "Folded over two lines"],
   ])("reads the title %s in full", (written, title) => {
     withTempIssue("quotes.md", `---\nsubtitle: "Wrong"\ntitle: ${written}\ndate: 2026-05-02\n---\n\nBody.`, (dir) => {
       const issue = parsed("quotes", dir);
       expect(issue.title).toBe(title);
       expect(issue.subject).toBe(title);
       expect(issue.date.toISOString()).toBe("2026-05-02T00:00:00.000Z");
+    });
+  });
+
+  test.each(["posts: [one, two]", "posts: # picks\n  - one\n\n  - two"])("reads every post in %j", (posts) => {
+    withTempIssue("lists.md", `---\ntitle: Digest\n${posts}\n---\n\nBody.`, (dir) => {
+      expect(parsed("lists", dir).posts).toEqual(["one", "two"]);
+    });
+  });
+
+  test("reads a file with Windows line endings", () => {
+    withTempIssue("crlf.md", "---\r\ntitle: Digest\r\n---\r\n\r\nBody.", (dir) => {
+      expect(parsed("crlf", dir).title).toBe("Digest");
+    });
+  });
+
+  test("rejects an issue without a title", () => {
+    withTempIssue("untitled.md", "---\ndate: 2026-05-02\n---\n\nBody.", (dir) => {
+      expect(() => parseNewsletterIssue("untitled", dir)).toThrow("title");
     });
   });
 
